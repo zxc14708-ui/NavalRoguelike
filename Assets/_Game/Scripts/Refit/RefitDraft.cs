@@ -91,6 +91,26 @@ namespace Game.Refit
             return result;
         }
 
+        /// <summary>
+        /// 2스테이지 보급대 보상(2026-12-01 사용자): 강화 단계가 있는 블록 중 서로 다른 count개를 무작위로 골라 2단계(Lv2) 설치 카드로.
+        /// 놓을 자리가 있거나 가진 같은 블록을 강화할 수 있는 블록만(일반 설치 카드와 같은 거르기). 모자라면 있는 만큼.
+        /// </summary>
+        public List<RefitCard> DrawConvoyCards(int count)
+        {
+            var result = new List<RefitCard>(count);
+            var used = new HashSet<ModuleDefinition>();
+            for (int i = 0; i < count; i++)
+            {
+                BuildInstallPool(used);
+                _installPool.RemoveAll(d => d == null || ModuleUpgrades.MaxLevel(d) < 1);
+                var def = PickWeighted(_installPool, d => Mathf.Max(0.01f, d.Weight * Game.World.SeaRegion.CardWeight(d.Id)));
+                if (def == null) break;
+                used.Add(def);
+                result.Add(RefitCard.InstallAt(def, 1));
+            }
+            return result;
+        }
+
         private static void Mark(RefitCard c, HashSet<ModuleDefinition> install, HashSet<ModuleDefinition> upgrade, HashSet<RunStat> stats)
         {
             if (c.Kind == RefitCardKind.Install) install.Add(c.Module);

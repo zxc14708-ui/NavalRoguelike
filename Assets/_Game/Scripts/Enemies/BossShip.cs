@@ -71,7 +71,7 @@ namespace Game.Enemies
         [SerializeField] private float gunEnterRange = 25f;
         [SerializeField] private float gunExitRange = 30f;
         [SerializeField] private float gunShotInterval = 1.5f;
-        [SerializeField] private float gunDamage = 9f;
+        [SerializeField] private float gunDamage = 6f;   // 2026-12-01 밸런스 시뮬: 발사관을 다 부순 뒤 함포 돌격(9 × 2문 · 1.5초)에 지던 것 → 6
         [SerializeField] private float gunProjectileSpeed = 48f;
         [SerializeField] private float gunTurnRate = 100f;
 

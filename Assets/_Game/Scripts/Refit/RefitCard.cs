@@ -29,7 +29,13 @@ namespace Game.Refit
         /// <summary>FleetUpgrade: 편대 슬롯 화면에서 처음 가리킬 호위함 번호(-1 = 정하지 않음). 대상은 플레이어가 슬롯에서 고른다.</summary>
         public int EscortIndex = -1;
 
+        /// <summary>Install: 새로 놓을 때의 강화 단계(0 = Lv1, 1 = Lv2). 2스테이지 보급대 보상(2026-12-01)은 1 — 2단계 블록.</summary>
+        public int StartUpgradeLevel;
+
         public static RefitCard Install(ModuleDefinition def) => new() { Kind = RefitCardKind.Install, Module = def };
+        /// <summary>강화 단계를 갖고 들어오는 설치 카드(보급대 보상: upgradeLevel 1 = Lv2).</summary>
+        public static RefitCard InstallAt(ModuleDefinition def, int upgradeLevel)
+            => new() { Kind = RefitCardKind.Install, Module = def, StartUpgradeLevel = upgradeLevel, BossReward = true };
         public static RefitCard WeaponUpgrade(ModuleDefinition def) => new() { Kind = RefitCardKind.WeaponUpgrade, Module = def };
         /// <summary>통합 장비 강화 카드: 고르면 설치된 블록 중 강화할 것을 고른다(2026-10-03 — 블록·단계별 카드를 하나로).</summary>
         public static RefitCard EquipmentUpgrade() => WeaponUpgrade(null);
@@ -40,7 +46,7 @@ namespace Game.Refit
 
         public string Label => Kind switch
         {
-            RefitCardKind.Install => $"설치:{Module?.DisplayName}",
+            RefitCardKind.Install => StartUpgradeLevel > 0 ? $"설치:{Module?.DisplayName}(Lv{StartUpgradeLevel + 1})" : $"설치:{Module?.DisplayName}",
             RefitCardKind.WeaponUpgrade => Module != null ? $"강화:{Module.DisplayName}" : "강화:장비",
             RefitCardKind.FleetDeploy => "편대:배치",
             RefitCardKind.FleetUpgrade => "편대:강화",

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Game.Core;
 using Game.Data;
@@ -72,7 +73,8 @@ namespace Game.Refit
         /// 보스 격침 보상: 카드 중 하나가 에픽 성장 카드로 고정된다. 일반 정비와 같은 화면(카드 → 배치)을 쓴다.
         /// 끝나면 onFinished를 부른다(상태 전환은 호출한 쪽이 이어서 한다).
         /// </summary>
-        public void BeginBossReward(int level, Action onFinished)
+        /// <param name="convoyReward">2스테이지 보급대 보상(2026-12-01 사용자): 카드가 무작위 2단계(Lv2) 블록 3장이 된다.</param>
+        public void BeginBossReward(int level, Action onFinished, bool convoyReward = false)
         {
             _onFinished = onFinished;
 
@@ -82,10 +84,20 @@ namespace Game.Refit
             int cards = progression != null ? progression.CardCount : 3;
             OpenSafely(() =>
             {
-                var choices = draft != null ? draft.DrawCards(cards, level, bossReward: true) : null;
+                List<RefitCard> Draw()
+                {
+                    if (draft == null) return null;
+                    if (convoyReward)
+                    {
+                        var convoy = draft.DrawConvoyCards(3);
+                        if (convoy.Count > 0) return convoy;   // 강화 단계가 있는 블록이 하나도 없으면 평소 보상
+                    }
+                    return draft.DrawCards(cards, level, bossReward: true);
+                }
+                var choices = Draw();
                 RefitDraft.GrantReroll();   // 보스 격침: 다시 뽑기 1회 회복
                 if (ui == null) { Resume(); return; }
-                ui.SetReroll(draft != null ? () => draft.DrawCards(cards, level, bossReward: true) : null);
+                ui.SetReroll(draft != null ? Draw : null);
                 ui.Open(level, choices, Resume, bossReward: true);
             });
         }

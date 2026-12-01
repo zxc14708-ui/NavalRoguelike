@@ -61,6 +61,8 @@ namespace Game.UI
 
         private ModuleDefinition _reward;
         private bool _rewardUsed;
+        /// <summary>보상 블록을 새로 놓을 때의 강화 단계(보급대 보상 2단계 블록 = 1, 2026-12-01).</summary>
+        private int _rewardStartLevel;
         // --- 편대 카드(배치·강화). 역할 없는 고속정의 강화 카드는 역할 넷 중 하나를 고르게 한다.
         private TaskForceEscortFormation _fleet;
         private string _fleetResult;
@@ -172,7 +174,7 @@ namespace Game.UI
             _cursor = default;
 
             if (root != null) root.SetActive(true);
-            if (titleText != null) titleText.text = bossReward ? "보스 격침 보상 — 배치 · 강화" : $"레벨 {level} 정비 — 배치 · 강화";
+            if (titleText != null) titleText.text = ConvoyReward ? "보급대 보상 — 2단계 블록 배치" : bossReward ? "보스 격침 보상 — 배치 · 강화" : $"레벨 {level} 정비 — 배치 · 강화";
             Game.Core.UiSound.Play(Game.Core.UiSound.Cue.LevelUp);
             if (shipCamera != null) shipCamera.enabled = true;
 

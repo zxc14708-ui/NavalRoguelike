@@ -149,6 +149,14 @@ namespace Game.Dev
                 int tracks = s.MaxTrackedTargets;
                 _report.AppendLine($"- 함교 패시브 {placedBridge.Definition.DisplayName}: 탐지 {s.DetectionRange:0} · 추적 {tracks} · 호위함 재사용 ×{s.EscortFireRateMultiplier:0.00} · " +
                                    $"속력 ×{s.SpeedMultiplier:0.00} · 가속 ×{s.AccelerationMultiplier:0.00} · 유도 사거리 ×{s.GuidedWeaponRangeMultiplier:0.00} · 미사일 장전 ×{s.MissileReloadMultiplier:0.00} · 카드 제외 [{covered}]");
+                // 미사일 구축함(2026-11-22 지원 블록 개편): 사격통제 · 재장전 구획은 카드 풀에서 아예 빠졌다(함교가 흡수) — 함교가 가리는 대신 풀에 없어야 한다
+                if (id == "mod_bridge_missile" && covered != expect)
+                {
+                    var pool = Game.Refit.RefitDraft.CollectInstallDefinitions(null);
+                    bool inPool = false;
+                    foreach (var d in pool) if (d != null && (d.Id == "mod_firecontrolarray" || d.Id == "mod_missilelogistics")) inPool = true;
+                    if (!inPool) covered = expect;
+                }
                 if (covered != expect) Fail($"{placedBridge.Definition.DisplayName}: 카드에서 빼는 함급 블록이 [{expect}]가 아님");
                 switch (id)
                 {
@@ -164,9 +172,10 @@ namespace Game.Dev
                         if (Mathf.Abs(s.SpeedMultiplier - 1.1f) > 0.001f || Mathf.Abs(s.AccelerationMultiplier - 1.15f) > 0.001f) Fail("고속 강습함 함교에 흡기(속력 +10% · 가속 +15%)가 없음");
                         break;
                     case "mod_bridge_missile":
-                        if (Mathf.Abs(s.GuidedWeaponRangeMultiplier - 1.1f) > 0.001f || Mathf.Abs(s.MissileReloadMultiplier - 0.85f) > 0.001f || s.DetectionRange < 47.9f)
-                            Fail("미사일 구축함 함교에 사격통제·재장전 구획(유도 사거리 +10% · 장전 −15%) · 탐지 48이 없음");
-                        if (baseTracks >= 0 && tracks != baseTracks + 3) Fail("미사일 구축함 함교 추적 수가 +3(기본 1 + 사격통제 2)이 아님");
+                        // 2026-11-22 지원 블록 개편으로 강화: 유도 사거리 +15% · VLS 발사 간격 −25% · 추적 +6(함교 3 + 사격통제 3)
+                        if (Mathf.Abs(s.GuidedWeaponRangeMultiplier - 1.15f) > 0.001f || Mathf.Abs(s.MissileReloadMultiplier - 0.75f) > 0.001f || s.DetectionRange < 47.9f)
+                            Fail("미사일 구축함 함교에 사격통제·재장전 체계(유도 사거리 +15% · 발사 간격 −25%) · 탐지 48이 없음");
+                        if (baseTracks >= 0 && tracks != baseTracks + 6) Fail("미사일 구축함 함교 추적 수가 +6(함교 3 + 사격통제 3)이 아님");
                         break;
                 }
             }

@@ -55,6 +55,29 @@ namespace Game.Data
         [Tooltip("소나/헬기에 발각된 뒤 유지되는 노출 시간")]
         [SerializeField] private float revealDuration = 6f;
 
+        /// <summary>
+        /// 에셋 없이 쓰는 고정 적 정의(2026-12-01 2스테이지 기슭 관측소). 런타임에만 존재 — 저장 · 웨이브 · 규칙 집합 목록에는 들어가지 않는다.
+        /// </summary>
+        public static EnemyDefinition CreateRuntime(string id, string displayName, GameObject prefab, float maxHp, int xpReward, TargetCategory category)
+        {
+            var d = CreateInstance<EnemyDefinition>();
+            d.name = id;
+            d.id = id;
+            d.displayName = displayName;
+            d.kind = TargetKind.Surface;
+            d.prefab = prefab;
+            d.category = category;
+            d.maxHp = maxHp;
+            d.moveSpeed = 0f;
+            d.turnRateDegPerSec = 0f;
+            d.preferredRange = 0f;
+            d.attackDamage = 0f;
+            d.attackCooldown = 99f;
+            d.xpReward = xpReward;
+            d.hideFlags = HideFlags.DontSave;
+            return d;
+        }
+
         public string Id => id;
         public string DisplayName => displayName;
         public TargetKind Kind => kind;

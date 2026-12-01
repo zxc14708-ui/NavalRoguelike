@@ -51,12 +51,15 @@ namespace Game.EditorTools
                 Set(so, "stats.AccelerationBonus", 0.15f);
                 Set(so, "stats.MovingGunDamageBonus", 0.1f);
             });
-            Bridge("missile", "다중 표적 사격통제 · 미사일 재장전 구획 내장 — 동시 추적 +2 · 유도 사거리 +10% · 미사일 장전 −15% · 탐지 48", so =>
+            // 2026-11-22 지원 블록 개편 값(데이터와 같게 — 다시 돌려도 예전 값으로 되돌리지 않게, 2026-12-01)
+            Bridge("missile", "사격통제·재장전 체계 내장 — 동시 추적 +6(함교 3 + 사격통제 3) · 유도 무장 사거리 +15% · VLS 발사 간격 −25% · 전량 재장전 −20% · 탐지 48", so =>
             {
                 Set(so, "stats.DetectionRange", 48f);
-                Set(so, "stats.ExtraTrackedTargets", 3);   // 함교 1 + 사격통제 2
-                Set(so, "stats.GuidedRangeBonus", 0.1f);
-                Set(so, "stats.MissileReloadReduction", 0.15f);
+                Set(so, "stats.ExtraTrackedTargets", 3);   // 함교 3
+                Set(so, "stats.FireControlTracks", 3);     // 사격통제 3
+                Set(so, "stats.GuidedRangeBonus", 0.15f);
+                Set(so, "stats.MissileReloadReduction", 0.25f);
+                Set(so, "stats.MissileResupplyReduction", 0.2f);
             });
 
             // ---- 시작 배치: 한 줄

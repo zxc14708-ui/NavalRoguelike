@@ -212,6 +212,8 @@ namespace Game.Core
             var ship = player != null ? player.GetComponent<Game.Ship.ShipController>() : null;
             if (!_ww2 && ship != null) Game.Missions.FieldEventDirector.BeginStage(ship, experience, StageNumber, () => InBossPhase);
             else Game.Missions.FieldEventDirector.EndStage();
+            // 2스테이지 작전(2026-12-01): 입구 보급대 · 기슭 관측소 · 격침 뒤 보급대 통과 — 좁은 수로에서만(아니면 정리만)
+            Game.Missions.StraitOperation.BeginStage(ship, StageNumber, _ww2);
         }
 
         /// <summary>지금 마지막(보스) 구간인가.</summary>
@@ -300,6 +302,7 @@ namespace Game.Core
 
             if (!hasNext)
             {
+                Game.Missions.StraitOperation.EndStage();
                 Game.View.ShipWreck.BeginFinale();
                 GameManager.Instance?.TriggerVictory();
                 return;
@@ -308,13 +311,17 @@ namespace Game.Core
             _stageTransitioning = true;
             spawner?.ClearAll();
 
-            // 보스 격침 보상: 에픽 성장 카드가 한 장 들어간 카드 선택 → 배치 → 항로 선택
-            if (refit != null)
+            // 보스 격침 보상: 에픽 성장 카드가 한 장 들어간 카드 선택 → 배치 → 항로 선택.
+            // 2스테이지 작전(2026-12-01): 먼저 보급대 통과 장면(9초 · 넘길 수 있음)이 끝나야 정비가 열리고, 보상은 무작위 2단계 블록 3장 중 하나
+            bool convoy = Game.Missions.StraitOperation.WantsPassage;
+            void Reward()
             {
-                refit.BeginBossReward(experience != null ? experience.Level : 1, () => ContinueAfterBossReward(next));
-                return;
+                if (_stageIndex + 1 != next || RunOver) return;   // 장면 중 다른 전환 · 판 종료
+                if (refit != null) refit.BeginBossReward(experience != null ? experience.Level : 1, () => ContinueAfterBossReward(next), convoy);
+                else ContinueAfterBossReward(next);
             }
-            ContinueAfterBossReward(next);
+            if (convoy) { Game.Missions.StraitOperation.PlayPassage(Reward); return; }
+            Reward();
         }
 
         private void ContinueAfterBossReward(int next)

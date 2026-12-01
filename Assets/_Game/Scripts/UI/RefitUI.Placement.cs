@@ -172,7 +172,10 @@ namespace Game.UI
         private void PlaceHeld()
         {
             if (!CanPlaceHere()) { Game.Core.UiSound.Play(Game.Core.UiSound.Cue.Fail); return; }   // 놓을 수 없는 자리(점검 O06)
-            var placed = factory.Install(_held, _cursor, _heldRotation, _heldWasInstalled ? _heldUpgrade : null);
+            // 보급대 보상(2026-12-01): 새로 놓는 보상 블록은 2단계로
+            ModuleUpgradeState carried = _heldWasInstalled ? _heldUpgrade
+                : _heldIsReward && _rewardStartLevel > 0 ? new ModuleUpgradeState { Level = Mathf.Min(_rewardStartLevel, ModuleUpgrades.MaxLevel(_held)) } : null;
+            var placed = factory.Install(_held, _cursor, _heldRotation, carried);
             if (placed == null) { Game.Core.UiSound.Play(Game.Core.UiSound.Cue.Fail); return; }
             Game.Core.UiSound.Play(Game.Core.UiSound.Cue.Confirm);
             RestoreRaise(placed);

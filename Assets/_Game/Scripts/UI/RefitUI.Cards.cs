@@ -56,6 +56,10 @@ namespace Game.UI
         }
 
         public int CardCount => _cards.Count;
+        /// <summary>검증용: i번째 카드.</summary>
+        public RefitCard CardAt(int i) => i >= 0 && i < _cards.Count ? _cards[i] : null;
+        /// <summary>보급대 보상(2026-12-01): 2단계 블록 카드 묶음인가.</summary>
+        public bool ConvoyReward { get { foreach (var c in _cards) if (c != null && c.StartUpgradeLevel > 0) return true; return false; } }
         public string CardSummary => _summaryText != null ? _summaryText.text : "";
         public string CardStatsText(int i) => cardStats != null && i < cardStats.Length && cardStats[i] != null ? cardStats[i].text : "";
         private static readonly Color CardColor = new(0.085f, 0.115f, 0.15f, 1f);
@@ -131,8 +135,9 @@ namespace Game.UI
                     continue;
                 }
 
-                // 설치 카드
-                if (name != null) name.text = $"<color=#e0c05a>[{i + 1}]</color> {def.DisplayName}";
+                // 설치 카드(보급대 보상은 2단계 — 이름 옆 Lv 표시)
+                if (name != null) name.text = $"<color=#e0c05a>[{i + 1}]</color> {def.DisplayName}" +
+                                              (card.StartUpgradeLevel > 0 ? $"  <color=#5be37a><size=80%>Lv{card.StartUpgradeLevel + 1}</size></color>" : "");
                 bool simple = ModuleCardText.IsSimpleWeapon(def.Type);   // 무장은 간단한 카드(2026-11-17): 등급 · 공격력 · 탄약 · 사거리
                 SetCardDecor(i, CategoryAccent(def.Type), simple ? ModuleCardText.BuildSimpleTag(def) : ModuleCardText.BuildTag(def), null);
                 if (icon != null)
@@ -151,6 +156,7 @@ namespace Game.UI
                         string impact = BuildGuide.InstallImpact(def, grid);
                         if (impact != null) stats.text = impact + "\n" + stats.text;
                     }
+                    if (card.StartUpgradeLevel > 0) stats.text = ConvoyLine(def, card.StartUpgradeLevel) + "\n" + stats.text;
                     // 이미 가진 블록(2026-11-22): 같은 블록 위에 놓으면 강화 · 지원 블록은 최고 단계 전까지 강화만
                     string owned = InstallOwnedLine(def);
                     if (owned != null) stats.text = owned + "\n" + stats.text;
@@ -159,6 +165,19 @@ namespace Game.UI
                         stats.text += "\n<color=#e0956a>지금은 놓을 자리가 없음 — 배치 화면에서 다른 블록을 옮기거나 철거해 자리를 만드세요</color>";
                 }
             }
+        }
+
+        /// <summary>보급대 보상 카드 첫 줄: 2단계로 설치 · 그 단계 효과(빈 칸에 놓을 때 — 같은 블록 위면 한 단계 강화).</summary>
+        private static string ConvoyLine(ModuleDefinition def, int level)
+        {
+            int max = ModuleUpgrades.MaxLevel(def);
+            var parts = new System.Text.StringBuilder();
+            for (int k = 1; k <= Mathf.Min(level, max); k++)
+            {
+                var st = ModuleUpgrades.ProfileFor(def)?.GetStage(k);
+                if (st != null && !string.IsNullOrEmpty(st.Description)) parts.Append(parts.Length > 0 ? " · " : "").Append(st.Description);
+            }
+            return $"<color=#5be37a>보급대 보상: Lv{Mathf.Min(level, max) + 1}로 설치</color>" + (parts.Length > 0 ? $" <size=85%><color=#c8d4dc>{parts}</color></size>" : "");
         }
 
         /// <summary>카드 화면은 불투명하게 덮고(뒤의 정비 문구가 비치지 않게) 제목에 레벨을 넣는다.</summary>
@@ -170,7 +189,7 @@ namespace Game.UI
             var title = cardPanel.transform.Find("CardTitle")?.GetComponent<TMP_Text>();
             if (title != null)
             {
-                title.text = _bossReward ? "보스 격침 — 보상 선택" : _openLevel > 0 ? $"레벨 {_openLevel} — 보상 선택" : "보상 선택";
+                title.text = ConvoyReward ? "보급대 보상 — 2단계 블록 하나를 고르십시오" : _bossReward ? "보스 격침 — 보상 선택" : _openLevel > 0 ? $"레벨 {_openLevel} — 보상 선택" : "보상 선택";
                 title.rectTransform.anchoredPosition = new Vector2(0f, -56f);
             }
             var font = title != null ? title.font : null;
@@ -396,6 +415,7 @@ namespace Game.UI
 
                 default:   // 설치
                     _reward = card.Module;
+                    _rewardStartLevel = card.StartUpgradeLevel;
                     _rewardUsed = false;
                     _choosing = false;
                     TakeReward();

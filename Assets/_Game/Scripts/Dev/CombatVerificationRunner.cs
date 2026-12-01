@@ -513,6 +513,13 @@ namespace Game.Dev
                 Finish();
                 yield break;
             }
+            if (StraitOpOnly)
+            {
+                yield return StraitOpCheck();
+                SaveLog("straitop");
+                Finish();
+                yield break;
+            }
             if (CarrierSortieOnly)
             {
                 yield return CarrierSortieCheck();

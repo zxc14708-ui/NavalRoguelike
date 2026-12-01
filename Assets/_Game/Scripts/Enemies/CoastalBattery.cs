@@ -36,6 +36,14 @@ namespace Game.Enemies
         /// <summary>검증용: 지금까지 쏜 포탄 수.</summary>
         public int ShellsFired { get; private set; }
 
+        // 관측 끊김(2026-12-01 2스테이지 작전): 기슭 관측소를 부수면 군항 포대가 신호를 잃는다 — 사격 간격 ×1.6 · 사거리 ×0.7 · 탄착 흩어짐 ×1.8
+        public const float BlindCooldown = 1.6f, BlindRange = 0.7f, BlindSpread = 1.8f;
+        /// <summary>관측소 신호가 끊겼는가(스폰마다 초기화).</summary>
+        public bool Blinded { get; private set; }
+        public float EffectiveCooldown => Definition != null ? Definition.AttackCooldown * (Blinded ? BlindCooldown : 1f) : 0f;
+        public float EffectiveRange => Definition != null ? Definition.PreferredRange * (Blinded ? BlindRange : 1f) : 0f;
+        public void SetBlinded(bool blinded) => Blinded = blinded;
+
         protected override bool LeavesWreck => false;
 
         public override void Setup(Game.Data.EnemyDefinition def, Transform player)
@@ -44,6 +52,7 @@ namespace Game.Enemies
             if (def != null) AttackTimer = def.AttackCooldown * 0.6f;   // 나타나자마자 쏘지 않게
             _lastTarget = null;
             ShellsFired = 0;
+            Blinded = false;
         }
 
         protected override void UpdateBehaviour(float dt)
@@ -57,10 +66,10 @@ namespace Game.Enemies
             if (AttackTimer > 0f || PlayerConcealed || PlayerBehindIsland) return;
             Vector3 d = Player.position - transform.position; d.y = 0f;
             float dist = d.magnitude;
-            if (dist < minFireRange || dist > Definition.PreferredRange) return;
+            if (dist < minFireRange || dist > EffectiveRange) return;
             if (!weapon.IsAimedAt(predicted + Vector3.up * 4f)) return;
 
-            AttackTimer = Definition.AttackCooldown;
+            AttackTimer = EffectiveCooldown;
             StartCoroutine(FireSalvo(predicted));
         }
 
@@ -88,7 +97,8 @@ namespace Game.Enemies
             for (int i = 0; i < shellsPerSalvo; i++)
             {
                 if (!IsAlive || Player == null) yield break;
-                Vector2 jitter = i == 0 ? Vector2.zero : Random.insideUnitCircle * salvoSpread;
+                float spread = salvoSpread * (Blinded ? BlindSpread : 1f);
+                Vector2 jitter = i == 0 ? (Blinded ? Random.insideUnitCircle * spread * 0.5f : Vector2.zero) : Random.insideUnitCircle * spread;
                 Vector3 impact = predicted + new Vector3(jitter.x, 0f, jitter.y);
                 var go = PoolManager.Instance?.Spawn(shellPrefab, muzzle.position, muzzle.rotation);
                 go?.GetComponent<ArtilleryShell>()?.Launch(muzzle.position, impact, shellFlightTime,
