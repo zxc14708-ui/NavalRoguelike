@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
 using UnityEngine;
 using Game.Core;
@@ -74,3 +75,4 @@ namespace Game.Dev
         }
     }
 }
+#endif

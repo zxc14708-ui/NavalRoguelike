@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Game.Ship;
 
@@ -68,6 +69,27 @@ namespace Game.Modules.Runtime
             return line;
         }
 
+        // ------------------------------------------------------------ 모델
+
+        /// <summary>모델 프리팹(2026-12-01 Codex `ArtSource/SupportPack_v1` → Resources/Support, 메뉴 Naval/Art/Apply Support Fleet Models). 없으면 null(임시 도형으로 짓는다).</summary>
+        public static bool DevArtOff;
+        private static readonly Dictionary<string, GameObject> s_art = new();
+
+        private static Transform FromArt(Transform parent, string prefab, string name)
+        {
+            if (DevArtOff) return null;
+            if (!s_art.TryGetValue(prefab, out var p)) { p = Resources.Load<GameObject>($"Support/{prefab}"); s_art[prefab] = p; }
+            if (p == null) return null;
+            var go = Object.Instantiate(p, parent, false);
+            go.name = name;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);   // 표적이 아니다(맞지 않음)
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.receiveShadows = true;
+            return go.transform;
+        }
+
+        /// <summary>모델 프리팹으로 지었나(임시 도형이 아니라).</summary>
+        public static bool IsArt(Transform model) => model != null && (Game.Modules.ModuleVariantVisual.Find(model, "LampPoint_Mast") != null || Game.Modules.ModuleVariantVisual.Find(model, "WakePoint") != null || Game.Modules.ModuleVariantVisual.Find(model, "PropPivot") != null);
+
         // ------------------------------------------------------------ 임시 모델
 
         private static readonly Color HullGrey = new(0.42f, 0.47f, 0.5f);
@@ -109,9 +131,11 @@ namespace Game.Modules.Runtime
         /// </summary>
         public static Transform BuildSupplyShip(Transform parent, int level)
         {
+            level = Mathf.Clamp(level, 1, 3);
+            var art = FromArt(parent, $"SUP_SupplyShip_L{level}", $"Supply ship Lv{level}");
+            if (art != null) return art;
             var root = new GameObject($"Supply ship Lv{level}").transform;
             root.SetParent(parent, false);
-            level = Mathf.Clamp(level, 1, 3);
             float length = level == 1 ? 11f : level == 2 ? 15f : 19f;
             float beam = level == 1 ? 3.2f : level == 2 ? 4.0f : 4.8f;
             float fb = level == 1 ? 1.3f : 1.6f;
@@ -162,6 +186,8 @@ namespace Game.Modules.Runtime
         /// <summary>고속정(약 6m): 낮은 선체 · 조타실 · 앞 갑판 기관포. 포구 소켓 "Muzzle".</summary>
         public static Transform BuildFastBoat(Transform parent)
         {
+            var art = FromArt(parent, "SUP_FastBoat", "Fast boat");
+            if (art != null) return art;
             var root = new GameObject("Fast boat").transform;
             root.SetParent(parent, false);
             Hull(root, 6.2f, 1.9f, 0.9f, Friendly);
@@ -179,6 +205,18 @@ namespace Game.Modules.Runtime
         /// <summary>정찰 드론(날개 폭 약 2m 고정익 무인기).</summary>
         public static Transform BuildDrone(Transform parent)
         {
+            var art = FromArt(parent, "SUP_ReconDrone", "Recon drone");
+            if (art != null)
+            {
+                art.localScale = Vector3.one * 1.5f;   // 쿼터뷰에서 보이게(날개 폭 2 → 3m)
+                var lampAt = ModuleVariantVisual.Find(art, "LampPoint");
+                if (lampAt != null)
+                {
+                    var beacon = Part(PrimitiveType.Sphere, art, art.InverseTransformPoint(lampAt.position), Vector3.one * 0.07f, new Color(1f, 0.2f, 0.15f), null, "Beacon");
+                    beacon.GetComponent<Renderer>().sharedMaterial = SignatureFx.Lit(new Color(1f, 0.2f, 0.15f), 0.3f, new Color(3f, 0.4f, 0.3f));
+                }
+                return art;
+            }
             var root = new GameObject("Recon drone").transform;
             root.SetParent(parent, false);
             root.localScale = Vector3.one * 1.5f;   // 쿼터뷰에서 보이게(2026-11-22)

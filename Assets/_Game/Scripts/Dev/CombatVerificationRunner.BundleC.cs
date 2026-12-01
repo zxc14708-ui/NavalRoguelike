@@ -290,6 +290,11 @@ namespace Game.Dev
                 string contribution = Strip(result.ContributionText).Replace("\n", " / ");
                 string overview = Strip(result.OverviewText).Replace("\n", " / ");
                 _report.AppendLine($"- 결과 화면 무장 기여: \"{contribution}\"");
+                int rows = Mathf.Min(ranked.Count, 5) + (ranked.Count > 5 ? 1 : 0);
+                bool barsOk = result.ContributionBarCount == rows && rows > 0 && Mathf.Approximately(result.ContributionBarFill[0], 1f);
+                for (int i = 1; i < result.ContributionBarFill.Count; i++) if (result.ContributionBarFill[i] > result.ContributionBarFill[0] + 1e-4f) barsOk = false;
+                _report.AppendLine($"- 무장 기여 막대그래프: 막대 {result.ContributionBarCount}(줄 {rows}) · 길이 {string.Join(" · ", result.ContributionBarFill.ConvertAll(f => $"{f * 100f:0}%"))} {Yes(barsOk)}");
+                if (!barsOk) Fail("결과 화면 무장 기여 막대그래프가 줄 수 · 길이와 맞지 않음");
                 _report.AppendLine($"- 결과 화면 미사일·빌드: \"{overview}\"");
                 if (!contribution.Contains(ranked.Count > 0 ? ranked[0].Key : "?") || !overview.Contains("최종 빌드")) Fail("결과 화면에 무장 기여·최종 빌드가 없음(O02)");
                 bool saveGone = !File.Exists(RunSave.FilePath);

@@ -88,3 +88,8 @@ A가 화면에 가장 크게, 가장 자주(35~45초마다 15~20초) 보인다.
 - 보급선 · 고속정 · 드론: `SupportFx`의 임시 생성 함수를 FBX 프리팹 불러오기로 바꾸고 `TransferPoint` · `Muzzle` · `LampPoint` 연결. 섬 회피 반경(보급선 반폭 + 0.4m)도 모델 폭에 맞춘다.
 - 지원 블록: `NavalSupportBlockBuilder`의 모델 부분을 FBX로 바꾸고 단계 외형(`ModuleUpgradeVisuals`) 연결, 카드 아이콘 다시 굽기.
 - 확인: `-supportOnly`(호출 · 보급 · 섬 회피 · 포격 · 드론 · 차폐), `-artOnly`(크기 · 수면선), 사전 화면.
+
+## 반영 (2026-12-01, Claude)
+
+- A · B · C 모두 게임에 연결. 편집 도구 `Editor/NavalSupportFleetArt.cs`(메뉴 Naval/Art/Apply Support Fleet Models). 자세한 내용은 `ARCHITECTURE.md` 2026-12-01 "지원 함정 Codex 모델" 줄.
+- 확인 `-supportOnly` 통과(보급선 · 고속정 · 드론 모델, 호스 소켓 좌우, 고속정 기관포 선회, 블록 4종 단계 외형).

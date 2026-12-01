@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Game.Combat;
@@ -50,6 +51,21 @@ namespace Game.Dev
             _report.AppendLine($"- 카드 풀: 새 지원 블록 빠짐 [{string.Join(", ", missing)}] · 흡수한 블록 남음 [{string.Join(", ", leaked)}]");
             if (missing.Count > 0) Fail("새 지원 블록이 카드 풀에 없음");
             if (leaked.Count > 0) Fail("미사일 구축함이 흡수한 블록이 카드 풀에 남음");
+
+            // 지원 블록 모델(2026-12-01 Codex SupportPack_v1 B): 받침 1.78m · 단계 외형 3 · 역할 띠 +X · 바닥 y 0
+            var blockLine = new System.Text.StringBuilder();
+            foreach (var id in wantIn)
+            {
+                var d = CombatDevTools.FindModule(id);
+                var pf = d != null ? d.Prefab : null;
+                var vis = pf != null ? pf.GetComponent<ModuleUpgradeVisuals>() : null;
+                var roleMark = pf != null ? ModuleVariantVisual.Find(pf.transform, "RoleMark") : null;
+                var deckBase = pf != null ? ModuleVariantVisual.Find(pf.transform, "DeckBase") : null;
+                bool ok = vis != null && vis.VariantCount == 3 && roleMark != null && deckBase != null && pf.transform.Find("Visual_Level1") != null;
+                blockLine.Append($"{d?.DisplayName ?? id} {(ok ? "예" : "아니오")}(단계 {vis?.VariantCount ?? 0}) · ");
+                if (!ok) Fail($"{d?.DisplayName ?? id}: Codex 블록 모델(받침 · 역할 띠 · Visual_Level1~3)이 아님");
+            }
+            _report.AppendLine($"- 지원 블록 모델: {blockLine}");
 
             var mb = CombatDevTools.FindModule("mod_bridge_missile");
             if (mb == null) foreach (var d in Resources.FindObjectsOfTypeAll<ModuleDefinition>()) if (d.Id == "mod_bridge_missile") mb = d;
@@ -129,12 +145,25 @@ namespace Game.Dev
                 else if (fleet != null && fleet.IslandOverlapFrames > 0) Fail("지원 함정이 섬을 뚫고 지나감");
                 _report.AppendLine($"  - 고속정 사격 {fleet?.BoatShots ?? 0}발 · 피해 {fleet?.BoatDamage ?? 0f:0} (표적 체력 {hp0:0} → {(foe != null ? foe.CurrentHp : 0f):0}) · 지원 판 \"{panel0.Replace("\n", " / ")}\"");
                 if (!called || fleet == null || boats != 6 || fleet.Level != 3) Fail("Lv3 통신 중계가 보급선 Lv3 + 고속정 6척을 부르지 않음");
+                var relayVis = relay.Runtime != null ? relay.Runtime.GetComponent<ModuleUpgradeVisuals>() : null;
+                var relaySpin = relay.Runtime != null ? relay.Runtime.GetComponent<Game.View.PartSpin>() : null;
+                _report.AppendLine($"  - Lv3 블록 외형: 켜진 단계 {(relayVis != null ? relayVis.ActiveIndex + 1 : 0)}(기대 3) · 접시 회전 {Yes(relaySpin != null)}");
+                if (relayVis == null || relayVis.ActiveIndex != 2) Fail("Lv3 통신 중계 블록에 Lv3 외형이 켜지지 않음");
+                if (relay.Runtime != null) yield return CloseShot("support_relay_block_lv3", relay.Runtime.transform, 6f);
                 if (fleet != null && !fleet.Supplied) Fail("보급선이 기함 옆에 붙어 보급하지 않음");
                 if (!restored || !refilled) Fail("보급선이 부서진 블록 수리 · 탄약 보급을 하지 않음");
                 if (fleet != null && fleet.LastSkill == null) Fail("보급선이 재사용 중인 스킬을 줄이지 않음");
                 if (bridge != null && fleet != null && fleet.LastSkill == "전속" && flankLeft > 10.5f) Fail("전속 재사용이 50% 줄지 않음");
                 if (fleet != null && fleet.BoatShots == 0) Fail("고속정이 가까운 적을 쏘지 않음");
                 if (!panel0.Contains("지원 함정")) Fail("지원 판에 지원 함정 줄이 없음");
+                // 모델(2026-12-01 Codex SupportPack_v1): 보급선 · 고속정 프리팹 · 호스 소켓 · 기관포 선회
+                if (fleet != null)
+                {
+                    _report.AppendLine($"  - 모델: 보급선 Codex 모델 {Yes(fleet.SupplyIsArt)} · 고속정 {Yes(fleet.BoatsAreArt)} · 호스 소켓 {fleet.HoseSocket}({(fleet.SupplySide < 0 ? "왼현" : "오른현")}) · 기관포 선회 {fleet.TurretTurns}프레임");
+                    if (!fleet.SupplyIsArt || !fleet.BoatsAreArt) Fail("지원 함정이 Codex 모델 프리팹(Resources/Support)이 아니라 임시 도형으로 나옴");
+                    if (fleet.HoseSocket != (fleet.SupplySide > 0 ? "TransferPoint_Starboard" : "TransferPoint")) Fail("보급선 호스가 기함 쪽 붐 소켓에서 나오지 않음");
+                    if (fleet.BoatShots > 0 && fleet.TurretTurns == 0) Fail("고속정 기관포가 표적 쪽으로 돌지 않음");
+                }
                 fleet?.Dismiss();
                 yield return new WaitForSeconds(DepartWait());
                 if (fleet != null) Fail("지원 함정이 복귀 뒤 사라지지 않음");
@@ -168,6 +197,8 @@ namespace Game.Dev
                         int shoreOverlap = fl != null ? fl.IslandOverlapFrames : -1;
                         int shoreAdjusted = fl != null ? fl.SpawnAdjusted : 0;
                         if (blocked == -1) yield return CloseShot("support_fleet_shore", ship.transform, 30f);
+                        string sock = fl != null ? fl.HoseSocket : "-";
+                        if (fl != null && sock != (fl.SupplySide > 0 ? "TransferPoint_Starboard" : "TransferPoint")) Fail("해안 반대쪽에 붙은 보급선의 호스 소켓이 기함 쪽이 아님");
                         _report.AppendLine($"  - {SideName(blocked)}이 해안(섬 반경 {rad:0}m, 뱃전에서 1.2m)에 붙음: 보급선 {SideName(sideAtStart)}에 붙음 · 보급 {Yes(shoreSupplied)} · 탄약 다시 참 {Yes(shoreRefilled)} · 나타날 자리 옮김 {shoreAdjusted}척 · 섬 안에 들어간 프레임 {shoreOverlap}");
                         if (shore == null) Fail("해안 시험용 섬을 놓지 못함(시험 무효)");
                         else
@@ -240,6 +271,13 @@ namespace Game.Dev
                 bool subSeen = sub != null && sub.IsRevealed, marked = big != null && big.IsMarked;
                 _report.AppendLine($"- 정찰 드론 Lv{rd.Level}: 출격 {Yes(launched)} · 드론 {drones}기 · 잠항 잠수함(처음 숨음 {Yes(hidden0)}) 드러남 {Yes(subSeen)} · 큰 적 약점 표시 {Yes(marked)}({(big != null ? big.MarkedSecondsLeft : 0f):0.0}초)");
                 if (!launched || drones != 2) Fail("Lv2 정찰 드론이 2기 뜨지 않음");
+                int artDrones = 0, allDrones = 0;
+                foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if (tr.name == "Recon drone") { allDrones++; if (SupportFx.IsArt(tr)) artDrones++; }
+                var rdVis = rd.Runtime != null ? rd.Runtime.GetComponent<ModuleUpgradeVisuals>() : null;
+                _report.AppendLine($"  - 모델: 드론 Codex 모델 {artDrones}/{allDrones} · 격납고 켜진 단계 {(rdVis != null ? rdVis.ActiveIndex + 1 : 0)}(기대 2)");
+                if (allDrones > 0 && artDrones < allDrones) Fail("정찰 드론이 Codex 모델(Resources/Support/SUP_ReconDrone)이 아님");
+                if (rdVis == null || rdVis.ActiveIndex != 1) Fail("Lv2 정찰 드론 격납고에 Lv2 외형이 켜지지 않음");
                 if (!subSeen) Fail("정찰 드론이 잠항 잠수함을 드러내지 않음");
                 if (!marked) Fail("정찰 드론이 큰 적에 약점 표시를 붙이지 않음");
                 CombatDevTools.ClearBattlefield();
@@ -388,3 +426,4 @@ namespace Game.Dev
         }
     }
 }
+#endif

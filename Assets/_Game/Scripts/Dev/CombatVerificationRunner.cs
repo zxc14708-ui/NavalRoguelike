@@ -513,6 +513,20 @@ namespace Game.Dev
                 Finish();
                 yield break;
             }
+            if (CarrierSortieOnly)
+            {
+                yield return CarrierSortieCheck();
+                SaveLog("carriersortie");
+                Finish();
+                yield break;
+            }
+            if (Boss1BalanceOnly)
+            {
+                yield return Boss1BalanceCheck();
+                SaveLog("boss1balance");
+                Finish();
+                yield break;
+            }
             if (CarrierLaunchOnly)
             {
                 yield return CarrierLaunchCheck();

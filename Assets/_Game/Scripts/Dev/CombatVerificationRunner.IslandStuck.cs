@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Game.Core;
@@ -159,3 +160,4 @@ namespace Game.Dev
         }
     }
 }
+#endif

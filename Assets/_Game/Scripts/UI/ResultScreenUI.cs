@@ -26,6 +26,17 @@ namespace Game.UI
 
         private bool _built;
         private TMP_Text _contribution, _overview, _footer;
+        private RectTransform _bars;   // 무장 기여 막대그래프(2026-12-01): 줄마다 피해량 비례 막대를 글자 뒤에
+        private readonly System.Collections.Generic.List<Image> _barPool = new();
+        /// <summary>검증용: 그린 막대 수 · 막대 길이(0~1, 위에서부터).</summary>
+        public int ContributionBarCount { get; private set; }
+        public readonly System.Collections.Generic.List<float> ContributionBarFill = new();
+        /// <summary>순위 색(1위부터). 그 밖 묶음은 회색.</summary>
+        private static readonly Color[] BarColors =
+        {
+            new(0.24f, 0.86f, 0.52f), new(0.31f, 0.72f, 0.88f), new(0.88f, 0.75f, 0.35f),
+            new(0.88f, 0.54f, 0.35f), new(0.71f, 0.55f, 0.88f), new(0.62f, 0.70f, 0.75f),
+        };
         private Game.Data.StartingShipConcept _concept;
         private float _inputReadyAt;
         private bool _waitingForFinale;
@@ -66,7 +77,7 @@ namespace Game.UI
 
             if (detailText != null && GameManager.Instance != null)
                 detailText.text = Summary(state == GameState.Victory);
-            if (_contribution != null) _contribution.text = Contribution();
+            if (_contribution != null) { _contribution.text = Contribution(); DrawContributionBars(); }
             if (_overview != null) _overview.text = Overview();
             if (_footer != null) _footer.text = $"런 시드 {RunSeed.Current} · {Diagnostics.Version} · 오류 제보: 설정 › 정보 › 진단 내보내기";
         }
@@ -94,6 +105,71 @@ namespace Game.UI
                 sb.Append($"\n<color=#9fb3c0>그 밖 {ranked.Count - 5}종</color><pos=42%>{rest:N0}  <color=#9fb3c0>{rest / total * 100f:0}%</color><pos=78%>격침 {kills}");
             }
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// 무장 기여 막대그래프: 글자 줄 위치(TMP 줄 정보)에 맞춰 줄마다 막대를 깐다. 길이 = 그 무장 피해 / 1위 피해(1위가 가득),
+        /// 색 = 순위색(옅은 막대 + 왼쪽 진한 띠). 글자보다 뒤(형제 순서 앞)에 둬서 글자를 가리지 않는다.
+        /// </summary>
+        private void DrawContributionBars()
+        {
+            ContributionBarCount = 0;
+            ContributionBarFill.Clear();
+            if (_bars == null || _contribution == null) return;
+            foreach (var b in _barPool) if (b != null) b.gameObject.SetActive(false);
+            var ranked = Game.Combat.RunReport.Ranked();
+            if (ranked.Count == 0) return;
+            var values = new System.Collections.Generic.List<float>();
+            for (int i = 0; i < ranked.Count && i < 5; i++) values.Add(ranked[i].Damage);
+            if (ranked.Count > 5) { float rest = 0f; for (int i = 5; i < ranked.Count; i++) rest += ranked[i].Damage; values.Add(rest); }
+            float max = 0f; foreach (var v in values) max = Mathf.Max(max, v);
+            if (max <= 0f) return;
+
+            _contribution.ForceMeshUpdate();
+            var info = _contribution.textInfo;
+            Rect r = _contribution.rectTransform.rect;
+            float width = r.width;
+            for (int k = 0; k < values.Count; k++)
+            {
+                int line = info.lineCount - values.Count + k;   // 줄은 맨 아래부터 무장 수만큼(제목이 두 줄로 넘어가도 맞게)
+                if (line < 1 || line >= info.lineCount) continue;
+                var li = info.lineInfo[line];
+                float top = li.ascender, bottom = li.descender;
+                float h = Mathf.Max(4f, (top - bottom) * 0.86f), y = (top + bottom) * 0.5f;
+                float fill = Mathf.Clamp01(values[k] / max);
+                Color c = k < 5 ? BarColors[k] : BarColors[5];
+                var bar = BarImage(k * 2);
+                bar.color = new Color(c.r, c.g, c.b, 0.18f);
+                Place(bar.rectTransform, r.xMin, y, Mathf.Max(3f, width * fill), h);
+                var tip = BarImage(k * 2 + 1);
+                tip.color = new Color(c.r, c.g, c.b, 0.95f);
+                Place(tip.rectTransform, r.xMin, y, 3f, h);
+                ContributionBarCount++;
+                ContributionBarFill.Add(fill);
+            }
+
+            static void Place(RectTransform t, float x, float y, float w, float h)
+            {
+                t.anchorMin = t.anchorMax = new Vector2(0.5f, 0.5f);
+                t.pivot = new Vector2(0f, 0.5f);
+                t.anchoredPosition = new Vector2(x, y);
+                t.sizeDelta = new Vector2(w, h);
+            }
+        }
+
+        private Image BarImage(int i)
+        {
+            while (_barPool.Count <= i)
+            {
+                var go = new GameObject("Bar", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(_bars, false);
+                var img = go.GetComponent<Image>();
+                img.raycastTarget = false;
+                _barPool.Add(img);
+            }
+            var b = _barPool[i];
+            b.gameObject.SetActive(true);
+            return b;
         }
 
         /// <summary>적 미사일 처리와 최종 빌드.</summary>
@@ -238,6 +314,13 @@ namespace Game.UI
             }
 
             // 결과 분석 두 칸(O02)
+            // 막대그래프 자리(글자와 같은 사각형, 글자보다 먼저 = 뒤에 그려진다)
+            var barsGo = new GameObject("ContributionBars", typeof(RectTransform));
+            barsGo.transform.SetParent(root.transform, false);
+            _bars = (RectTransform)barsGo.transform;
+            _bars.anchorMin = _bars.anchorMax = new Vector2(0.5f, 0.5f);
+            _bars.anchoredPosition = new Vector2(-300f, -105f);
+            _bars.sizeDelta = new Vector2(560f, 190f);
             _contribution = Text(root.transform, font, "Contribution", "", new Vector2(-300f, -105f), new Vector2(560f, 190f), 19, Color.white);
             _contribution.alignment = TextAlignmentOptions.TopLeft;
             _overview = Text(root.transform, font, "Overview", "", new Vector2(300f, -105f), new Vector2(560f, 190f), 19, Color.white);

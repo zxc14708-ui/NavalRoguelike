@@ -43,6 +43,9 @@ namespace Game.Enemies
             get
             {
                 (string, float) best = (null, float.MaxValue);
+                // 엘리베이터가 도는 동안은 이번 출격 남은 드론 수(때리면 준다)
+                if (_elevatorBusy && SortieRemaining > 0)
+                    return ($"드론 출격 {SortieRemaining}기 — 엘리베이터를 때리면 준다", Mathf.Max(0f, _liftLaunchAt - Time.time));
                 if (MainBatteryLeft && Player != null && Vector3.Distance(transform.position, Player.position) <= gunRange)
                     best = ("주포 직사", Mathf.Max(0f, _salvoTimer));
                 if (_phase >= 1 && WaveAvailable && !_elevatorBusy && !_gateBusy && _waveTimer < best.Item2)
@@ -109,6 +112,8 @@ namespace Game.Enemies
         [SerializeField] private float elevatorLoadTime = 0.9f;
         [Tooltip("2·3단계 공격 간격(초)")]
         [SerializeField] private float[] waveInterval = { 16f, 14f };
+        [Tooltip("엘리베이터가 열린 동안 이만큼(엘리베이터 부위 최대 체력 대비) 피해를 주면 그 판의 드론이 1기 줄어든다(2026-11-27)")]
+        [SerializeField, Range(0.02f, 0.5f)] private float liftDamagePerDrone = 0.09f;
 
         [Header("Stern Boats (3단계)")]
         [SerializeField] private Game.Data.EnemyDefinition sternBoat;
@@ -156,6 +161,10 @@ namespace Game.Enemies
         private readonly HashSet<int> _aaJudged = new();
         private float _aaFatigue;   // 아직 회복하지 못한 격추 수(시간에 따라 줄어든다)
         private readonly List<GameObject> _droneDummies = new();   // 엘리베이터에 실린 드론(겉모습 사본)
+        // 이번 출격(2026-11-27, Codex 제안 3단계): 엘리베이터가 열린 동안 준 피해만큼 그 판의 드론을 줄인다
+        private bool _liftTracking;
+        private float _liftDamage, _liftLaunchAt;
+        private int _liftLost, _sortiePlanned, _sortieLaunched, _sortieStopped, _liftsLeft;
         private readonly BossParts _parts = new();
         private BossParts.Part _elevatorPart, _wellPart, _radarPart;
 
@@ -167,6 +176,14 @@ namespace Game.Enemies
         public int DevSideShots { get; private set; }
         public int DevSalvos { get; private set; }
         public int DevDronesLaunched { get; private set; }
+        /// <summary>검증용: 엘리베이터를 때려 못 뜨게 한 드론 수(누적).</summary>
+        public int DevDronesStopped { get; private set; }
+        /// <summary>이번 출격에서 아직 뜰 드론 수(엘리베이터가 돌지 않으면 0).</summary>
+        public int SortieRemaining => _elevatorBusy ? Mathf.Max(0, _liftsLeft * dronesPerLift - _liftLost) : 0;
+        /// <summary>지금 판에서 이만큼 더 때리면 1기가 준다(검증 · 표시용).</summary>
+        public float LiftDamageStep => (_elevatorPart != null ? _elevatorPart.MaxHp : 100f) * liftDamagePerDrone;
+        /// <summary>지금 판에 실린 드론 중 못 뜨게 된 수.</summary>
+        public int LiftLost => _liftLost;
         public int DevBoatsLaunched { get; private set; }
         public float DevLastFlightTime { get; private set; }
         public float DevLastWellMultiplier { get; private set; } = 1f;
@@ -263,6 +280,10 @@ namespace Game.Enemies
             if (_wellPart != null) { _wellPart.Shielded = true; _wellPart.Priority = true; }
             _radarPart = _parts.Add("레이더", "주포·기관포 조준 흐려짐", _radar, 1.8f, maxHp * 0.04f, _radar);
             GameEvents.RaiseBossPhaseChanged("항공전함 출현 — 현측 기관포 · 가까이 가면 주포 직사 · 미사일은 대공포가 요격");
+            _liftTracking = false; _liftDamage = 0f; _liftLost = 0; _liftsLeft = 0;
+            _sortiePlanned = _sortieLaunched = _sortieStopped = 0;
+            DevDronesStopped = 0;
+            if (Factions.GrantsReward(this)) BossDuelLog.Begin(def != null ? def.DisplayName : "항공전함");
         }
 
         /// <summary>모델 소켓을 이름으로 찾아 연결한다(한 번). 좌·우는 이름이 아니라 실제 위치로(FBX 축 보정에 따라 뒤집힐 수 있다).</summary>
@@ -664,8 +685,12 @@ namespace Game.Enemies
         {
             _elevatorBusy = true;
             EnsureDroneDummies();
+            _sortiePlanned = liftsPerWave * dronesPerLift; _sortieLaunched = _sortieStopped = 0;
+            _liftsLeft = liftsPerWave;
             for (int lift = 0; lift < liftsPerWave; lift++)
             {
+                _liftTracking = true; _liftDamage = 0f; _liftLost = 0;
+                _liftLaunchAt = Time.time + elevatorMoveTime * 2f + elevatorLoadTime + 0.25f;
                 for (float t = 0f; t < elevatorMoveTime; t += Time.deltaTime)
                 {
                     if (_parts.IsDestroyed(_elevatorPart) || !IsAlive) { StopElevator(); yield break; }
@@ -673,7 +698,7 @@ namespace Game.Enemies
                     yield return null;
                 }
                 SetElevator(1f);
-                ShowDroneDummies(true);   // 격납고에서 판에 싣는다
+                ShowLoadedDummies();   // 격납고에서 판에 싣는다(내려가는 동안 맞아 못 뜨게 된 만큼 빼고)
                 for (float t = 0f; t < elevatorLoadTime; t += Time.deltaTime)
                 {
                     if (_parts.IsDestroyed(_elevatorPart) || !IsAlive) { StopElevator(); yield break; }
@@ -686,16 +711,65 @@ namespace Game.Enemies
                     yield return null;
                 }
                 SetElevator(0f);
+                _liftTracking = false;   // 다 올라오면 닫힌다(가려진 약점)
                 yield return new WaitForSeconds(0.25f);   // 갑판에 올라온 모습을 잠깐 보여 주고
-                LaunchDrones();
+                _sortieStopped += _liftLost;
+                DevDronesStopped += _liftLost;
+                _sortieLaunched += LaunchDrones();
+                _liftsLeft--; _liftLost = 0;
                 yield return new WaitForSeconds(0.4f);
             }
             _elevatorBusy = false;
+            EndSortie();
         }
 
-        /// <summary>실려 온 사본 자리에서 진짜 드론으로 바꿔 활주로(함미 쪽)로 띄운다.</summary>
-        private void LaunchDrones()
+        /// <summary>한 번의 출격이 끝났다: 보스전 요약에 더하고, 줄였으면 한 번 알린다.</summary>
+        private void EndSortie()
         {
+            BossDuelLog.DronesPlanned += _sortiePlanned;
+            BossDuelLog.DronesStopped += _sortieStopped;
+            if (_sortieStopped > 0 && IsAlive)
+                GameEvents.RaiseBossPhaseChanged($"엘리베이터 타격 — 드론 {_sortiePlanned}기 중 {_sortiePlanned - _sortieStopped}기만 출격");
+            _sortiePlanned = _sortieLaunched = _sortieStopped = 0;
+            _liftsLeft = 0;
+        }
+
+        /// <summary>열린 엘리베이터에 들어간 피해: 정해 둔 만큼 쌓일 때마다 그 판의 드론 1기가 못 뜬다(실린 사본이 불타 사라진다).</summary>
+        private void OnElevatorDamaged(float amount)
+        {
+            if (!_liftTracking || amount <= 0f) return;
+            _liftDamage += amount;
+            int lost = Mathf.Min(dronesPerLift, Mathf.FloorToInt(_liftDamage / Mathf.Max(1f, LiftDamageStep)));
+            while (_liftLost < lost)
+            {
+                _liftLost++;
+                // 판에 실려 있으면 하나를 지운다(뒤에서부터) — 그 자리에서 작은 폭발
+                for (int k = _droneDummies.Count - 1; k >= 0; k--)
+                {
+                    var d = _droneDummies[k];
+                    if (d == null || !d.activeSelf) continue;
+                    Game.View.Explosions.Spawn(d.transform.position, 0.7f, Game.View.Explosions.Kind.Impact);
+                    d.SetActive(false);
+                    break;
+                }
+                var at = _elevatorUpper != null ? _elevatorUpper.position : transform.position;
+                if (_liftLost == dronesPerLift) Game.View.Explosions.Spawn(at, 1.1f, Game.View.Explosions.Kind.Impact);
+            }
+        }
+
+        /// <summary>판이 내려간 바닥에서 싣는다: 못 뜨게 된 수만큼 빼고 보인다.</summary>
+        private void ShowLoadedDummies()
+        {
+            int n = Mathf.Max(0, dronesPerLift - _liftLost);
+            for (int k = 0; k < _droneDummies.Count; k++)
+                if (_droneDummies[k] != null) _droneDummies[k].SetActive(k < n);
+        }
+
+        /// <summary>실려 온 사본 자리에서 진짜 드론으로 바꿔 활주로(함미 쪽)로 띄운다. 띄운 수를 돌려준다(사본이 있으면 보이는 것만, 없으면 못 뜨게 된 수를 뺀 만큼).</summary>
+        private int LaunchDrones()
+        {
+            int launched = 0;
+            bool haveDummies = _droneDummies.Count >= dronesPerLift;
             var spawner = EnemySpawner.Instance;
             var origin = _elevatorMount != null ? _elevatorMount : _elevatorUpper;
             Vector3 fwdFlat = transform.forward; fwdFlat.y = 0f; fwdFlat.Normalize();
@@ -704,20 +778,27 @@ namespace Game.Enemies
                 for (int k = 0; k < dronesPerLift; k++)
                 {
                     var dummy = k < _droneDummies.Count ? _droneDummies[k] : null;
+                    if (haveDummies ? dummy == null || !dummy.activeSelf : k >= dronesPerLift - _liftLost) continue;
                     Vector3 at = dummy != null && dummy.activeSelf ? dummy.transform.position : origin.position + transform.right * DroneSide(k) + fwdFlat * DroneStagger(k);
                     var drone = spawner.SpawnAt(Definition.LaunchedDrone, at + Vector3.up * 0.15f, LaunchRotation());
                     if (drone == null) continue;
                     DevDronesLaunched++;
+                    launched++;
                     if (drone is AirEnemy air) air.LaunchFrom(_clearance, run, 3f);
                 }
             ShowDroneDummies(false);
-            AudioManager.Play(Game.Data.SfxId.MissileLaunch, origin != null ? origin.position : transform.position, 0.35f, 1.4f);
+            if (launched > 0) AudioManager.Play(Game.Data.SfxId.MissileLaunch, origin != null ? origin.position : transform.position, 0.35f, 1.4f);
+            return launched;
         }
 
         private void StopElevator()
         {
             ShowDroneDummies(false);
+            // 엘리베이터가 부서졌다: 남은 판은 모두 못 뜬다
+            if (_elevatorBusy && _parts.IsDestroyed(_elevatorPart)) { _sortieStopped += SortieRemaining; DevDronesStopped += SortieRemaining; }
+            _liftTracking = false;
             _elevatorBusy = false;
+            EndSortie();
         }
 
         private float DroneSide(int k) => dronesPerLift > 1 ? Mathf.Lerp(-0.6f, 0.6f, k / (float)(dronesPerLift - 1)) : 0f;
@@ -841,7 +922,10 @@ namespace Game.Enemies
                 }
             }
             base.TakeDamage(use);
-            if (IsAlive) _parts.Hit(use, this);
+            if (!IsAlive) return;
+            float elevHp = _elevatorPart != null ? _elevatorPart.Hp : 0f;
+            _parts.Hit(use, this);
+            if (_elevatorPart != null) OnElevatorDamaged(elevHp - _elevatorPart.Hp);
         }
 
         public override void OnDespawned()

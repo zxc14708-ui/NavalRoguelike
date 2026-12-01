@@ -1,0 +1,14 @@
+Unity 6000.3.23f1 / isolated project / existing project palette
+Models instantiated using the current Blender FBX convention (import root scale 100 + Y 180 wrapper).
+PASS SUP_SupplyShip_L1: 11.0 x 3.2 m, draft 0.37 m, 1340 tris, both boom sockets and lamps.
+PASS SUP_SupplyShip_L2: 15.0 x 4.0 m, draft 0.37 m, 1528 tris, both boom sockets and lamps.
+PASS SUP_SupplyShip_L3: 19.0 x 4.8 m, draft 0.37 m, 2520 tris, both boom sockets and lamps and funnel socket.
+PASS SUP_FastBoat: 6.2 x 1.9 m, draft 0.37 m, 564 tris, turret/muzzle/wake.
+PASS BLK_FireSupport: shared base 1.78 x 1.78 m, Role_FireSupport, L1 1.39 m / 584 tris; L2 1.49 m / 636 tris; L3 1.59 m / 636 tris.
+PASS BLK_ReconDrone: shared base 1.78 x 1.78 m, Role_ReconDrone, L1 1.23 m / 836 tris; L2 1.30 m / 1036 tris; L3 1.36 m / 1236 tris.
+PASS BLK_EmergencyShield: shared base 1.78 x 1.78 m, Role_Shield, L1 1.12 m / 828 tris; L2 1.20 m / 828 tris; L3 1.30 m / 828 tris.
+PASS BLK_FleetRelay: shared base 1.78 x 1.78 m, Role_FleetRelay, L1 1.29 m / 732 tris; L2 1.29 m / 740 tris; L3 1.60 m / 748 tris.
+PASS SUP_ReconDrone: 2.00 m wingspan, 540 tris, LampPoint and PropPivot (+Z).
+PASS All model slot names remapped to reusable game materials. No colliders or cameras on the meshes.
+PASS Each module tier tested separately with one shared deck base and role stripe.
+Scope: asset import, dimensions, hierarchy and socket orientation. Gameplay hookup was outside this project.

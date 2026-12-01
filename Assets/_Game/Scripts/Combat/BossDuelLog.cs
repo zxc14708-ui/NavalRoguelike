@@ -14,6 +14,8 @@ namespace Game.Combat
         public static bool Fought { get; private set; }
         public static string Boss { get; private set; }
         public static int Salvos, Blocked, Cancelled, ExposedHits;
+        /// <summary>항공전함(2026-11-27): 엘리베이터 출격 예정 · 엘리베이터를 때려 못 뜨게 한 드론.</summary>
+        public static int DronesPlanned, DronesStopped;
         public static float DeadSideSeconds;
         public static readonly List<string> PartKills = new();
         private static float s_start;
@@ -22,6 +24,7 @@ namespace Game.Combat
         {
             Fought = false; Boss = null;
             Salvos = Blocked = Cancelled = ExposedHits = 0;
+            DronesPlanned = DronesStopped = 0;
             DeadSideSeconds = 0f;
             PartKills.Clear();
         }
@@ -43,8 +46,15 @@ namespace Game.Combat
         public static string Line()
         {
             if (!Fought) return "";
-            var sb = new System.Text.StringBuilder($"{Boss}: 일제사격 {Salvos}회 · 막아 냄 {Blocked + Cancelled}회");
-            if (Cancelled > 0) sb.Append($"(예고 중 파괴 {Cancelled})");
+            var sb = new System.Text.StringBuilder($"{Boss}:");
+            bool salvoBoss = Salvos + Blocked + Cancelled > 0;
+            if (salvoBoss)
+            {
+                sb.Append($" 일제사격 {Salvos}회 · 막아 냄 {Blocked + Cancelled}회");
+                if (Cancelled > 0) sb.Append($"(예고 중 파괴 {Cancelled})");
+            }
+            if (DronesPlanned > 0)
+                sb.Append($"{(salvoBoss ? " ·" : "")} 드론 출격 {DronesPlanned - DronesStopped}/{DronesPlanned}기(엘리베이터에서 막음 {DronesStopped})");
             if (ExposedHits > 0) sb.Append($" · 열린 발사관 명중 {ExposedHits}");
             if (DeadSideSeconds >= 1f) sb.Append($" · 부서진 쪽에 붙음 {DeadSideSeconds:0}초");
             if (PartKills.Count > 0) sb.Append($"\n<size=88%><color=#9fb3c0>부위 파괴: {string.Join(" · ", PartKills)}</color></size>");

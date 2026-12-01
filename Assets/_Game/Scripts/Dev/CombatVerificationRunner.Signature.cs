@@ -336,6 +336,8 @@ namespace Game.Dev
                 if (!used || radarField == null || radarField.Inside < 4 || radarField.RevealedSubs < 1 || Mathf.Abs(took - 5.2f) > 0.01f) Fail("레이더망이 장판 안 적 표적 지시 · 잠수함 노출 · 피해 +30%를 하지 않음");
                 if (Mathf.Abs(tookFar - 4f) > 0.01f) Fail("레이더망이 장판 밖 적에게도 걸림");
                 if (fx == null || fx.Open < 0.95f) Fail("레이더망 문양이 펼쳐지지 않음");
+                _report.AppendLine($"  - 문양 선(메시, 2026-12-01 가는 선): 정점 {fx?.LineVertexCount ?? 0}");
+                if (fx != null && fx.LineVertexCount < 1000) Fail("레이더망 문양 선 메시가 만들어지지 않음");
                 yield return new WaitForSeconds(1.2f);
                 yield return ScreenShot("signature_radar_field");
                 yield return new WaitForSeconds(RadarFieldAbility.Duration);

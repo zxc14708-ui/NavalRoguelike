@@ -38,7 +38,10 @@ namespace Game.Modules.Runtime
             public Transform T;
             public Vector3 Slot;          // 기함 기준 자리
             public bool Supply;
-            public Transform Muzzle;
+            public Transform Muzzle, Turret;   // 고속정 앞 갑판 기관포(모델의 TurretPivot — 표적 쪽으로 돈다)
+            public Quaternion TurretRest;
+            public Transform AimAt;
+            public float AimUntil;
             public float GunAt, Phase;
             public float Radius;          // 섬 회피 반경(m)
             public Vector3 Velocity;
@@ -54,6 +57,12 @@ namespace Game.Modules.Runtime
         private readonly List<Unit> _units = new();
         private Unit _supply;
         private Transform _supplyModel;
+        private bool _supplyArt;   // Codex 모델(2026-12-01): 좌우 보급 붐 소켓이 따로 있어 뒤집지 않는다
+        /// <summary>검증용: 보급선 · 고속정이 모델 프리팹인가 · 지금 호스가 나가는 소켓 이름.</summary>
+        public bool SupplyIsArt => _supplyArt;
+        public bool BoatsAreArt { get; private set; }
+        public string HoseSocket => _supplyArt && SupplySide > 0 ? "TransferPoint_Starboard" : "TransferPoint";
+        public int TurretTurns { get; private set; }
         private float _supplyAbeam;     // 보급선이 기함 옆에 서는 거리(m, 기함 중심에서)
         private float _sideCheckAt;
 
@@ -116,6 +125,7 @@ namespace Game.Modules.Runtime
             var sRoot = new GameObject("Supply ship").transform;
             sRoot.SetParent(transform, false);
             _supplyModel = SupportFx.BuildSupplyShip(sRoot, Level);
+            _supplyArt = SupportFx.IsArt(_supplyModel);
             float supplyHalfBeam = Level == 1 ? 1.6f : Level == 2 ? 2.0f : 2.4f;
             _supplyAbeam = halfBeam + supplyHalfBeam + 3f;
             _supply = new Unit { T = sRoot, Slot = new Vector3(-_supplyAbeam, 0f, 0f), Supply = true, Phase = Random.value * 6f, Radius = supplyHalfBeam + 0.4f };
@@ -130,6 +140,8 @@ namespace Game.Modules.Runtime
                 var bRoot = new GameObject($"Fast boat {i + 1}").transform;
                 bRoot.SetParent(transform, false);
                 var b = SupportFx.BuildFastBoat(bRoot);
+                if (SupportFx.IsArt(b)) BoatsAreArt = true;
+                var turret = ModuleVariantVisual.Find(b, "TurretPivot");
                 int row = i / 2 + 1; float side = i % 2 == 0 ? 1f : -1f;
                 bRoot.position = ClearSpawn(origin + right * (side * row * 4.5f + 6f) - fwd * (row * 6f), origin, 2.5f);   // 실제 나타날 자리를 본다
                 bRoot.rotation = Quaternion.LookRotation(fwd, Vector3.up);
@@ -139,6 +151,8 @@ namespace Game.Modules.Runtime
                     T = bRoot,
                     Slot = new Vector3(Mathf.Sign(slot.x) * (Mathf.Abs(slot.x) + halfBeam), 0f, slot.y),
                     Muzzle = ModuleVariantVisual.Find(b, "Muzzle"),
+                    Turret = turret,
+                    TurretRest = turret != null ? turret.localRotation : Quaternion.identity,
                     GunAt = Time.time + Random.Range(0.5f, 1.5f),
                     Phase = Random.value * 6f,
                     Radius = 1.1f,
@@ -184,7 +198,8 @@ namespace Game.Modules.Runtime
             SideSwitches++;
             _supply.Slot = new Vector3(_supplyAbeam * SupplySide, 0f, 0f);
             // 보급 붐(TransferPoint)은 모델의 왼현 쪽 — 오른현에 붙으면 모델을 좌우로 뒤집어 기함 쪽을 향하게
-            if (_supplyModel != null) { var sc = _supplyModel.localScale; sc.x = SupplySide < 0 ? Mathf.Abs(sc.x) : -Mathf.Abs(sc.x); _supplyModel.localScale = sc; }
+            //   (모델 프리팹은 오른현 붐 소켓 TransferPoint_Starboard가 따로 있어 뒤집지 않고 소켓만 바꾼다 — HoseSocket)
+            if (_supplyModel != null && !_supplyArt) { var sc = _supplyModel.localScale; sc.x = SupplySide < 0 ? Mathf.Abs(sc.x) : -Mathf.Abs(sc.x); _supplyModel.localScale = sc; }
             if (_hose != null) UpdateHose();
         }
 
@@ -363,6 +378,7 @@ namespace Game.Modules.Runtime
                 }
 
                 if (!u.Supply && _phase != Phase.Depart) BoatGun(u);
+                if (!u.Supply) AimTurret(u);
             }
 
             switch (_phase)
@@ -496,7 +512,7 @@ namespace Game.Modules.Runtime
         private void UpdateHose()
         {
             if (_hose == null || _supply == null || _player == null) return;
-            var tp = ModuleVariantVisual.Find(_supply.T, "TransferPoint");
+            var tp = ModuleVariantVisual.Find(_supply.T, HoseSocket) ?? ModuleVariantVisual.Find(_supply.T, "TransferPoint");
             Vector3 a = tp != null ? tp.position : _supply.T.position + Vector3.up * 2f;
             Vector3 right = Vector3.Cross(Vector3.up, Fwd);
             Vector3 b = _player.transform.position + right * ((HalfBeam - 0.6f) * SupplySide) + Vector3.up * 1.6f;
@@ -520,6 +536,28 @@ namespace Game.Modules.Runtime
 
         // ------------------------------------------------------------ 고속정 기관포
 
+        /// <summary>앞 갑판 기관포를 마지막 표적 쪽으로(선체 기준 좌우 150° 안), 표적이 없으면 앞으로 천천히 돌린다.</summary>
+        private void AimTurret(Unit u)
+        {
+            if (u.Turret == null) return;
+            Quaternion want = u.TurretRest;
+            if (u.AimAt != null && Time.time < u.AimUntil && u.AimAt.gameObject.activeInHierarchy)
+            {
+                Vector3 d = u.AimAt.position - u.Turret.position; d.y = 0f;
+                if (d.sqrMagnitude > 0.01f)
+                {
+                    Vector3 local = u.T.InverseTransformDirection(d);
+                    float yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -150f, 150f);
+                    // TurretPivot의 부모 기준: 선체 위축으로 yaw만큼(모델의 쉬는 자세 위에)
+                    var parent = u.Turret.parent;
+                    Vector3 up = parent != null ? parent.InverseTransformDirection(u.T.up) : Vector3.up;
+                    want = Quaternion.AngleAxis(yaw, up) * u.TurretRest;
+                    if (Mathf.Abs(yaw) > 5f) TurretTurns++;
+                }
+            }
+            u.Turret.localRotation = Quaternion.RotateTowards(u.Turret.localRotation, want, 240f * Time.deltaTime);
+        }
+
         private void BoatGun(Unit u)
         {
             if (Time.time < u.GunAt) return;
@@ -531,6 +569,7 @@ namespace Game.Modules.Runtime
 
             u.GunAt = Time.time + BoatGunInterval / RunUpgrades.FireRateMultiplier(ModuleType.Autocannon);
             Vector3 hit = best.Transform.position + Vector3.up * 0.6f;
+            u.AimAt = best.Transform; u.AimUntil = Time.time + 1.2f;
             Vector3 muzzle = u.Muzzle != null ? u.Muzzle.position : self + Vector3.up;
             float damage = BoatGunDamage * (1f + RunUpgrades.Get(RunStat.Damage));
             target.TakeDamage(new DamageInfo(damage, hit, (hit - muzzle).normalized, DamageSource.Gun, "지원 고속정"));

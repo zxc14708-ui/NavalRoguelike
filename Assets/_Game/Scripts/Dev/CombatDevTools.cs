@@ -91,6 +91,8 @@ namespace Game.Dev
                 runner.IslandStuckOnly = System.Array.IndexOf(args, "-islandStuckOnly") >= 0;
                 runner.BroadsideOnly = System.Array.IndexOf(args, "-broadsideOnly") >= 0;
                 runner.CarrierLaunchOnly = System.Array.IndexOf(args, "-carrierLaunchOnly") >= 0;
+                runner.Boss1BalanceOnly = System.Array.IndexOf(args, "-boss1BalanceOnly") >= 0;
+                runner.CarrierSortieOnly = System.Array.IndexOf(args, "-carrierSortieOnly") >= 0;
                 runner.TubeOnly = System.Array.IndexOf(args, "-tubeOnly") >= 0;
                 runner.HowitzerOnly = System.Array.IndexOf(args, "-howitzerOnly") >= 0;
                 runner.RamMineOnly = System.Array.IndexOf(args, "-ramMineOnly") >= 0;

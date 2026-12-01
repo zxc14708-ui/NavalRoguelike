@@ -51,6 +51,8 @@ namespace Game.Enemies
         public float DevLastTelegraph { get; private set; }
         public int DevSalvoSide { get; private set; }   // +1 우현 · −1 좌현
         public bool GunsOnly => _gunsOnly;
+        /// <summary>검증용(밸런스 시뮬): 일제사격 미사일 피해 배율. 원본 데이터는 그대로.</summary>
+        public static float DevMissileDamageScale = 1f;
         /// <summary>지금 노출된(예고 · 사격 · 재장전 중) 발사관 부위. 없으면 null.</summary>
         public BossParts.Part ExposedBank => (_bs == Broadside.Telegraph || _bs == Broadside.Firing || _bs == Broadside.Window) ? BankPart(_bsSide) : null;
         /// <summary>현측(+1 우현 · −1 좌현)의 발사관 부위.</summary>
@@ -396,7 +398,7 @@ namespace Game.Enemies
                     rotation = Quaternion.LookRotation(transform.TransformDirection(new Vector3(x > 0f ? 1f : -1f, 0.2f, 0.1f)));
                 }
                 var missile = PoolManager.Instance?.Spawn(Definition.MissilePrefab, position, rotation);
-                missile?.GetComponent<Missile>()?.Launch(Player, Definition.AttackDamage);
+                missile?.GetComponent<Missile>()?.Launch(Player, Definition.AttackDamage * DevMissileDamageScale);
                 if (i < salvoCount - 1) yield return new WaitForSeconds(salvoSpacing);
             }
             _salvo = null;

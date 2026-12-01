@@ -348,7 +348,7 @@ namespace Game.EditorTools
                 missile: null, reveal: 10f, xp: 10, dir: eneDir);
 
             var boss = Enemy("ene_boss", "연안 경비정", Game.Combat.TargetKind.Surface, p.Boss,
-                hp: 1000f, speed: 6f, turn: 60f, range: 33f, dmg: 28f, cd: 3f,
+                hp: 750f, speed: 6f, turn: 60f, range: 33f, dmg: 17f, cd: 3f,   // 2026-11-27 밸런스 시뮬 조정안: 체력 1000 → 750 · 미사일 28 → 17(일제사격 4발이 선체 100을 한 번에 넘지 않게)
                 missile: p.MissileEnemy, reveal: 0f, xp: 0, dir: eneDir);
             Configure(boss, so => { Set(so, "salvoSize", 4); Set(so, "salvoSpacing", 0.24f); });
 
