@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Game.Core;
 
@@ -77,6 +78,17 @@ namespace Game.Combat
         private TrailRenderer _trail;
         private float _maxTravel, _traveled;
         private float _splashMultiplier = 1f;
+
+        // Lv3 특화(2026-12-03) — 발사마다 켜고 Launch가 되돌린다
+        private int _pierceLeft;              // 기관포 철갑탄: 소형 · 중형 수상함을 꿰뚫고 이만큼 더
+        private float _pierceDamage = 0.7f;
+        private Collider _pierced;            // 방금 꿰뚫은 몸체(다시 맞지 않게)
+        private float _proximityMultiplier = 1f;
+        private bool _proximityMissiles;      // 40mm 대공 탄막: 적 미사일 곁에서도 터진다
+        private static readonly RaycastHit[] s_castHits = new RaycastHit[8];
+
+        /// <summary>꿰뚫은 횟수(검증용, 전체 합).</summary>
+        public static int Pierces { get; private set; }
 
         public bool IsAlive => isActiveAndEnabled;
 
@@ -183,6 +195,11 @@ namespace Game.Combat
             _source = source;
             _age = 0f;
             _splashMultiplier = 1f;
+            _pierceLeft = 0;
+            _pierceDamage = 0.7f;
+            _pierced = null;
+            _proximityMultiplier = 1f;
+            _proximityMissiles = false;
 
             ResetTracerRound();
             if (_trail != null) _trail.Clear();
@@ -207,6 +224,20 @@ namespace Game.Combat
         /// <summary>발사된 포탄 한 발의 파편 범위만 조정한다. 풀 재사용 시 Launch가 기본값으로 되돌린다.</summary>
         public void SetSplashMultiplier(float multiplier) => _splashMultiplier = Mathf.Max(0f, multiplier);
 
+        /// <summary>철갑탄(Lv3 특화): 소형 · 중형 적 수상함을 count척 꿰뚫고, 꿰뚫을 때마다 피해 × damageRatio. Launch 뒤에 부른다.</summary>
+        public void SetPierce(int count, float damageRatio)
+        {
+            _pierceLeft = Mathf.Max(0, count);
+            _pierceDamage = Mathf.Clamp01(damageRatio);
+        }
+
+        /// <summary>근접신관(Lv3 특화): 반경 배율 · 적 미사일에도 터지는가. 근접신관이 있는 탄(40mm)만 쓴다. Launch 뒤에 부른다.</summary>
+        public void SetProximity(float radiusMultiplier, bool includeMissiles)
+        {
+            _proximityMultiplier = Mathf.Max(0.1f, radiusMultiplier);
+            _proximityMissiles = includeMissiles;
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
@@ -216,13 +247,24 @@ namespace Game.Combat
             float step = _speed * dt;
             // 빠른 탄이 얇은 대상을 통과하지 않도록 스윕 판정을 쓴다
             // 섬(Terrain)에도 막힌다 — 섬 뒤에 숨으면 함포를 피할 수 있다(양쪽 모두)
-            if (Physics.SphereCast(transform.position, hitRadius, transform.forward,
-                                   out var hit, step, hitMask | Game.World.Islands.Mask, QueryTriggerInteraction.Collide))
+            if (Cast(step, out var hit))
             {
                 // 아군 몸체에 막히면 피해 없이 멈춘다(레이어로도 걸러지지만 진영으로 한 번 더 막는다)
                 if (hit.collider.TryGetComponent<IDamageable>(out var target) && target.IsAlive && FactionAllows(target))
                 {
                     target.TakeDamage(new DamageInfo(_damage, hit.point, transform.forward, _source, _statsKey));
+                    if (_pierceLeft > 0 && CanPierce(target))
+                    {
+                        // 철갑탄: 꿰뚫고 계속 날아간다(파편 · 물기둥 없이, 피해만 줄여서)
+                        CombatStats.RecordHit(_statsKey, hit.point);
+                        Game.View.Explosions.ShellHit(hit.point, transform.forward, _damage);
+                        _pierceLeft--;
+                        _damage *= _pierceDamage;
+                        _pierced = hit.collider;
+                        Pierces++;
+                        transform.position = hit.point;
+                        return;
+                    }
                     // 미사일 요격은 Missile이 따로 센다(요격 = 명중 포함)
                     if (target is not Missile) CombatStats.RecordHit(_statsKey, hit.point);
                     // 적 선체 명중음(2026-11-16): 작은 탄은 작고 높게, 큰 포탄은 크고 낮게. 기함이 맞는 소리는 ShipController가 낸다
@@ -268,6 +310,35 @@ namespace Game.Combat
             transform.position = next;
         }
 
+        /// <summary>이번 이동 구간의 첫 충돌. 꿰뚫은 몸체는 건너뛴다(철갑탄).</summary>
+        private bool Cast(float step, out RaycastHit hit)
+        {
+            int mask = hitMask | Game.World.Islands.Mask;
+            if (_pierced == null)
+                return Physics.SphereCast(transform.position, hitRadius, transform.forward, out hit, step, mask, QueryTriggerInteraction.Collide);
+            int n = Physics.SphereCastNonAlloc(transform.position, hitRadius, transform.forward, s_castHits, step, mask, QueryTriggerInteraction.Collide);
+            hit = default;
+            float best = float.MaxValue;
+            bool any = false;
+            for (int i = 0; i < n; i++)
+            {
+                var h = s_castHits[i];
+                if (h.collider == null || h.collider == _pierced || h.distance >= best) continue;
+                best = h.distance; hit = h; any = true;
+            }
+            if (!any && n == 0) _pierced = null;   // 몸체를 빠져나왔다
+            if (any && hit.point == Vector3.zero) hit.point = transform.position + transform.forward * hit.distance;   // 처음부터 겹친 경우
+            return any;
+        }
+
+        /// <summary>꿰뚫을 수 있는 표적: 적 수상함 중 소형 · 중형(대형 · 보스 · 항공 · 미사일은 막힌다).</summary>
+        private static bool CanPierce(IDamageable target)
+        {
+            if (target is not ITargetable t || t.Kind != TargetKind.Surface) return false;
+            var c = TargetInfo.Category(t);
+            return c is TargetCategory.SmallSurface or TargetCategory.MediumSurface;
+        }
+
         /// <summary>
         /// 이번 이동 구간에서 적 항공기·드론에 근접신관 반경 안까지 다가가면 가장 가까운 점에서 터진다.
         /// 가장 가까운 표적에 한 발 피해 전부, 파편 반경 안의 다른 항공기에 splashDamageRatio.
@@ -276,22 +347,13 @@ namespace Game.Combat
         {
             var air = TargetRegistry.HostileTo(CombatFaction.Player, TargetKind.Aircraft);
             ITargetable best = null;
-            float bestSqr = proximityRadius * proximityRadius;
+            float radius = proximityRadius * _proximityMultiplier;
+            float bestSqr = radius * radius;
             Vector3 burst = from;
             Vector3 dir = transform.forward;
-            for (int i = 0; i < air.Count; i++)
-            {
-                var t = air[i];
-                if (t == null || !t.IsAlive || t.Transform == null) continue;
-                Vector3 to = t.Transform.position - from;
-                float along = Mathf.Clamp(Vector3.Dot(to, dir), 0f, step);
-                Vector3 closest = from + dir * along;
-                float sqr = (t.Transform.position - closest).sqrMagnitude;
-                if (sqr >= bestSqr) continue;
-                bestSqr = sqr;
-                best = t;
-                burst = closest;
-            }
+            Nearest(air, from, dir, step, ref best, ref bestSqr, ref burst);
+            if (_proximityMissiles)   // 대공 탄막(Lv3 특화): 적 미사일 곁에서도
+                Nearest(TargetRegistry.HostileTo(CombatFaction.Player, TargetKind.Missile), from, dir, step, ref best, ref bestSqr, ref burst);
             if (best == null) return false;
 
             if (best is IDamageable direct && direct.IsAlive)
@@ -315,8 +377,26 @@ namespace Game.Combat
             return true;
         }
 
+        private static void Nearest(IReadOnlyList<ITargetable> list, Vector3 from, Vector3 dir, float step,
+                                    ref ITargetable best, ref float bestSqr, ref Vector3 burst)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = list[i];
+                if (t == null || !t.IsAlive || t.Transform == null) continue;
+                Vector3 to = t.Transform.position - from;
+                float along = Mathf.Clamp(Vector3.Dot(to, dir), 0f, step);
+                Vector3 closest = from + dir * along;
+                float sqr = (t.Transform.position - closest).sqrMagnitude;
+                if (sqr >= bestSqr) continue;
+                bestSqr = sqr;
+                best = t;
+                burst = closest;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => ProximityBursts = 0;
+        private static void ResetStatics() { ProximityBursts = 0; Pierces = 0; }
 
         /// <summary>직격한 표적을 뺀 주변 표적에게 파편 피해.</summary>
         private void ApplySplash(Vector3 center, Collider direct)

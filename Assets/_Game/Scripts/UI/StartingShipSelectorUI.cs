@@ -69,6 +69,7 @@ namespace Game.UI
             _title = Label(content,"",new Vector2(24,132),new Vector2(617,34),23,Color.white);
             _summary = Label(content,"",new Vector2(24,51),new Vector2(617,76),17,new Color(.73f,.85f,.86f));
             _summary.textWrappingMode = TextWrappingModes.Normal;
+            _summary.enableAutoSizing = true; _summary.fontSizeMin = 11; _summary.fontSizeMax = 17;   // 함급 특성 줄이 붙어도 칸 안에(2026-12-03)
 
             for (int i=0;i<_ships.Count;i++)
             {
@@ -83,7 +84,7 @@ namespace Game.UI
                 text.alignment = TextAlignmentOptions.MidlineLeft;
                 button.onClick.AddListener(()=>Select(index));
             }
-            _message = Label(content,"함급별 고정 능력치·무기 제한은 아직 적용하지 않습니다.",
+            _message = Label(content,"함급 특성은 함교가 부서져도 유지됩니다 · 주력 무장 카드가 더 자주 나옵니다.",
                 new Vector2(22,11),new Vector2(620,28),14,new Color(.56f,.7f,.75f));
             Button(content,"돌아가기",new Vector2(145,48),new Vector2(666,24),new Color(.12f,.2f,.24f),19)
                 .onClick.AddListener(()=>{ var cb=_cancelled; Destroy(gameObject); cb?.Invoke(); });
@@ -100,9 +101,18 @@ namespace Game.UI
             for (int i=0;i<_choices.Count;i++)
                 _choices[i].color = i==index ? Color.Lerp(new Color(.06f,.12f,.15f),ship.Color,.28f) : new Color(.06f,.12f,.15f);
             _title.text = ship.Title;
-            _summary.text = ship.StartSummary + WorkshopNote(ship);
+            _summary.text = ship.StartSummary + ClassNote(ship) + WorkshopNote(ship);
             if(_harbor!=null)_harbor.FocusShip(index);
             else _preview.Show(ship.StartPreviewPrefab,null);
+        }
+
+        /// <summary>함급 고정 배율 · 주력 무장(2026-12-03, `ShipClassTraits`).</summary>
+        private static string ClassNote(StartingShipConcept ship)
+        {
+            string traits = Game.Ship.ShipClassTraits.Describe(ship);
+            if (string.IsNullOrEmpty(traits)) return "";
+            string roles = Game.Ship.ShipClassTraits.DescribeRoles(ship.Kind);
+            return "\n<size=85%>" + traits + "</size>" + (string.IsNullOrEmpty(roles) ? "" : "\n<size=85%><color=#9fc4cc>" + roles + "</color></size>");
         }
 
         /// <summary>함정 정비창(군항 3단계)에서 고른 개조안 · 함교 강화 — 출항하면 이대로 시작한다.</summary>
@@ -123,6 +133,7 @@ namespace Game.UI
             _title=Label(content,"",new Vector2(24,152),new Vector2(740,40),29,Color.white);
             _summary=Label(content,"",new Vector2(24,63),new Vector2(690,80),18,new Color(.73f,.85f,.86f));
             _summary.textWrappingMode=TextWrappingModes.Normal;
+            _summary.enableAutoSizing=true;_summary.fontSizeMin=11;_summary.fontSizeMax=18;   // 함급 특성 줄이 붙어도 칸 안에(2026-12-03)
             _message=Label(content,"← / →  함선 이동     Enter  출항     Esc  돌아가기",new Vector2(24,16),new Vector2(730,32),17,new Color(.56f,.8f,.8f));
             Button(content,"돌아가기",new Vector2(140,46),new Vector2(754,24),new Color(.12f,.2f,.24f),19).onClick.AddListener(Cancel);
             Button(content,"선택 확정 · 출항",new Vector2(292,58),new Vector2(754,84),new Color(.08f,.39f,.31f),23).onClick.AddListener(Confirm);

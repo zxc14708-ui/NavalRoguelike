@@ -52,6 +52,7 @@ namespace Game.UI
             if (Training) return;
             if (stage >= 2) PlayerProfile.Unlock("stage2");
             if (stage >= 3) PlayerProfile.Unlock("stage3");
+            if (stage >= 4) PlayerProfile.Unlock("stage4");
         }
 
         private void OnBossDefeated()

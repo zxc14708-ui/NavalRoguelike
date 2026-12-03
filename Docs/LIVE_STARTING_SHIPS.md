@@ -98,6 +98,8 @@ ShipSystems 공개 조회값은 EscortFireRateMultiplier, SpeedMultiplier, Accel
 
 ## 6. 아직 적용하지 않은 설계
 
+> **2026-12-03 갱신**: 함급 고정 배율(절반 강도)과 주력 · 비주력 카드 확률을 적용했다(`Ship/ShipClassTraits.cs`, `Docs/BLOCK_SPEC_SHIP_CLASS_PLAN_2026-12-03.md` 2장). 아래 문단 중 "배율 미구현" · "무장 제한 미구현" 부분은 이 방식으로 대체됐다 — 무장은 금지하지 않고 확률만 바꾼다. AllowedWeapons · EscortMax · MechanicsImplemented는 여전히 쓰지 않는다.
+
 StartingShipConcept의 HP·방어·속력·선회·실탄·미사일·헬기 배율과 AllowedWeapons, EscortMax는 후속 설계 자료다. MechanicsImplemented는 false이며 전체 함급 특성이 구현되었다는 뜻으로 바꾸지 않는다.
 
 현재 함선별 차이는 전용 함교 외형·함교 패시브, 시작 설치 장비, 출항 시 기본 호위함 수(그리고 정비창 함교 강화·개조안)에서 발생한다. TurboIntake 같은 장비의 실제 보너스는 적용하지만 함급 자체의 추가 고정 배율을 더 적용하지 않았다.

@@ -525,7 +525,7 @@ namespace Game.UI
             _bodyScroll.verticalNormalizedPosition = 1f;
             if (entry == null || model < 0 || model >= entry.Models.Count) { _preview.Show(null, null); return; }
             var m = entry.Models[model];
-            _preview.Show(m.Prefab, m.OnlyChild);
+            _preview.Show(m.Prefab, m.OnlyChild, m.Spec);
         }
 
         // ------------------------------------------------------------ 배치 도식 · 사거리 막대

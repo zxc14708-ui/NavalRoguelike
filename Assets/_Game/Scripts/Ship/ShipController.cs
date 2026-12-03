@@ -121,9 +121,9 @@ namespace Game.Ship
         private HullProfile _hull;
         /// <summary>기준 최고속력(성장 카드와 추진 지원 반영, 일시 전속 배율 제외).</summary>
         public float BaseMaxSpeed => (_hull != null ? _hull.MaxSpeed : config != null ? config.BaseMaxSpeed : 1f) * Game.Modules.RunUpgrades.SpeedMultiplier
-            * (systems != null ? systems.SpeedMultiplier : 1f);
-        /// <summary>최대 타각 선회율(°/초, 전속 배율 제외).</summary>
-        public float BaseTurnRate => _hull != null ? _hull.TurnRate : config != null ? config.BaseTurnRateDegPerSec : 20f;
+            * (systems != null ? systems.SpeedMultiplier : 1f) * ShipClassTraits.Speed;   // 함급 고정 배율(2026-12-03)
+        /// <summary>최대 타각 선회율(°/초, 전속 배율 제외). 함급 고정 배율 포함.</summary>
+        public float BaseTurnRate => (_hull != null ? _hull.TurnRate : config != null ? config.BaseTurnRateDegPerSec : 20f) * ShipClassTraits.Turn;
         /// <summary>함종 장갑: 받는 피해를 이 비율만큼 줄인다(DamageResolver).</summary>
         public float HullArmor => _hull != null ? _hull.Armor : 0f;
         private float Acceleration => _hull != null ? _hull.Acceleration : config.Acceleration;
@@ -138,7 +138,7 @@ namespace Game.Ship
         {
             _hull = hull;
             if (config == null) return;
-            HullMaxHp = (hull != null ? hull.HullHp : config.HullMaxHp) * _hullMultiplier;
+            HullMaxHp = (hull != null ? hull.HullHp : config.HullMaxHp) * ShipClassTraits.Hull * _hullMultiplier;   // 함급 고정 배율(2026-12-03)
             HullHp = HullMaxHp;
             GameEvents.RaiseHullHpChanged(HullHp, HullMaxHp);
         }

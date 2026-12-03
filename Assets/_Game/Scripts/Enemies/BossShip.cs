@@ -22,7 +22,7 @@ namespace Game.Enemies
     ///   발사관 둘 다 부서지면 함포만 남아 가까이 붙는다(돌격).
     /// 가까이(25m) 붙으면 지금처럼 함포로 바꾼다 — 파고들면 미사일은 막지만 함포를 맞는다.
     /// </summary>
-    public class BossShip : EnemyController, IBossTelegraph, IBossParts, IAimPointProvider
+    public class BossShip : EnemyController, IBossTelegraph, IBossParts, IAimPointProvider, IWeakPointWindow
     {
         // ---- 보스 학습(점검 K05): 원거리면 미사일 일제사격, 가까우면 함포. 손상 단계는 연출(75·50·25%).
         public string PhaseName => _gunsOnly ? "발사관 전멸 — 함포 돌격" : _closeCombat ? "근거리 — 함포 2문" : "원거리 — 현측 일제사격";
@@ -54,6 +54,8 @@ namespace Game.Enemies
         /// <summary>검증용(밸런스 시뮬): 일제사격 미사일 피해 배율. 원본 데이터는 그대로.</summary>
         public static float DevMissileDamageScale = 1f;
         /// <summary>지금 노출된(예고 · 사격 · 재장전 중) 발사관 부위. 없으면 null.</summary>
+        /// <summary>현측 발사관이 노출된 동안(예고 · 사격 · 재장전 창) — 76mm 정밀 유도탄(2026-12-03).</summary>
+        public bool WeakPointOpen => IsAlive && ExposedBank is { } b && !b.Destroyed;
         public BossParts.Part ExposedBank => (_bs == Broadside.Telegraph || _bs == Broadside.Firing || _bs == Broadside.Window) ? BankPart(_bsSide) : null;
         /// <summary>현측(+1 우현 · −1 좌현)의 발사관 부위.</summary>
         public BossParts.Part BankOnSide(int sign) => (sign > 0) == _bank0Starboard ? _bank0Part : _bank4Part;

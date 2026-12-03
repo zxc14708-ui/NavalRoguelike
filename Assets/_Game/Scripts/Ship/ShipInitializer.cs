@@ -109,6 +109,7 @@ namespace Game.Ship
             }
             loadout = start;
             SelectedConcept = concept;
+            ShipClassTraits.Set(concept);   // 함급 고정 배율 · 주력 무장(2026-12-03) — 선체 · 블록 수치보다 먼저
             ApplyHull(concept, grid, ship);
             InstallLoadout();
             return true;

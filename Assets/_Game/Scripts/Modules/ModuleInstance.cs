@@ -27,6 +27,8 @@ namespace Game.Modules
         public int InstanceId => Upgrade.InstanceId;
         /// <summary>0 = 기본, 1 = 강화 I, 2 = 강화 II.</summary>
         public int UpgradeLevel => Upgrade.Level;
+        /// <summary>Lv3 특화 갈래(2026-12-03, ModuleSpecs). 재배치해도 이어진다.</summary>
+        public ModuleSpec Spec => Upgrade.Spec;
         /// <summary>외형 단계(1 = 기본형, 2 = U1, 3 = U2). ModuleUpgradeVisuals가 쓴다.</summary>
         public int Level => UpgradeLevel + 1;
         public int MaxUpgradeLevel => ModuleUpgrades.MaxLevel(Definition);
@@ -76,7 +78,7 @@ namespace Game.Modules
             RecalculateStats();
         }
 
-        private void RecalculateStats() => EffectiveStats = ModuleUpgrades.Compute(Definition, UpgradeLevel);
+        private void RecalculateStats() => EffectiveStats = ModuleUpgrades.Compute(Definition, UpgradeLevel, Spec);
 
         /// <summary>성장 카드가 바뀌었을 때 최종 스탯을 다시 계산한다(강화 단계·탄약·쿨타임·HP는 그대로).</summary>
         public void RefreshStats() => RecalculateStats();
@@ -97,6 +99,7 @@ namespace Game.Modules
             if (runtime == null) return;
             runtime.Initialize(this);
             runtime.GetComponent<ModuleUpgradeVisuals>()?.ApplyLevel(Level, runtime);
+            ModuleSpecVisual.Apply(runtime, Spec);   // Lv3 특화 임시 외형(Codex 모델 전)
             if (Variant != ModuleVariant.None) runtime.HandleVariantChanged();
         }
 
@@ -157,14 +160,17 @@ namespace Game.Modules
         /// 같은 블록 카드로 한 단계 강화한다(새 블록은 설치하지 않음). 최대 단계·파괴된 블록이면 false.
         /// 스탯을 다시 계산하고, 외형을 바꾸고(탄약·쿨타임·HP는 유지), 이웃 무기가 탄약고 지원을 다시 잡도록 알린다.
         /// </summary>
-        public bool ApplyUpgrade()
+        /// <param name="spec">Lv2 → Lv3 특화 단계에서 고른 갈래(이 무장 것이 아니면 무시 — 갈래 없는 Lv3).</param>
+        public bool ApplyUpgrade(ModuleSpec spec = ModuleSpec.None)
         {
             if (!CanUpgrade) return false;
             float before = MaxHp;
+            if (spec != ModuleSpec.None && ModuleSpecs.NextUpgradeChoosesSpec(this) && ModuleSpecs.Fits(spec, Definition)) Upgrade.Spec = spec;
             Upgrade.Level++;
             Hp = Mathf.Min(MaxHp, Hp + Mathf.Max(0f, MaxHp - before));   // 최대 내구가 늘면 늘어난 만큼 바로 채운다
             RecalculateStats();
             Runtime?.GetComponent<ModuleUpgradeVisuals>()?.ApplyLevel(Level, Runtime);
+            if (Runtime != null) ModuleSpecVisual.Apply(Runtime, Spec);
             Runtime?.HandleUpgraded();
             GameEvents.RaiseModuleUpgraded(this);
             return true;

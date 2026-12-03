@@ -513,6 +513,27 @@ namespace Game.Dev
                 Finish();
                 yield break;
             }
+            if (ClassTraitsOnly)
+            {
+                yield return ClassTraitsCheck();
+                SaveLog("classtraits");
+                Finish();
+                yield break;
+            }
+            if (BlockSpecOnly)
+            {
+                yield return BlockSpecCheck();
+                SaveLog("blockspec");
+                Finish();
+                yield break;
+            }
+            if (LunCounterOnly)
+            {
+                yield return LunCounterCheck();
+                SaveLog("luncounter");
+                Finish();
+                yield break;
+            }
             if (StraitOpOnly)
             {
                 yield return StraitOpCheck();

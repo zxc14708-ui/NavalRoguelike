@@ -28,7 +28,7 @@ namespace Game.Enemies
     /// 드론은 엘리베이터 판에 실려(겉모습 사본) 함께 올라오고, 다 올라오면 그 자리에서 진짜 드론으로 바뀌어 이륙한다.
     /// 부위·소켓은 모델 이름으로 실행 중에 찾는다(프리팹을 다시 만들지 않아도 모델 교체만으로 연결). 예전 미사일 일제사격·정찰기·전투기는 뺐다(새 모델에 발사대 없음).
     /// </summary>
-    public class HybridBattleshipBoss : EnemyController, IBossTelegraph, IBossParts, IAimPointProvider
+    public class HybridBattleshipBoss : EnemyController, IBossTelegraph, IBossParts, IAimPointProvider, IWeakPointWindow
     {
         // ---- 보스 학습(점검 K05)
         public string PhaseName => _phase switch
@@ -191,6 +191,8 @@ namespace Game.Enemies
         public BossParts Parts => _parts;
         public bool ElevatorExposed => _elevatorPart != null && !_elevatorPart.Destroyed && !_elevatorPart.Shielded;
         public bool GateExposed => _wellPart != null && !_wellPart.Destroyed && !_wellPart.Shielded;
+        /// <summary>엘리베이터 · 웰덱이 열린 동안 — 76mm 정밀 유도탄(2026-12-03).</summary>
+        public bool WeakPointOpen => IsAlive && (ElevatorExposed || GateExposed);
         public float Elevator01 => _elevator01;
         public float Gate01 => _gate01;
         public Transform ElevatorAnchor => _elevatorUpper;

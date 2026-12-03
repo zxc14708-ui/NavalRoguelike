@@ -113,6 +113,11 @@ namespace Game.Enemies
 
         protected override void Die()
         {
+            // 잔해(2026-12-01): Codex 포대 잔해(MIL_Ruins_Battery)를 포대 자리 · 방향에 남기고 40초 연기 — 섬 미사일 포대와 같은 규칙
+            var ruins = Game.View.RuinSmoke.LeaveRuins("Environment/Military/MIL_Ruins_Battery", null, transform);
+            var hull = GetComponent<BoxCollider>();
+            Vector3 foot = hull != null ? new Vector3(hull.size.x, 1.4f, hull.size.z) : new Vector3(4.5f, 1.4f, 4.5f);
+            Game.View.RuinSmoke.AddPlinth(ruins, transform, foot, transform.position.y + 0.15f);
             Game.View.Explosions.Spawn(transform.position + Vector3.up * 1.5f, 2.4f, Game.View.Explosions.Kind.Impact);
             Game.View.Explosions.Spawn(transform.position + Vector3.up * 0.8f + Random.insideUnitSphere, 1.6f, Game.View.Explosions.Kind.Impact);
             base.Die();

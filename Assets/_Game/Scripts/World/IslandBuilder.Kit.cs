@@ -215,6 +215,7 @@ namespace Game.World
                 mc.sharedMesh = mf.sharedMesh;
                 mc.convex = true;
             }
+            SetLayer(terrain, Islands.Layer);
 
             AddFoamRing(root.transform, a => Sample(s.Rim, a) * scale, rng);
 
@@ -239,6 +240,11 @@ namespace Game.World
             }
             info.Rim = rim;
             SetLayer(root, Islands.Layer);
+            if (kind == Kit.SandIslet)
+            {
+                Physics.SyncTransforms();
+                DressCoastalClusters(info, new System.Random(unchecked(Mathf.RoundToInt(center.x) * 73856093 ^ Mathf.RoundToInt(center.z) * 19349663)));
+            }
             Islands.Register(info);
             return info;
         }
@@ -263,6 +269,7 @@ namespace Game.World
         private static readonly Facility Truck = new(Mil + "MIL_MissileTruck_2", 3.35f, 7.4f);
         private static readonly Facility Shelter = new(Mil + "MIL_CamoShelter", 5.5f, 8.8f);
         private static readonly Facility Crates = new(Mil + "MIL_SupplyCrates", 2.6f, 1.6f);
+        private static readonly Facility ServiceStation = new(Mil + "MIL_ServiceStation", 2.8f, 1.9f);
 
         /// <summary>
         /// 시설 조립. 부지 안쪽 직사각형(평평한 부지에 네 모서리가 들어가게 줄인다)을 철조망으로 두르고 앞(−z)에 정문,
@@ -310,30 +317,9 @@ namespace Game.World
             if (nx >= 4) PlaceKitModel(site, Mil + "MIL_Gate_8m", new Vector3(0f, y, -hz), 0f);
             PlaceKitModel(site, Mil + "MIL_GuardHut", new Vector3(road ? 6.5f : hx - 3f, y, -hz + 2.6f), 180f);
 
-            // 부두(2026-11-21 Codex IslandBaseFollowup_v1): 정문 앞 해안에 소 = 부잔교 · 중 · 대 = 콘크리트 계류 부두, 대형은 옆 해안에 돌제 하나 더.
-            // 바다 쪽 끝이 물 위가 아니면(해안이 굽어 육지에 파묻히면) 부잔교로 대신한다
             Vector3 gateDir = site.localRotation * Vector3.back;
-            float gateAngle = Mathf.Atan2(gateDir.z, gateDir.x);
-            Vector3 shoreLocal = gateDir * Sample(s.Rim, gateAngle) * 0.93f;
-            string pier = kind == Kit.BaseS ? "ENV_FloatingPontoon" : "ENV_BaseMooringPier";
-            GameObject pierGo = null;
-            foreach (float turn in new[] { 0f, 20f, -20f, 40f, -40f })   // 정문 앞이 굽은 해안이면 조금씩 돌려 본다
-            {
-                Vector3 dir = Quaternion.Euler(0f, turn, 0f) * gateDir;
-                Vector3 sl = dir * Sample(s.Rim, Mathf.Atan2(dir.z, dir.x)) * 0.93f;
-                pierGo = PlaceAnchored(pier, root, root.TransformPoint(sl), root.TransformDirection(dir), "ShoreConnection");
-                if (pierGo != null) break;
-            }
-            if (pierGo == null && pier != "ENV_FloatingPontoon")
-                PlaceAnchored("ENV_FloatingPontoon", root, root.TransformPoint(shoreLocal), root.TransformDirection(gateDir), "ShoreConnection");
-            if (kind == Kit.BaseL)
-                for (int k = 0; k < 4; k++)
-                {
-                    Vector3 dir = Quaternion.Euler(0f, (k % 2 == 0 ? 1f : -1f) * (55f + 20f * (k / 2)), 0f) * gateDir;
-                    float ang = Mathf.Atan2(dir.z, dir.x);
-                    Vector3 sl = dir * Sample(s.Rim, ang) * 0.93f;
-                    if (PlaceAnchored("ENV_BaseBreakwater", root, root.TransformPoint(sl), root.TransformDirection(dir), "ShoreConnection") != null) break;
-                }
+            if (!PlaceMilitaryHarbor(root, s, gateDir, info))
+                PlaceLegacyBasePier(root, s, gateDir, kind);
 
             // 도로(중 · 대): 정문에서 안쪽으로 12m 칸
             float laneHalf = 0f;
@@ -345,7 +331,7 @@ namespace Game.World
                 for (float z = -hz + 8f; z < hz - 2f; z += 12f)
                 {
                     PlaceKitModel(site, Mil + "MIL_LightPole", new Vector3(-4.6f, y, z), 90f);
-                    PlaceKitModel(site, Mil + "MIL_LightPole", new Vector3(4.6f, y, z), -90f);
+                    PlaceKitModel(site, Mil + "MIL_LightPole", new Vector3(4.6f, y, z), 90f);
                 }
             }
 
@@ -358,9 +344,9 @@ namespace Game.World
 
             var list = kind switch
             {
-                Kit.BaseS => new List<Facility> { Outpost, Radar, Generator, Crates },
-                Kit.BaseM => new List<Facility> { Outpost, Radar, Outpost, Storage, FuelTanks, Truck, Crates },
-                _ => new List<Facility> { CommandPost, Radar, Barracks, Outpost, Barracks, Outpost, Storage, Truck, Generator, FuelTanks, Shelter, Crates },
+                Kit.BaseS => new List<Facility> { Outpost, Radar, Generator, ServiceStation, Crates },
+                Kit.BaseM => new List<Facility> { Outpost, Radar, ServiceStation, Outpost, Storage, FuelTanks, Truck, Generator, Crates },
+                _ => new List<Facility> { CommandPost, Radar, Barracks, Outpost, ServiceStation, Barracks, Outpost, Storage, Truck, Generator, FuelTanks, Shelter, Crates },
             };
 
             // 두 줄(도로 왼쪽 · 오른쪽)에 앞에서부터 채운다. 왼쪽 줄 건물은 +x(도로)를, 오른쪽 줄은 −x를 본다(도로가 없으면 −z 정문 쪽)
@@ -452,8 +438,102 @@ namespace Game.World
                     if (go != null) Game.View.BaseSearchlight.Attach(go, k);
                 }
             info.MilitaryBase = true;
+            // 출입구 앞 방호물: 정문 통로와 포대 자리는 비우고 평평한 부지에만 둔다.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var p = new Vector3(side * 5.2f, y, -hz - 2f);
+                if (FitsPlateau(s, site.localRotation * p, 3f, 1.2f, siteYaw, 0.5f))
+                    PlaceKitModel(site, Mil + "MIL_Barrier", p, 0f);
+            }
             info.BatterySpots = spots.ToArray();
             info.BaseSize = kind switch { Kit.BaseS => 1, Kit.BaseM => 2, _ => 3 };
+        }
+
+        private const string MilitaryPier = "ENV_MilitaryIslandPier";
+        private const float MilitaryPierWidth = 5.4f, MilitaryPierLength = 9.6f;
+
+        // 초소와 지원정을 한쪽에 모으고 바다 쪽 끝과 반대쪽 입구를 비운다.
+        private static bool PlaceMilitaryHarbor(Transform root, KitShape shape, Vector3 gateDir, IslandInfo info)
+        {
+            Physics.SyncTransforms();
+            foreach (float turn in new[] { 0f, 18f, -18f, 38f, -38f, 64f, -64f, 90f, -90f, 118f, -118f, 148f, -148f, 180f })
+            {
+                var dir = Quaternion.Euler(0f, turn, 0f) * gateDir;
+                float angle = Mathf.Atan2(dir.z, dir.x);
+                if (!CoastalGround(root, dir, Sample(shape.Rim, angle), SeaY + .75f, out var shore)) continue;
+                var outward = root.TransformDirection(dir);
+                var pier = PlaceAnchored(MilitaryPier, root, shore, outward, "ShoreConnection");
+                if (pier == null) continue;
+                var end = Find(pier.transform, "PierEnd");
+                var watchBase = Find(pier.transform, "WatchBase");
+                var berth = Find(pier.transform, "ServiceBerth");
+                if (end == null || watchBase == null || berth == null)
+                {
+                    pier.SetActive(false);
+                    pier.transform.SetParent(null);
+                    Object.Destroy(pier);
+                    return false;
+                }
+                var freeSide = Vector3.ProjectOnPlane(pier.transform.position - berth.position, Vector3.up);
+                freeSide = Vector3.ProjectOnPlane(freeSide, outward).normalized;
+                var approach = end.position + outward * 5f + freeSide * (MilitaryPierWidth * .5f + 6.25f);
+                var approachEnd = approach + outward * 12f;
+                approach.y = approachEnd.y = SeaY;
+                if (Physics.CheckCapsule(approach, approachEnd, 6f, Islands.Mask, QueryTriggerInteraction.Ignore) ||
+                    !FindMilitaryBerth(berth.position, outward, freeSide, out var boatPos))
+                {
+                    pier.SetActive(false);
+                    pier.transform.SetParent(null);
+                    Object.Destroy(pier);
+                    continue;
+                }
+
+                pier.AddComponent<KeepSharedMeshes>();
+                RemapIslandMaterials(pier);
+                float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+                PlaceKitModel(root, Mil + "MIL_HarborWatchPost", root.InverseTransformPoint(watchBase.position), yaw + 180f);
+                PlaceKitModel(root, "Environment/Props/ENV_MilitaryServiceBoat", root.InverseTransformPoint(boatPos), yaw);
+
+                var hull = new GameObject("Military pier collision");
+                hull.transform.SetParent(root, false);
+                var center = Vector3.Lerp(shore, end.position, .5f);
+                center.y = SeaY + .12f;
+                hull.transform.SetPositionAndRotation(center, Quaternion.LookRotation(outward, Vector3.up));
+                hull.AddComponent<BoxCollider>().size = new Vector3(MilitaryPierWidth, 1.24f, MilitaryPierLength);
+                hull.layer = Islands.Layer;
+                info.Radius = Mathf.Max(info.Radius, Vector3.ProjectOnPlane(end.position - info.Center, Vector3.up).magnitude + 1f);
+                return true;
+            }
+            return false;
+        }
+
+        private static bool FindMilitaryBerth(Vector3 anchor, Vector3 outward, Vector3 freeSide, out Vector3 water)
+        {
+            anchor.y = SeaY;
+            var rotation = Quaternion.LookRotation(outward, Vector3.up);
+            // 해안 기슭에 선미가 걸리면 같은 계류면의 바다 쪽 자리부터 다시 본다.
+            for (int i = 0; i < 8; i++)
+            {
+                water = anchor + outward * (i % 4 * .8f) - freeSide * (i / 4 * .45f);
+                if (!Physics.CheckBox(water + Vector3.up * .07f, new Vector3(1.0f, .60f, 2.86f),
+                    rotation, Islands.Mask, QueryTriggerInteraction.Ignore)) return true;
+            }
+            water = default;
+            return false;
+        }
+
+        private static void PlaceLegacyBasePier(Transform root, KitShape shape, Vector3 gateDir, Kit kind)
+        {
+            string primary = kind == Kit.BaseS ? "ENV_FloatingPontoon" : "ENV_BaseMooringPier";
+            foreach (float turn in new[] { 0f, 20f, -20f, 40f, -40f })
+            {
+                var dir = Quaternion.Euler(0f, turn, 0f) * gateDir;
+                float angle = Mathf.Atan2(dir.z, dir.x);
+                var shore = root.TransformPoint(dir * Sample(shape.Rim, angle) * .93f);
+                var outward = root.TransformDirection(dir);
+                if (PlaceAnchored(primary, root, shore, outward, "ShoreConnection") != null) return;
+                if (kind != Kit.BaseS && PlaceAnchored("ENV_FloatingPontoon", root, shore, outward, "ShoreConnection") != null) return;
+            }
         }
 
         /// <summary>레이더 안테나를 돌린다(EnvironmentArt의 회전부 — 6초에 한 바퀴).</summary>
@@ -469,6 +549,35 @@ namespace Game.World
         // ------------------------------------------------------------ 자연 장식
 
         private const string Nat = "Environment/Nature/";
+
+        // 섬 자리 전용 난수로 작은 식생 군락을 만든다. 충돌체·항로 반경은 늘리지 않는다.
+        private static void DressCoastalClusters(IslandInfo info, System.Random rng)
+        {
+            if (info.Rocky) return;
+            var root = info.Root.transform;
+            float start = (float)rng.NextDouble() * Mathf.PI * 2f;
+            for (int group = 0; group < 2; group++)
+            {
+                float angle = start + group * 2.7f;
+                float radius = (info.ShoreAt != null ? info.ShoreAt(angle) : info.Radius) * 0.62f;
+                for (int i = 0; i < 3; i++)
+                {
+                    var p = new Vector3(Mathf.Cos(angle) * radius + Range(rng, -1f, 1f), 0f,
+                        Mathf.Sin(angle) * radius + Range(rng, -1f, 1f));
+                    if (!Ground(root, p, out float y, out var normal) || normal.y < 0.8f || y < SeaY + 0.6f) continue;
+                    PlaceKitModel(root, Nat + "NAT_CoastalShrub", new Vector3(p.x, y - 0.08f, p.z),
+                        Range(rng, 0f, 360f), Range(rng, 0.45f, 0.8f));
+                }
+            }
+            float shoreAngle = start + 1.4f;
+            float shore = info.ShoreAt != null ? info.ShoreAt(shoreAngle) : info.Radius;
+            var stones = new Vector3(Mathf.Cos(shoreAngle), 0f, Mathf.Sin(shoreAngle)) * (shore * 0.84f);
+            if (Ground(root, stones, out float ground, out var slope) && slope.y >= 0.82f && ground > SeaY + 0.23f)
+            {
+                stones.y = ground - 0.08f;
+                PlaceKitModel(root, Nat + "NAT_ShoreStones", stones, Range(rng, 0f, 360f), Range(rng, 0.7f, 1.2f));
+            }
+        }
 
         /// <summary>모래섬: 야자수 1~2 · 사람 흔적(텐트 + 모닥불) · 해안 유목 · 난파 보트(물가) · 관목.</summary>
         private static void DressIslet(Transform root, KitShape s, System.Random rng)
@@ -512,6 +621,7 @@ namespace Game.World
             var root = info.Root.transform;
             var rng = new System.Random(unchecked(Mathf.RoundToInt(info.Center.x * 13.7f) * 73856093 ^ Mathf.RoundToInt(info.Center.z * 7.3f) * 19349663));
             Physics.SyncTransforms();
+            DressCoastalClusters(info, rng);
             float Shore(float a) => info.ShoreAt != null ? info.ShoreAt(a) : info.Radius * 0.9f;
             bool Ground(float a, float frac, out Vector3 local)
             {

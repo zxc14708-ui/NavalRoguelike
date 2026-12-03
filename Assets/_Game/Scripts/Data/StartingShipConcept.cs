@@ -18,7 +18,8 @@ namespace Game.Data
     /// <summary>
     /// 시작 함선의 함교, 배치, 미리보기와 의도한 성능을 한 에셋에 묶는다.
     /// 출항 선택은 StartLoadout과 InitialEscortCount를 적용한다.
-    /// 함급별 성능 배율·무기 제한·최종 호위함 한도는 후속 구현용 명세다.
+    /// 함급별 성능 배율은 설계값의 절반 강도로 적용한다(2026-12-03 Game.Ship.ShipClassTraits). 무기 제한은 금지 대신 카드 확률(ShipClassTraits.RoleOf —
+    /// allowedWeapons는 10월 설계 기록으로만 남음). 최종 호위함 한도는 후속 구현용 명세다.
     /// </summary>
     [CreateAssetMenu(menuName = "Naval/Starting Ship Concept", fileName = "ShipConcept_")]
     public class StartingShipConcept : ScriptableObject
@@ -46,31 +47,31 @@ namespace Game.Data
         public string StartSummary => startSummary;
         public int InitialEscortCount => initialEscortCount;
 
-        [Header("Intended Hull Multipliers — Not Applied")]
+        [Header("Hull Multipliers — applied at 50% (ShipClassTraits)")]
         [SerializeField, Min(0f)] private float hpMultiplier = 1f;
-        [Tooltip("후속 방어력 집계 설계에 쓰는 배율. 현재 DamageReduction에는 적용하지 않는다.")]
+        [Tooltip("방어 배율. 받는 피해 = 1 / (1 + (값 − 1) × 0.5) — ShipClassTraits.IncomingDamage")]
         [SerializeField, Min(0f)] private float armorMultiplier = 1f;
         [SerializeField, Min(0f)] private float speedMultiplier = 1f;
         [SerializeField, Min(0f)] private float turnMultiplier = 1f;
 
-        [Header("Intended Projectile Multipliers — Not Applied")]
+        [Header("Projectile Multipliers — applied at 50% (ShipClassTraits)")]
         [SerializeField, Min(0f)] private float projectileDamageMultiplier = 1f;
         [SerializeField, Min(0f)] private float projectileRangeMultiplier = 1f;
         [Tooltip("발사 횟수/초의 배율. 향후 실제 발사 간격에는 역수를 적용해야 한다.")]
         [SerializeField, Min(0.01f)] private float projectileFireRateMultiplier = 1f;
 
-        [Header("Intended Missile Multipliers — Not Applied")]
+        [Header("Missile Multipliers — applied at 50% (ShipClassTraits)")]
         [SerializeField, Min(0f)] private float missileDamageMultiplier = 1f;
         [SerializeField, Min(0f)] private float missileRangeMultiplier = 1f;
         [Tooltip("재장전 시간의 배율. 1 미만이면 재장전 시간이 짧아진다.")]
         [SerializeField, Min(0.01f)] private float missileReloadMultiplier = 1f;
 
-        [Header("Intended Aviation Multipliers — Not Applied")]
+        [Header("Aviation Multipliers — applied at 50% (ShipClassTraits)")]
         [SerializeField, Min(0f)] private float helicopterDamageMultiplier = 1f;
         [Tooltip("출격 쿨타임의 배율. 1 미만이면 쿨타임이 짧아진다.")]
         [SerializeField, Min(0.01f)] private float helicopterCooldownMultiplier = 1f;
 
-        [Header("Intended Loadout Rules — Not Applied")]
+        [Header("Loadout Rules — Not Applied (card weights: ShipClassTraits.RoleOf)")]
         [SerializeField, Min(0)] private int escortStart;
         [SerializeField, Min(0)] private int escortMax;
         [Tooltip("허용할 무기 타입. 보조/센서/함교 타입을 제한하는 목록이 아니다.")]

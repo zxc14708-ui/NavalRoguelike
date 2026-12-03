@@ -99,7 +99,12 @@ namespace Game.Modules
 
         /// <summary>이 무기의 표적 분류별 효율(데이터). 1 = 기준, 0 = 공격하지 않음.</summary>
         protected float EfficiencyAgainst(Game.Combat.ITargetable target)
-            => Definition != null ? Definition.TargetEfficiency.Against(target) : 1f;   // 부상 잠수함 = 대함(2026-11-17)
+            => (Definition != null ? Definition.TargetEfficiency.Against(target) : 1f)   // 부상 잠수함 = 대함(2026-11-17)
+               * ModuleSpecs.Efficiency(Spec, target);                                   // Lv3 특화 갈래(2026-12-03)
+
+        /// <summary>Lv3 특화 갈래(없으면 None) · 그 데이터(없으면 null).</summary>
+        protected ModuleSpec Spec => Instance != null ? Instance.Spec : ModuleSpec.None;
+        protected ModuleSpecInfo SpecInfo => ModuleSpecs.Get(Spec);
 
         /// <summary>효율을 반영한 한 발 피해.</summary>
         protected float DamageAgainst(Game.Combat.ITargetable target) => Stats.Damage * EfficiencyAgainst(target);

@@ -77,7 +77,7 @@ namespace Game.Modules.Runtime
         /// <summary>헬기가 스스로 훑는 반경(강화 단계 사거리 배율).</summary>
         public float SearchRadius => searchRadius * (StageModifier is { } m && m.rangeMultiplier > 0f ? m.rangeMultiplier : 1f);
         /// <summary>헬기 무장 피해 배율(강화 단계).</summary>
-        public float DamageScale => StageModifier is { } m && m.damageMultiplier > 0f ? m.damageMultiplier : 1f;
+        public float DamageScale => (StageModifier is { } m && m.damageMultiplier > 0f ? m.damageMultiplier : 1f) * Game.Ship.ShipClassTraits.HeliDamage;   // 함급 고정 배율(2026-12-03)
 
         /// <summary>지금 단계의 출격 헬기 프리팹.</summary>
         public GameObject CurrentHelicopterPrefab

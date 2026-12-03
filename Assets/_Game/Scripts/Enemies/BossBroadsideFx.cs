@@ -29,6 +29,8 @@ namespace Game.Enemies
         private float _side, _start, _length, _radius, _halfAngle;
 
         public Mode Current => _mode;
+        /// <summary>소켓 불빛 크기 배율(룬급 엔진처럼 큰 부위는 키운다, 2026-12-01).</summary>
+        public float GlowScale = 1f;
         /// <summary>검증용: 지금 부채꼴 방향(배 기준, +1 우현 / −1 좌현).</summary>
         public float Side => _side;
 
@@ -150,7 +152,7 @@ namespace Game.Enemies
                 var cam = Camera.main;
                 Vector3 camRight = cam != null ? transform.InverseTransformDirection(cam.transform.right) : Vector3.right;
                 Vector3 camUp = cam != null ? transform.InverseTransformDirection(cam.transform.up) : Vector3.up;
-                float gs = warn ? Mathf.Lerp(0.45f, 0.95f, t) * (0.85f + 0.15f * pulse) : Mathf.Lerp(0.8f, 0.35f, t);
+                float gs = GlowScale * (warn ? Mathf.Lerp(0.45f, 0.95f, t) * (0.85f + 0.15f * pulse) : Mathf.Lerp(0.8f, 0.35f, t));
                 Color gc = warn ? new Color(1f, 0.25f, 0.1f, Mathf.Lerp(0.6f, 1f, t) * pulse) : new Color(1f, 0.62f, 0.2f, Mathf.Lerp(0.95f, 0.25f, t));
                 foreach (var s in _sockets)
                     if (s != null) Glow(transform.InverseTransformPoint(s.position) + Vector3.up * 0.15f, gs, gc, camRight, camUp);

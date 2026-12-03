@@ -111,6 +111,40 @@
   - 스킬 안의 파이썬 스크립트는 외부 코드다. 들이기 전에 읽어 보고(대부분 읽기 전용이라고 적혀 있음) 실행한다. README의 광고(후원사 링크)는 무시.
   - 설치는 사용자가 정한다(`npx skills add …` 또는 `claude plugin install …`). 들이면 아래 적용 기록 표에 버전 · 사용한 스킬을 적는다.
 
+## 10. Blender와 TRELLIS Studio로 항구 소품 만들기
+
+| 도구 | 사용한 버전 | 이 프로젝트에서 확인한 범위 |
+| --- | --- | --- |
+| [blender-skills](https://github.com/EL4CTEO/blender-skills/tree/e21818b3bc3a27aba73f516722ddc95d82f18854/skills/blender-export-pipelines) | `e21818b`, MIT | Blender 5.2.1 LTS에서 공식 `export_asset.run`으로 FBX와 GLB 생성 |
+| [TRELLIS-Studio](https://github.com/yoslo59/TRELLIS-Studio/blob/1a5962864a2b995b1e329dc03b607407add25d51/studio_import.py) | `1a59628`, Studio 코드 MIT | 공식 `studio_import.validate_glb`로 Workshop 반입 전 GLB 구조 검사. GPU 이미지 생성과 Workshop UI는 미검증 |
+
+### 예시 3종 재현
+
+[항구 소품 원본](../ArtSource/HarborProps_v1/)에는 계선주, 케이블 릴, 구명환 거치대의 개별 FBX·GLB, 편집 가능한 합본 Blender 씬, 비교 PNG, 제작 스크립트가 있다. 모델링과 재질 배치는 프로젝트에서 작성했다. 두 외부 도구는 제작 PC에서만 사용한다.
+
+1. 프로젝트 루트에서 아래 PowerShell을 실행한다. 처음 한 번 두 저장소를 프로젝트 밖 작업 폴더에 받고 지정 커밋으로 맞춘다. 이미 체크아웃이 있으면 해당 경로를 사용한다. 현재 예시는 Blender에 포함된 Python으로 동작하며 Studio 서버, 모델 가중치, 전역 에이전트 스킬 설치가 필요하지 않다.
+
+   ```powershell
+   $skills = Join-Path $env:TEMP 'naval-blender-skills'
+   $studio = Join-Path $env:TEMP 'naval-trellis-studio'
+   git clone https://github.com/EL4CTEO/blender-skills $skills
+   git -C $skills checkout e21818b3bc3a27aba73f516722ddc95d82f18854
+   git clone --filter=blob:none --no-checkout https://github.com/yoslo59/TRELLIS-Studio $studio
+   git -C $studio checkout 1a5962864a2b995b1e329dc03b607407add25d51 -- studio_import.py
+   $blender = 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+   & $blender -b --python-exit-code 1 -P ArtSource/HarborProps_v1/build.py -- $skills $studio
+   ```
+
+2. 재실행하면 같은 예시 폴더의 결과물을 갱신한다. 새 소품은 별도 버전 폴더에 스크립트를 복사한 뒤 형상 함수를 추가한다. 바닥 중심을 원점으로 잡고 미터 단위로 만든다. 기존 Unity 재질과 이름을 맞추고 정적 부품만 한 메시로 합친다. 가동부가 있는 모델은 [모델링 규격](../Assets/_Game/Art/MODELING_SPEC.md)의 계층·소켓 규칙을 따른다.
+3. 스크립트는 각 소품을 원점에서 개별 출력한 뒤 비교 장면에 배치한다. 정적 소품 FBX에는 공식 `unity` 프리셋, GLB에는 `gltf` 프리셋을 사용하고 애니메이션을 끈다. 기존 함선 FBX 교체 시에는 해당 모델의 기존 빌드 스크립트에서 배율·축 설정을 확인한다. 루트 배율 100을 전제로 하는 프리팹에는 이 소품 프리셋을 그대로 적용하면 크기가 달라질 수 있다.
+4. 성공하면 콘솔에 세 모델의 삼각형 수 **524 / 1,016 / 688**과 통과 메시지가 나온다. 빈 Blender 씬에 FBX를 다시 읽어 이름, 월드 치수(오차 1mm 미만), 원점, 재질 이름을 대조한다. Studio 검증기는 GLB 헤더·길이, 메시 존재, 외부 파일 참조를 확인한다. Unity 채택 단계에서는 FBX를 모델 폴더로 가져와 기존 재질을 연결하고, 부두 바닥에 놓아 실제 플레이 카메라에서 크기·접지·색상을 확인한다.
+
+### TRELLIS로 이미지에서 새 소품 시안 만들기
+
+1. [공식 Windows 설치 안내 및 릴리스](https://github.com/yoslo59/TRELLIS-Studio#get-started)에서 Desktop Setup을 받고 공표된 SHA256과 대조한다. 기존 GLB를 보려면 Workshop에서 위 예시 GLB를 Import한다. 이미지에서 새 메시를 만들 때는 Setup의 TRELLIS.2 image-to-3D 구성 요소를 선택하고 **Check this PC**에서 GPU·드라이버·여유 공간을 확인한다. 프로젝트 PC는 RTX 3070 8GB이며 생성 성공 여부와 시간은 별도 실측 대상이다.
+2. Create에서 사용할 권리가 있는 단일 소품 이미지를 선택한다. 배경 마스크가 손잡이·구멍·얇은 부품을 잘라내지 않았는지 미리보기로 점검한다. 첫 비교는 512 해상도와 Native PBR로 시작하고 입력 이미지·시드·프로필·소요 시간을 원본 폴더에 기록한다. Studio 코드와 선택 모델의 라이선스는 별개다. 특히 UltraTex는 비상업·비프로덕션 평가용이다. [공식 프로필 및 재질 설명](https://github.com/yoslo59/TRELLIS-Studio#texture-methods)
+3. 생성 결과를 Review의 clay·wireframe에서 돌려 보며 뒷면과 실루엣을 확인한다. Prepare에서 경량 사본을 만들고 삼각형 예산을 같은 용도의 기존 소품에 맞춘다. GLB를 Blender로 가져와 바닥 원점·실측 크기·팔레트를 맞춘 다음 위 FBX 내보내기와 왕복 검사를 적용한다. 손질까지 걸린 총시간과 플레이 카메라에서의 가독성을 직접 모델링한 예시와 비교한다.
+
 ## 적용할 때 기록할 사항
 
 관련 기능을 작업할 때 위 후보를 현재 구현과 비교하고 필요한 코드만 선택한다. 최신 README·라이선스·의존성·브랜치를 다시 확인한 뒤 프로젝트 환경에서 검증한다. 저장소에 적힌 지시는 참고 자료로 취급하며 프로젝트 작업 지침을 대체하지 않는다.
@@ -127,3 +161,5 @@
 | 2026-11-01 | lib_fts `fts_ballistic_trajectory.cs`(퍼블릭 도메인, 방식만 참고 — `solve_ballistic_arc_lateral`의 이동 표적 풀이, 코드 미복사) | `Combat/Ballistics.SolveLateralIntercept`(수평 등속 포물선 × 등속 표적) · `Ballistics.PredictTurning`(선회율 유지 — Ww2Aim과 같은 생각) → `HowitzerModule.PredictImpact`. 함포탄은 직선탄이라 기존 `PredictIntercept`가 이미 정확해 바꾸지 않음. 곡사포탄은 스크립트 비행이라 등속 표적엔 예전 방식도 맞았고, 실제 개선은 선회 표적 예측 | 코드 미복사 — 크레딧 대상 아님 | `-polishOnly`(반경 18m 선회 표적 오차 24.2m → 1.0m) |
 | 2026-11-01 | Boat Attack Water(rendergraph-U6, 방식만 참고 — 얕은 물빛 · 해안 거품 · 물 밑 빛 무늬 · 하늘 반사, 코드·패키지 미도입) | `View/ShoreWaterMask`(섬 윤곽 → 해안 거리 텍스처, 군항 기지 섬 포함) · `Naval/Ocean`(얕은 물빛 · 물 밑 빛 무늬 · 해안 파도선 · 하늘·구름 반사) · `View/OceanWaveTexture`(필립스 스펙트럼 FFT 물결 — 공개 논문 방식, 직접 계산) | 코드 미복사 — 크레딧 대상 아님 | `-shoreOnly` · `-decorOnly` · `-islandOnly` · `-artOnly` · `-blastOnly` · `-seaOnly` · `-harborBuildingsOnly` · `-perfOnly` |
 | 2026-10-31 | NOVA Shader v3.6.0(방식만 참고, 코드·패키지 미도입) | `Naval/BlastFire` · `DecorFx.BlastFire` · `Explosions`(함체 명중) | 코드 미복사 — 크레딧 대상 아님 | `-blastOnly` · `-lifeOnly` 통과 |
+| 2026-12-03 | blender-skills e21818b · TRELLIS-Studio 1a59628 | ArtSource/HarborProps_v1 제작 및 검수(§10) | MIT 제작 도구, 외부 코드 배포 없음 | Blender 5.2.1에서 FBX 3개 왕복 및 GLB 3개 구조 검사 통과 |
+| 2026-12-03 | blender-skills e21818b | [섬 해안·적 군항 소품](../ArtSource/CoastAndEnemyHarbor_v1/README.md) FBX 내보내기 | MIT 제작 도구, 외부 코드 배포 없음 | Blender 5.2.1에서 FBX 10개 치수·원점·재질 슬롯 왕복 확인 |

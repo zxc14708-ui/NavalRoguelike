@@ -88,7 +88,7 @@ namespace Game.UI
         }
 
         /// <summary>프리팹의 보이는 메시만 무대에 올린다. onlyChild(Visual_LevelN)가 있으면 그 외형 단계만.</summary>
-        public void Show(GameObject prefab, string onlyChild)
+        public void Show(GameObject prefab, string onlyChild, Game.Modules.ModuleSpec spec = Game.Modules.ModuleSpec.None)
         {
             if (_model != null) Destroy(_model.gameObject);
             _model = new GameObject("Model").transform;
@@ -107,6 +107,7 @@ namespace Game.UI
                 if (source.TryGetComponent<Game.Enemies.EnemyController>(out var enemy) && enemy.Faction == Game.Combat.CombatFaction.Hostile)
                     Game.View.EnemyPaint.Apply(source, enemy.Kind == Game.Combat.TargetKind.Aircraft);
                 Transform only = string.IsNullOrEmpty(onlyChild) ? null : FindDeep(source.transform, onlyChild);
+                if (spec != Game.Modules.ModuleSpec.None) Game.Modules.ModuleSpecVisual.ApplyPreview(only != null ? only : source.transform, spec);
                 foreach (var r in source.GetComponentsInChildren<Renderer>(true))
                 {
                     // Runtime warning lamps are not part of the encyclopedia model.

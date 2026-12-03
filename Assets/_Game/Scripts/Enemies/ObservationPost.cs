@@ -24,9 +24,9 @@ namespace Game.Enemies
 
         private static GameObject s_template;
         private static EnemyDefinition s_def;
-        private static readonly Dictionary<string, Material> s_islandMats = new();
 
         [SerializeField] private Transform radarPivot;
+        [SerializeField] private Transform radarModel;
         [SerializeField] private Transform lamp;
         [SerializeField] private Renderer lampRenderer;
         [SerializeField] private Transform signalPoint;
@@ -35,7 +35,7 @@ namespace Game.Enemies
         public Vector3 SignalPoint => signalPoint != null ? signalPoint.position : transform.position + Vector3.up * 5f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { Destroyed = null; s_template = null; s_def = null; s_islandMats.Clear(); }
+        private static void ResetStatics() { Destroyed = null; s_template = null; s_def = null; }
 
         protected override bool TargetsEscorts => false;
         protected override bool LeavesWreck => false;
@@ -73,8 +73,16 @@ namespace Game.Enemies
         {
             Game.View.Explosions.Spawn(transform.position + Vector3.up * 2.2f, 2.2f, Game.View.Explosions.Kind.Impact);
             Game.View.Explosions.Spawn(SignalPoint, 1.4f, Game.View.Explosions.Kind.Impact);
+            LeaveRuins();
             Destroyed?.Invoke(this);
             base.Die();
+        }
+
+        /// <summary>잔해(2026-12-01): 그을린 받침 위에 Codex 레이더 잔해(MIL_Ruins_Radar) · 40초 연기.</summary>
+        private void LeaveRuins()
+        {
+            var ruins = Game.View.RuinSmoke.LeaveRuins("Environment/Military/MIL_Ruins_Radar", radarModel, transform);
+            Game.View.RuinSmoke.AddPlinth(ruins, transform, new Vector3(5.2f, 1.7f, 5.2f), transform.position.y + 0.5f);
         }
 
         // ------------------------------------------------------------ 런타임 틀
@@ -82,76 +90,32 @@ namespace Game.Enemies
         private static GameObject Template()
         {
             if (s_template != null) return s_template;
-            var root = new GameObject("ENE_ObservationPost (template)");
-            root.SetActive(false);
-            root.layer = 7;   // 적 판정 층(해안포대 프리팹과 같다)
-
-            var model = new GameObject("Post model").transform;   // ModelPivot 이름은 쓰지 않는다(수면선 맞추기가 모델을 내린다)
-            model.SetParent(root.transform, false);
+            var root = RuntimeFixedTemplate.Root("ENE_ObservationPost (template)", out var model);
 
             // 콘크리트 받침: 아래가 물에 잠긴다(수면 y −0.9)
-            var deck = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            UnityEngine.Object.DestroyImmediate(deck.GetComponent<Collider>());
-            deck.name = "Concrete base";
-            deck.transform.SetParent(model, false);
-            deck.transform.localPosition = new Vector3(0f, -0.35f, 0f);
-            deck.transform.localScale = new Vector3(5.2f, 1.7f, 5.2f);
-            deck.GetComponent<Renderer>().sharedMaterial = Game.Ship.SignatureFx.Lit(new Color(0.46f, 0.47f, 0.45f), 0.15f);
-            var stripe = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            UnityEngine.Object.DestroyImmediate(stripe.GetComponent<Collider>());
-            stripe.name = "Warning stripe";
-            stripe.transform.SetParent(model, false);
-            stripe.transform.localPosition = new Vector3(0f, 0.3f, 0f);
-            stripe.transform.localScale = new Vector3(5.26f, 0.22f, 5.26f);
-            stripe.GetComponent<Renderer>().sharedMaterial = Game.Ship.SignatureFx.Lit(new Color(0.72f, 0.16f, 0.12f), 0.2f);
+            RuntimeFixedTemplate.Cube(model, "Concrete base", new Vector3(0f, -0.35f, 0f), new Vector3(5.2f, 1.7f, 5.2f), Game.Ship.SignatureFx.Lit(new Color(0.46f, 0.47f, 0.45f), 0.15f));
+            RuntimeFixedTemplate.Cube(model, "Warning stripe", new Vector3(0f, 0.3f, 0f), new Vector3(5.26f, 0.22f, 5.26f), Game.Ship.SignatureFx.Lit(new Color(0.72f, 0.16f, 0.12f), 0.2f));
 
-            float top = 0.5f;
+            const float top = 0.5f;
             Transform pivot = null;
-            var radarPrefab = Resources.Load<GameObject>("Environment/Military/MIL_Radar");
-            if (radarPrefab != null)
+            var radar = RuntimeFixedTemplate.AddModel(model, "Environment/Military/MIL_Radar", new Vector3(0f, top, 0f));
+            if (radar != null)
             {
-                var radar = UnityEngine.Object.Instantiate(radarPrefab, model, false);
-                radar.name = "MIL_Radar";
-                radar.transform.localPosition = new Vector3(0f, top, 0f);
-                radar.transform.localRotation = radarPrefab.transform.localRotation;
-                foreach (var c in radar.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
-                RemapIslandMaterials(radar);
                 foreach (var t in radar.GetComponentsInChildren<Transform>(true)) if (t.name == "RadarPivot") { pivot = t; break; }
             }
             else
             {
                 // 모델이 없을 때: 기둥 + 안테나
-                var mast = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                UnityEngine.Object.DestroyImmediate(mast.GetComponent<Collider>());
-                mast.transform.SetParent(model, false);
-                mast.transform.localPosition = new Vector3(0f, top + 2f, 0f);
-                mast.transform.localScale = new Vector3(0.4f, 2f, 0.4f);
-                mast.GetComponent<Renderer>().sharedMaterial = Game.Ship.SignatureFx.Lit(new Color(0.3f, 0.32f, 0.3f));
+                var grey = Game.Ship.SignatureFx.Lit(new Color(0.3f, 0.32f, 0.3f));
+                var mast = RuntimeFixedTemplate.Cube(model, "Mast", new Vector3(0f, top + 2f, 0f), new Vector3(0.4f, 4f, 0.4f), grey);
                 pivot = new GameObject("RadarPivot").transform;
                 pivot.SetParent(model, false);
                 pivot.localPosition = new Vector3(0f, top + 4.1f, 0f);
-                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                UnityEngine.Object.DestroyImmediate(bar.GetComponent<Collider>());
-                bar.transform.SetParent(pivot, false);
-                bar.transform.localScale = new Vector3(3f, 0.5f, 0.2f);
-                bar.GetComponent<Renderer>().sharedMaterial = Game.Ship.SignatureFx.Lit(new Color(0.75f, 0.77f, 0.74f));
+                RuntimeFixedTemplate.Cube(pivot, "Antenna", Vector3.zero, new Vector3(3f, 0.5f, 0.2f), Game.Ship.SignatureFx.Lit(new Color(0.75f, 0.77f, 0.74f)));
+                radar = mast;
             }
 
-            // 크기: 모델 높이를 재서 판정 상자 · 신호등 높이를 맞춘다
-            // 꺼진 틀이라 Renderer.bounds가 비어 있다 — 메시 경계를 직접 옮겨 잰다
-            float maxY = 4f;
-            foreach (var mf in model.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (mf.sharedMesh == null) continue;
-                var mb = mf.sharedMesh.bounds;
-                var m = root.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
-                for (int k = 0; k < 8; k++)
-                {
-                    var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
-                    maxY = Mathf.Max(maxY, m.MultiplyPoint3x4(corner).y);
-                }
-            }
-            float height = Mathf.Clamp(maxY, 3f, 12f);
+            float height = Mathf.Clamp(RuntimeFixedTemplate.MeshBounds(root, model).max.y, 3f, 12f);
 
             var signal = new GameObject("SignalPoint").transform;
             signal.SetParent(model, false);
@@ -165,37 +129,15 @@ namespace Game.Enemies
             lampRenderer.sharedMaterial = Game.Ship.SignatureFx.Lit(new Color(1f, 0.3f, 0.2f), 0.5f, new Color(3f, 0.7f, 0.4f));
             lampRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0f, height * 0.5f - 0.4f, 0f);
-            box.size = new Vector3(5.2f, height + 0.8f, 5.2f);
-
-            foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 7;
+            RuntimeFixedTemplate.Finish(root, new Vector3(0f, height * 0.5f - 0.4f, 0f), new Vector3(5.2f, height + 0.8f, 5.2f));
             var post = root.AddComponent<ObservationPost>();
             post.radarPivot = pivot;
+            post.radarModel = radar.transform;
             post.lamp = lampGo.transform;
             post.lampRenderer = lampRenderer;
             post.signalPoint = signal;
             s_template = root;
             return root;
-        }
-
-        /// <summary>Codex 군사시설 모델의 섬 재질 이름(MAT_Island*)을 Resources/Islands 재질로(군항 · 기지 섬과 같은 규칙).</summary>
-        private static void RemapIslandMaterials(GameObject go)
-        {
-            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                var mats = r.sharedMaterials;
-                bool changed = false;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    if (mats[i] == null) continue;
-                    string n = mats[i].name.Replace(" (Instance)", "");
-                    if (!n.StartsWith("MAT_Island", StringComparison.Ordinal)) continue;
-                    if (!s_islandMats.TryGetValue(n, out var m)) s_islandMats[n] = m = Resources.Load<Material>("Islands/" + n);
-                    if (m != null) { mats[i] = m; changed = true; }
-                }
-                if (changed) r.sharedMaterials = mats;
-            }
         }
     }
 }

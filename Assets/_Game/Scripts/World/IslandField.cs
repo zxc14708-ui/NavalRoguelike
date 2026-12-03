@@ -22,7 +22,7 @@ namespace Game.World
         private const int DropRadius = 3;
         private const float ClearRadius = 45f;      // 출항 지점 둘레는 비움
         private const float MinSpacing = 34f;       // 섬끼리 간격(수로)
-        private const float CoastReach = 10f;       // 해안 소품이 해안선 밖으로 나가는 거리
+        private const float CoastReach = 13f;       // 부잔교와 계류선·방파제가 해안선 밖으로 나가는 거리
         private const float DensityScale = 400f;    // 섬 밀도 무늬 크기(m)
         private const float DensityShift = 0.28f;   // 밀도가 구역의 섬 수 굴림을 얼마나 미는가
         /// <summary>군도에서 구역마다 적 기지 섬이 나올 확률(2026-11-15). 규모 소 50% · 중 35% · 대 15%.</summary>
@@ -216,6 +216,8 @@ namespace Game.World
             // 내해(4스테이지, 2026-11-16): 섬 대신 유전 플랫폼 · 모래톱(난수 따로)
             if (sea != null && sea.Kind == SeaKind.InlandSea) GenerateInlandSea(key, kitRng, list, sea);
 
+            IslandInfo mainIsland = null;
+            float chainAngle = (float)new System.Random(unchecked(hash ^ 0x29E3)).NextDouble() * Mathf.PI * 2f;
             for (int n = 0; n < count; n++)
             {
                 bool rocky = rng.NextDouble() < (sea != null ? sea.RockyChance : 0.55);
@@ -244,7 +246,16 @@ namespace Game.World
                                          (key.y + Mathf.Lerp(0f, 1f, (float)rng.NextDouble())) * ChunkSize);
                     center.x = Mathf.Clamp(center.x, key.x * ChunkSize + margin, (key.x + 1) * ChunkSize - margin);
                     center.z = Mathf.Clamp(center.z, key.y * ChunkSize + margin, (key.y + 1) * ChunkSize - margin);
-                    // 해안 소품(앞바다 최대 약 10m)까지 비워 둔다
+                    if (mainIsland != null && rocky && tries < 4)
+                    {
+                        float angle = chainAngle + (tries / 2) * 0.67f + (tries % 2) * Mathf.PI;
+                        var axis = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                        Vector3 paired = mainIsland.Center + axis * (mainIsland.Radius + radius + sea.MinSpacing + 3f);
+                        if (paired.x >= key.x * ChunkSize + margin && paired.x <= (key.x + 1) * ChunkSize - margin
+                            && paired.z >= key.y * ChunkSize + margin && paired.z <= (key.y + 1) * ChunkSize - margin)
+                            center = paired;
+                    }
+                    // 해안 소품을 포함한 수로와 출항 여유를 확보한다.
                     ok = FarFromOthers(center, radius, sea != null ? sea.MinSpacing : MinSpacing) && Horizontal(center - _origin) > ClearRadius + radius + CoastReach && !NearShips(center, radius + 12f + CoastReach)
                          && (!strait || Mathf.Abs(SeaRegion.Lateral(center)) < SeaRegion.ChannelHalfWidth - radius - 22f)
                          && (!SeaRegion.HarborActive || SeaRegion.HarborT(center) < HarborClearFromT - radius);   // 군항 만 안쪽은 비움
@@ -258,6 +269,7 @@ namespace Game.World
                 IslandBuilder.DressCoast(info, new System.Random(rng.Next()));
                 if (art == null && !kit.HasValue) IslandBuilder.DressNature(info);   // 절차형 섬: 야자수 · 사람 흔적 · 난파 보트 · 바위 관목
                 list.Add(info);
+                if (sea?.Kind == SeaKind.Archipelago && !rocky && mainIsland == null) mainIsland = info;
             }
             return list;
         }

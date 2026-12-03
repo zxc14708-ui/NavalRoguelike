@@ -25,6 +25,16 @@ namespace Game.Modules
 
         public int VariantCount => levels != null ? levels.Length : 0;
 
+        /// <summary>지금 켜져 있는 외형(없으면 null). Lv3 특화 임시 외형(ModuleSpecVisual)이 여기에 붙는다.</summary>
+        public Transform ActiveVisual
+        {
+            get
+            {
+                int i = ActiveIndex;
+                return i >= 0 ? levels[i].transform : null;
+            }
+        }
+
         public void ApplyLevel(int level, ModuleRuntime runtime)
         {
             if (levels == null || levels.Length == 0) return;

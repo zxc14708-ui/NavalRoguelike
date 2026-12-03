@@ -63,7 +63,7 @@ namespace Game.Ship
                 Resolved?.Invoke(this, new HitRecord { Info = info, Cell = coord, Module = target, WasDestroyed = target != null && target.IsDestroyed });
                 return;
             }
-            float amount = info.Amount * RunUpgrades.IncomingDamageMultiplier * ship.IncomingDamageScale;   // 성장 카드: 방어력 · 스킬 배율(지금은 1)
+            float amount = info.Amount * RunUpgrades.IncomingDamageMultiplier * ship.IncomingDamageScale * ShipClassTraits.IncomingDamage;   // 함급 고정 배율(2026-12-03)   // 성장 카드: 방어력 · 스킬 배율(지금은 1)
             bool wasDestroyed = target != null && target.IsDestroyed;
 
             // 1) 손상 통제반이 함선 전체 피해를 먼저 줄인다

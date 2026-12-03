@@ -755,7 +755,35 @@ namespace Game.Dev
                 CombatDevTools.ClearBattlefield();
             }
 
-            // 5) 자동 생성: Codex 섬 비율과 해안 소품(시드 4개)
+            // 5) 고정 시드로 접안 모델 두 종류와 작업장, 연결 방파제를 직접 확인한다.
+            field.ClearAll();
+            yield return null;
+            int skiffs = 0, fishingBoats = 0, yards = 0, walls = 0;
+            Game.World.IslandInfo harborShot = null;
+            int bestHarbor = 0;
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var port = field.PlaceArt(ship.transform.position + fwd * (65f + seed * 75f), "ENV_HarborIsland", seed, dress: true);
+                if (port == null) continue;
+                int score = 0;
+                foreach (Transform prop in port.Root.transform)
+                {
+                    switch (prop.name)
+                    {
+                        case "Coast ENV_CoastSkiff": skiffs++; score += 3; break;
+                        case "Coast ENV_FishingBoat": fishingBoats++; score += 2; break;
+                        case "Coast ENV_Breakwater": walls++; score += 4; break;
+                        case "Coast ENV_FishingWorkyard": yards++; score += 2; break;
+                    }
+                }
+                if (score > bestHarbor) { bestHarbor = score; harborShot = port; }
+            }
+            _report.AppendLine($"- 어항 고정 시드 12개: 작업 보트 {skiffs} · 조타실 어선 {fishingBoats} · 작업장 {yards} · 방파제 {walls}");
+            if (skiffs == 0 || fishingBoats == 0 || yards == 0 || walls == 0) Fail("어항에 들어가는 소품 유형 중 하나 이상이 고정 시드에서 생성되지 않음");
+            if (harborShot != null)
+                yield return CloseShot("env_fishing_harbor", harborShot.Root.transform, harborShot.Radius * 2.4f + 12f);
+
+            // 6) 자동 생성: Codex 섬 비율과 해안 소품(시드 4개)
             int islands = 0, artCount = 0, coast = 0;
             var kinds = new Dictionary<string, int>();
             var coastKinds = new Dictionary<string, int>();

@@ -49,8 +49,19 @@ namespace Game.Combat
         Vector3 AimPointFor(Vector3 shooter, bool topAttack);
     }
 
+    /// <summary>
+    /// 보스의 약점 창(2026-12-03 — 76mm 정밀 유도탄 Lv3 특화가 읽는다): 금색으로 열린 부위(현측 발사관 · 엘리베이터 · 웰덱 · 엔진)가 지금 있는가.
+    /// </summary>
+    public interface IWeakPointWindow
+    {
+        bool WeakPointOpen { get; }
+    }
+
     public static class AimPoints
     {
+        /// <summary>약점 창이 열린 표적인가.</summary>
+        public static bool WeakPointOpen(ITargetable target) => target is IWeakPointWindow w && w.WeakPointOpen;
+
         /// <summary>표적의 겨냥점(겨냥점이 없으면 중심).</summary>
         public static Vector3 Of(ITargetable target, Vector3 shooter, bool topAttack = false)
             => target is IAimPointProvider p ? p.AimPointFor(shooter, topAttack) : target.Transform.position;

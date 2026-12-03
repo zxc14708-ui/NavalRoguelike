@@ -175,6 +175,24 @@ namespace Game.Dev
                     if (PlayerProfile.Title != "봉쇄 돌파자") Fail("기록 화면에서 칭호를 바꾸지 못함(K06)");
                 }
                 yield return ScreenShot("bundled_records");
+                if (shown && records.AchievementScroll != null)
+                {
+                    // 과제 목록 넘김(2026-12-01 "내해 도달" 추가 — 칸이 꽉 차서): 맨 아래로 넘기면 마지막 줄이 창 안에 보인다
+                    var sr = records.AchievementScroll;
+                    bool overflow = sr.content.rect.height > sr.viewport.rect.height + 1f;
+                    sr.verticalNormalizedPosition = 0f;
+                    Canvas.ForceUpdateCanvases();
+                    var lastRow = sr.content.GetChild(sr.content.childCount - 1) as RectTransform;
+                    var vr = sr.viewport;
+                    Vector3[] c = new Vector3[4]; lastRow.GetWorldCorners(c);
+                    Vector3[] v = new Vector3[4]; vr.GetWorldCorners(v);
+                    bool lastVisible = c[0].y >= v[0].y - 1f && c[1].y <= v[1].y + 1f;
+                    _report.AppendLine($"- 기록 화면 과제 목록 넘김: 칸보다 많음 {Yes(overflow)} · 맨 아래로 넘기면 마지막 줄 보임 {Yes(lastVisible)} · 내해 도달 과제 {Yes(PlayerProfile.Find("stage4") != null)}");
+                    if (!lastVisible || PlayerProfile.Find("stage4") == null) Fail("기록 화면 과제 목록을 끝까지 넘겨 볼 수 없음");
+                    yield return ScreenShot("bundled_records_scrolled");
+                    sr.verticalNormalizedPosition = 1f;
+                }
+                else if (shown) Fail("기록 화면 과제 목록 넘김이 없음");
                 if (records != null) records.Close();
                 hud.ResumeFromPause();
                 yield return null;

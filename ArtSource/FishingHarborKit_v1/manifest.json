@@ -1,0 +1,265 @@
+{
+  "ENV_FishQuay_12m": {
+    "triangles": 1232,
+    "bounds_xyz_m": [
+      [
+        -6.0,
+        6.0
+      ],
+      [
+        -3.07,
+        2.805
+      ],
+      [
+        -2.3,
+        1.47
+      ]
+    ],
+    "materials": [
+      "ENV_Concrete",
+      "ENV_WetRock",
+      "Gunmetal",
+      "Port_Coping",
+      "Port_SafetyOchre"
+    ],
+    "sockets_blender_xyz_m": {
+      "ShoreConnection": [
+        0,
+        2.8,
+        0.9
+      ],
+      "Join_Left": [
+        -6,
+        0,
+        0
+      ],
+      "Join_Right": [
+        6,
+        0,
+        0
+      ],
+      "Mooring_01": [
+        -4.4,
+        -2.43,
+        1.3
+      ],
+      "Mooring_02": [
+        0,
+        -2.43,
+        1.3
+      ],
+      "Mooring_03": [
+        4.4,
+        -2.43,
+        1.3
+      ]
+    }
+  },
+  "ENV_FishPier_8m": {
+    "triangles": 1516,
+    "bounds_xyz_m": [
+      [
+        -1.889,
+        1.889
+      ],
+      [
+        -7.755,
+        0.23
+      ],
+      [
+        -2.375,
+        1.21
+      ]
+    ],
+    "materials": [
+      "ENV_Concrete",
+      "ENV_WetRock",
+      "Gunmetal",
+      "Port_Coping",
+      "Port_SafetyOchre"
+    ],
+    "sockets_blender_xyz_m": {
+      "ShoreConnection": [
+        0,
+        0,
+        0.76
+      ],
+      "PierEnd": [
+        0,
+        -7.74,
+        0.76
+      ],
+      "Mooring_Left": [
+        -1.4,
+        -4,
+        0.91
+      ],
+      "Mooring_Right": [
+        1.4,
+        -4,
+        0.91
+      ]
+    }
+  },
+  "ENV_FishSlipway": {
+    "triangles": 216,
+    "bounds_xyz_m": [
+      [
+        -2.15,
+        2.15
+      ],
+      [
+        -7.15,
+        0.35
+      ],
+      [
+        -1.43,
+        0.997
+      ]
+    ],
+    "materials": [
+      "ENV_Concrete",
+      "ENV_WetRock",
+      "Port_Coping",
+      "Port_SafetyOchre"
+    ],
+    "sockets_blender_xyz_m": {
+      "ShoreConnection": [
+        0,
+        0.35,
+        0.78
+      ],
+      "SlipEnd": [
+        0,
+        -7.15,
+        -1.01
+      ]
+    }
+  },
+  "ENV_DiscardedFishingNets": {
+    "triangles": 1424,
+    "bounds_xyz_m": [
+      [
+        -1.764,
+        1.24
+      ],
+      [
+        -0.836,
+        0.819
+      ],
+      [
+        0.0,
+        0.652
+      ]
+    ],
+    "materials": [
+      "Port_Coping",
+      "Port_Float",
+      "Port_NetDeep",
+      "Port_NetFaded",
+      "Port_NetPatch",
+      "Port_Rope"
+    ],
+    "sockets_blender_xyz_m": {
+      "GroundOrigin": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "ENV_TimberFishCrates": {
+    "triangles": 1104,
+    "bounds_xyz_m": [
+      [
+        -1.129,
+        1.36
+      ],
+      [
+        -0.665,
+        0.868
+      ],
+      [
+        0.0,
+        0.834
+      ]
+    ],
+    "materials": [
+      "ENV_Bark",
+      "ENV_Wood",
+      "Port_CratePale"
+    ],
+    "sockets_blender_xyz_m": {
+      "GroundOrigin": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "ENV_StackedFishTraps": {
+    "triangles": 1698,
+    "bounds_xyz_m": [
+      [
+        -0.709,
+        0.707
+      ],
+      [
+        -0.372,
+        0.336
+      ],
+      [
+        0.003,
+        0.817
+      ]
+    ],
+    "materials": [
+      "Port_NetDeep",
+      "Port_NetFaded",
+      "Port_Rope"
+    ],
+    "sockets_blender_xyz_m": {
+      "GroundOrigin": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "ENV_FishLandingShed": {
+    "triangles": 468,
+    "bounds_xyz_m": [
+      [
+        -2.46,
+        2.46
+      ],
+      [
+        -1.56,
+        1.43
+      ],
+      [
+        0.0,
+        2.755
+      ]
+    ],
+    "materials": [
+      "ENV_Bark",
+      "Gunmetal",
+      "MAT_IslandWhite",
+      "Port_DepotBlue",
+      "Port_MetalBlue"
+    ],
+    "sockets_blender_xyz_m": {
+      "GroundOrigin": [
+        0,
+        0,
+        0
+      ],
+      "WorkEntrance": [
+        0,
+        -1.26,
+        0
+      ]
+    }
+  }
+}

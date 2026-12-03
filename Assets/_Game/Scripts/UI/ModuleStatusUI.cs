@@ -267,6 +267,7 @@ namespace Game.UI
 
                 _sb.Append(m.Definition.DisplayName)
                    .Append(m.UpgradeLevel > 0 ? $" <color=#7fd08a>{Game.Modules.ModuleUpgrades.Roman(m.UpgradeLevel)}</color>" : "")
+                   .Append(m.Spec != Game.Modules.ModuleSpec.None ? $" <size=85%>{Game.Modules.ModuleSpecs.Tag(m.Spec)}</size>" : "")   // Lv3 특화
                    .Append(P(190)).Append($"{m.Origin.X},{m.Origin.Z}")
                    .Append(P(265)).Append($"<color={hpColor}>{m.Hp:0}/{m.MaxHp:0}</color>")
                    .Append(P(395)).Append(state)

@@ -136,6 +136,7 @@ namespace Game.Dev
             {
                 if (info == null || !IslandBuilder.IsBase(kind)) continue;
                 int pier = 0, breakwater = 0, pontoon = 0, lights = 0, pads = 0, upright = 0;
+                Transform harbor = null;
                 foreach (var t in info.Root.GetComponentsInChildren<Transform>(true))
                 {
                     // 2026-11-21 Codex 점검: 부두 · 돌제 · 부잔교는 수면에 누워야 한다(높이 < 가로 · 세로 중 긴 쪽의 60%) — 예전에는 해안에 수직으로 섰다
@@ -146,6 +147,7 @@ namespace Game.Dev
                         if (anyR && pb.size.y > 0.6f * Mathf.Max(pb.size.x, pb.size.z)) upright++;
                     }
                     if (t.name == "Coast ENV_BaseMooringPier") pier++;
+                    else if (t.name == "Coast ENV_MilitaryIslandPier") { pier++; harbor = t; }
                     else if (t.name == "Coast ENV_BaseBreakwater") breakwater++;
                     else if (t.name == "Coast ENV_FloatingPontoon") pontoon++;
                     else if (t.name == "MIL_Helipad") pads++;
@@ -154,6 +156,16 @@ namespace Game.Dev
                 _report.AppendLine($"- {kind} 부두 · 시설(Codex 후속): 계류 부두 {pier} · 돌제 {breakwater} · 부잔교 {pontoon} · 헬기 착륙장 {pads} · 탐조등 {lights} · 세워진 부두 {upright}(0이어야)");
                 if (upright > 0) Fail($"{kind} 기지 섬 부두가 수면에 눕지 않고 섬");
                 if (pier + pontoon + breakwater == 0) Fail($"{kind} 기지 섬에 부두가 없음");
+                if (harbor != null)
+                {
+                    CheckMilitaryHarbor(info, harbor);
+                    if (kind == IslandBuilder.Kit.BaseS)
+                    {
+                        var fromSea = Flat(info.Center - harbor.position).normalized;
+                        yield return AerialShot("military_island_harbor", harbor.position + fromSea * 5f, fromSea, 22f, 20f);
+                    }
+                }
+                else Fail($"{kind}에 소형 군항을 배치하지 못함");
                 if (kind != IslandBuilder.Kit.BaseS && lights < 2) Fail($"{kind} 기지 섬에 탐조등이 2개보다 적음");
                 if (kind == IslandBuilder.Kit.BaseL && pads == 0) _report.AppendLine("  - 대형 기지에 헬기 착륙장 자리가 없음(부지가 좁음 — 기록만)");
             }
@@ -198,6 +210,9 @@ namespace Game.Dev
                         _report.AppendLine($"- 변형 {vi.Art}: 해안선 반경 {vi.Radius:0.0}m · 시설 {mil} · 포대 자리 {(vi.BatterySpots != null ? vi.BatterySpots.Length : 0)}");
                         if (vi.BatterySpots == null || vi.BatterySpots.Length < want) Fail($"{vi.Art} 포대 자리가 {want}개보다 적음");
                         if (mil < minFac) Fail($"{vi.Art} 시설이 너무 적음({mil} < {minFac})");
+                        var harbor = vi.Root.transform.Find("Coast ENV_MilitaryIslandPier");
+                        if (harbor == null) Fail($"{vi.Art}에 소형 군항을 배치하지 못함");
+                        else CheckMilitaryHarbor(vi, harbor);
                     }
                 // 같은 판의 섬 자리별 변형이 고르게 나오나(자리 400곳)
                 var counts = new int[IslandBuilder.BaseVariants];
@@ -299,6 +314,35 @@ namespace Game.Dev
             CombatDevTools.ClearBattlefield();
             CoastalBatteryField.Disabled = false;
             ship.DevRudderOverride = null;
+        }
+
+        private void CheckMilitaryHarbor(IslandInfo island, Transform pier)
+        {
+            Transform shore = null, end = null, berth = null;
+            foreach (var marker in pier.GetComponentsInChildren<Transform>())
+            {
+                if (marker.name == "ShoreConnection") shore = marker;
+                else if (marker.name == "PierEnd") end = marker;
+                else if (marker.name == "ServiceBerth") berth = marker;
+            }
+            var root = island.Root.transform;
+            bool hasWatch = root.Find("MIL_HarborWatchPost") != null;
+            bool hasBoat = root.Find("ENV_MilitaryServiceBoat") != null;
+            var collider = root.Find("Military pier collision")?.GetComponent<BoxCollider>();
+            if (shore == null || end == null || berth == null || collider == null)
+            {
+                Fail($"{island.Art} 군항의 연결점 또는 부두 충돌체 없음");
+                return;
+            }
+
+            var outward = Flat(end.position - shore.position).normalized;
+            var freeSide = Vector3.ProjectOnPlane(Flat(pier.position - berth.position), outward).normalized;
+            var mouth = end.position + outward * 5f + freeSide * (collider.size.x * .5f + 6.25f);
+            mouth.y = IslandBuilder.SeaY;
+            Physics.SyncTransforms();
+            bool clear = !Physics.CheckCapsule(mouth, mouth + outward * 12f, 6f, Islands.Mask, QueryTriggerInteraction.Ignore);
+            _report.AppendLine($"  - {island.Art} 소형 군항: 초소 {Yes(hasWatch)} · 지원정 {Yes(hasBoat)} · 폭 12m 진입 구간 {Yes(clear)}");
+            if (!hasWatch || !hasBoat || !clear) Fail($"{island.Art} 군항의 초소·지원정 또는 진입 구간 확인 실패");
         }
     }
 }

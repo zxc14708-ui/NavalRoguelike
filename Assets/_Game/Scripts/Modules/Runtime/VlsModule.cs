@@ -253,6 +253,9 @@ namespace Game.Modules.Runtime
         /// <summary>지금 쏠 수 있는 최소 표적 가치.</summary>
         private int RequiredValue()
         {
+            // Lv3 특화(2026-12-03): 대함 중탄두 = 대형 · 보스만, 분산 자탄 = 가치 상관없이(고속정 떼에도)
+            if (SpecInfo is { VlsRule: 1 }) return lowCellMinValue;
+            if (SpecInfo is { VlsRule: 2 }) return 0;
             switch (targetRule)
             {
                 case TargetRule.AnyTarget: return 0;
@@ -276,7 +279,10 @@ namespace Game.Modules.Runtime
                 missile?.LaunchAsw(sub.LastKnownPosition + sub.LastKnownVelocity * 1.5f,
                                    aswTorpedoPrefab, Stats.Damage * 0.8f);
             else
+            {
                 missile?.Launch(target.Transform, mode == PayloadMode.Air ? Stats.Damage * AirPayloadDamageRatio : DamageAgainst(target));
+                if (mode == PayloadMode.Surface && SpecInfo is { Submunitions: > 0 } cluster) missile?.SetCluster(cluster.Submunitions, cluster.SubmunitionDamage);   // 분산 자탄
+            }
             if (salvo && missile != null && mode != PayloadMode.AntiSubmarine)
             {
                 missile.MarkSalvo(mode == PayloadMode.Surface);   // 수상함은 위에서 수직으로 내리꽂는다

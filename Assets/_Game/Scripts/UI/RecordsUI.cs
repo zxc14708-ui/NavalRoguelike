@@ -34,6 +34,8 @@ namespace Game.UI
         /// <summary>검증용: 달성 표시가 된 줄 수와 전체 줄 수.</summary>
         public int UnlockedRows { get; private set; }
         public int RowCount => _rows.Count;
+        /// <summary>검증용: 도전 과제 목록 넘김(2026-12-01).</summary>
+        public ScrollRect AchievementScroll { get; private set; }
         public string ShipsText => _ships != null ? _ships.text : "";
 
         public static RecordsUI Create(Transform parent, TMP_FontAsset font)
@@ -96,13 +98,39 @@ namespace Game.UI
 
             // 오른쪽: 도전 과제(누르면 칭호 선택)
             var right = Box(content, "Achievements", new Vector2(590, 58), new Vector2(544, 460), PagePanel);
-            Text(right, "Header", "도전 과제  —  달성한 줄을 누르면 칭호로 답니다", new Vector2(14, 424), new Vector2(520, 30), 17, ConsoleText);
+            Text(right, "Header", "도전 과제  —  달성한 줄을 누르면 칭호로 답니다 · 휠로 넘김", new Vector2(14, 424), new Vector2(520, 30), 17, ConsoleText);
+            // 과제가 칸보다 많아도 들어가게(2026-12-01 "내해 도달" 추가): 고정 높이 창 + 세로 넘김(휠 · 끌기 · 오른쪽 막대)
             const float rowH = 26f, gap = 1.5f;
+            var viewport = Box(right, "Achievement viewport", new Vector2(10, 6), new Vector2(512, 412), new Color(0f, 0f, 0f, 0.001f), true);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            float listH = PlayerProfile.Catalog.Length * (rowH + gap);
+            var list = Box(viewport, "Achievement list", Vector2.zero, new Vector2(512, listH), new Color(0f, 0f, 0f, 0f));
+            list.anchorMin = list.anchorMax = list.pivot = new Vector2(0f, 1f);
+            list.anchoredPosition = Vector2.zero;
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.content = list;
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 28f;
+            if (listH > 412f)
+            {
+                var track = Box(right, "Achievement scroll track", new Vector2(526, 6), new Vector2(8, 412), new Color(1f, 1f, 1f, 0.06f), true);
+                var handle = Box(track, "Handle", Vector2.zero, new Vector2(8, 40), ConsoleActive, true);
+                handle.anchorMin = Vector2.zero; handle.anchorMax = Vector2.one; handle.offsetMin = handle.offsetMax = Vector2.zero;
+                var bar = track.gameObject.AddComponent<Scrollbar>();
+                bar.handleRect = handle;
+                bar.targetGraphic = handle.GetComponent<Image>();
+                bar.direction = Scrollbar.Direction.BottomToTop;
+                scroll.verticalScrollbar = bar;
+                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            }
+            AchievementScroll = scroll;
             for (int i = 0; i < PlayerProfile.Catalog.Length; i++)
             {
                 var a = PlayerProfile.Catalog[i];
-                var rect = Box(right, $"Achievement {a.Id}", new Vector2(10, 418 - (i + 1) * (rowH + gap)), new Vector2(524, rowH), Locked, true);
-                var label = Text(rect, "Text", "", new Vector2(10, 0), new Vector2(508, rowH), 14, Color.white);
+                var rect = Box(list, $"Achievement {a.Id}", new Vector2(0, listH - (i + 1) * (rowH + gap)), new Vector2(512, rowH), Locked, true);
+                var label = Text(rect, "Text", "", new Vector2(10, 0), new Vector2(496, rowH), 14, Color.white);
                 label.alignment = TextAlignmentOptions.MidlineLeft;
                 label.richText = true;
                 label.textWrappingMode = TextWrappingModes.NoWrap;   // 긴 조건은 줄이지 않고 글자를 작게(한 줄 고정)

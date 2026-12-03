@@ -187,6 +187,7 @@ namespace Game.Combat
             if (_scaled) { transform.localScale = _baseScale; _scaled = false; }
             _arc = profile == MissileProfile.ClimbDive ? Game.Ship.HitArc.Top : Game.Ship.HitArc.Side;
             if (damageOverride > 0f) damage = damageOverride;
+            _subCount = 0; _subRatio = 0.4f;   // 분산 자탄(Lv3 특화)은 SetCluster로 켠다
 
             // 아군 유도탄은 표적에 예상 피해를 배정해 다른 발사기가 같은 표적에 몰리지 않게 한다
             ReleaseClaim();
@@ -672,7 +673,8 @@ namespace Game.Combat
             {
                 // 칸을 겨눈 미사일은 그 칸에 맞은 것으로(터진 자리는 칸 중심에서 hitRadius 안 — 반올림이 옆 칸으로 새지 않게)
                 Vector3 at = _hasCell && _cellGrid != null && hit == _target ? Game.Ship.ShipHitPoints.Point(_cellGrid, _cell) : transform.position;
-                dmg.TakeDamage(new DamageInfo(damage, at, transform.forward, DamageSource.Missile, _statsKey));
+                float main = _subCount > 0 && !isThreat ? ScatterSubmunitions(dmg) : damage;   // 분산 자탄: 근처 적에게 나눠 준 나머지
+                dmg.TakeDamage(new DamageInfo(main, at, transform.forward, DamageSource.Missile, _statsKey));
                 damaged = true;
             }
 
@@ -708,6 +710,56 @@ namespace Game.Combat
 
             Kill(false);
         }
+
+        // ------------------------------------------------------------ 분산 자탄(Lv3 특화 VLS, 2026-12-03)
+
+        private int _subCount;
+        private float _subRatio = 0.4f;
+        public const float SubmunitionRadius = 12f;
+        /// <summary>자탄이 주 표적 말고 다른 적에게 간 횟수(검증용, 전체 합).</summary>
+        public static int SubmunitionSplits { get; private set; }
+
+        /// <summary>Launch 직후 부른다: 표적 근처에서 자탄 count발로 갈라진다(각 피해 × ratio). 주 표적 말고 근처 적이 없으면 남은 자탄은 주 표적에 절반 효과.</summary>
+        public void SetCluster(int count, float ratio)
+        {
+            _subCount = Mathf.Max(0, count);
+            _subRatio = Mathf.Clamp01(ratio);
+        }
+
+        /// <summary>주 표적 둘레 SubmunitionRadius 안의 다른 적 수상함에 자탄을 하나씩 → 주 표적이 받을 피해를 돌려준다.</summary>
+        private float ScatterSubmunitions(IDamageable main)
+        {
+            int left = _subCount - 1;   // 하나는 주 표적
+            float each = damage * _subRatio;
+            Vector3 c = transform.position;
+            var others = new System.Collections.Generic.List<(ITargetable t, float d)>();
+            foreach (var kind in new[] { TargetKind.Surface, TargetKind.Aircraft })
+            {
+                var list = TargetRegistry.HostileTo(CombatFaction.Player, kind);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var t = list[i];
+                    if (t == null || !t.IsAlive || t.Transform == null || ReferenceEquals(t, main)) continue;
+                    if (kind == TargetKind.Aircraft && t is not ISkimmer { Skimming: true }) continue;   // 항공기는 수면 비행체만
+                    float d = (t.Transform.position - c).sqrMagnitude;
+                    if (d <= SubmunitionRadius * SubmunitionRadius) others.Add((t, d));
+                }
+            }
+            others.Sort((a, b) => a.d.CompareTo(b.d));
+            for (int i = 0; i < others.Count && left > 0; i++)
+            {
+                if (others[i].t is not IDamageable d || !d.IsAlive) continue;
+                Vector3 p = others[i].t.Transform.position;
+                d.TakeDamage(new DamageInfo(each, p, (p - c).normalized, DamageSource.Missile, _statsKey));
+                Game.View.Explosions.Spawn(p + Vector3.up * 0.4f, 0.8f, Game.View.Explosions.Kind.Impact);
+                SubmunitionSplits++;
+                left--;
+            }
+            return each + left * each * 0.5f;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSubmunitionStats() => SubmunitionSplits = 0;
 
         /// <summary>폭발 자리에서 빠르게 퍼지는 밝은 충격파 고리 — 작은 화면에서도 명중이 확실히 읽히게.</summary>
         private static void ShockRing(Vector3 at, float size)

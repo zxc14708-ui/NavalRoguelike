@@ -29,7 +29,8 @@ namespace Game.Core
         public const int Version = 1;
         private const string FileName = "naval_run.json";
 
-        [Serializable] public class ModuleData { public string id; public int x, z, rot, upgrade; public bool raised; }
+        /// <summary>spec = Lv3 특화 갈래 이름(ModuleSpec, 2026-12-03). 없으면 빈 문자열 — 예전 저장도 그대로 읽힌다.</summary>
+        [Serializable] public class ModuleData { public string id; public int x, z, rot, upgrade; public bool raised; public string spec; }
         [Serializable] public class GrowthData { public string stat, tier; }
         [Serializable] public class EscortData { public int slot; public string role; public int tier; }
         [Serializable] public class ReportData { public string key; public float damage; public int kills; }
@@ -111,7 +112,8 @@ namespace Game.Core
             };
             foreach (var m in ship.Grid.Modules)
                 if (m?.Definition != null)
-                    data.modules.Add(new ModuleData { id = m.Definition.Id, x = m.Origin.X, z = m.Origin.Z, rot = m.RotationSteps, upgrade = m.UpgradeLevel, raised = m.IsRaised });
+                    data.modules.Add(new ModuleData { id = m.Definition.Id, x = m.Origin.X, z = m.Origin.Z, rot = m.RotationSteps, upgrade = m.UpgradeLevel, raised = m.IsRaised,
+                                                       spec = m.Spec != Game.Modules.ModuleSpec.None ? m.Spec.ToString() : "" });
             foreach (var (stat, tier) in RunUpgrades.Cards)
                 data.growth.Add(new GrowthData { stat = stat.ToString(), tier = tier.ToString() });
             // 결과 분석 기록(이어한 판도 처음부터 집계되게)
@@ -286,7 +288,8 @@ namespace Game.Core
                     if (!grid.CanPlace(def, new GridCoord(md.x, md.z), md.rot, out _)) continue;
                     var inst = factory.Install(def, new GridCoord(md.x, md.z), md.rot);
                     if (inst == null) continue;
-                    for (int i = 0; i < md.upgrade; i++) if (!inst.ApplyUpgrade()) break;
+                    var spec = !string.IsNullOrEmpty(md.spec) && Enum.TryParse<Game.Modules.ModuleSpec>(md.spec, out var sp) ? sp : Game.Modules.ModuleSpec.None;
+                    for (int i = 0; i < md.upgrade; i++) if (!inst.ApplyUpgrade(spec)) break;   // 갈래는 Lv2 → Lv3에서만 붙는다
                     if (md.raised) factory.SetRaised(inst, true);
                     pending.RemoveAt(p--);
                     progress = true;

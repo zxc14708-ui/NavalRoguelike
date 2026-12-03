@@ -56,12 +56,15 @@ namespace Game.UI
         public readonly string Label;
         public readonly GameObject Prefab;
         public readonly string OnlyChild;
+        /// <summary>Lv3 특화 외형을 얹어 보여 준다(없음 = None).</summary>
+        public readonly Game.Modules.ModuleSpec Spec;
 
-        public CodexModel(string label, GameObject prefab, string onlyChild = null)
+        public CodexModel(string label, GameObject prefab, string onlyChild = null, Game.Modules.ModuleSpec spec = Game.Modules.ModuleSpec.None)
         {
             Label = label;
             Prefab = prefab;
             OnlyChild = onlyChild;
+            Spec = spec;
         }
     }
 
@@ -201,13 +204,20 @@ namespace Game.UI
                 int max = ModuleUpgrades.MaxLevel(def);
                 if (max > 0)
                 {
-                    sb.AppendLine().AppendLine($"<color={Good}><b>무장 강화</b></color>  <color={Muted}>(장비 강화 카드 · 최대 {ModuleUpgrades.Roman(max)})</color>");
+                    sb.AppendLine().AppendLine($"<color={Good}><b>무장 강화</b></color>  <color={Muted}>(같은 블록 카드를 그 위에 · 최대 {ModuleUpgrades.Roman(max)})</color>");
                     for (int l = 0; l < max; l++)
                     {
                         sb.AppendLine($"<b>{(l == 0 ? "기본" : ModuleUpgrades.Roman(l))} → {ModuleUpgrades.Roman(l + 1)}</b>");
                         foreach (var line in ModuleCardText.UpgradeDiff(def, l, l + 1, 4).Split('\n'))
                             if (!string.IsNullOrWhiteSpace(line)) sb.AppendLine("   " + line.Trim());
                     }
+                }
+                // Lv3 특화(2026-12-03): Lv2 → Lv3에서 두 갈래 중 하나
+                if (ModuleSpecs.TryGetPair(def.Type, out var specA, out var specB))
+                {
+                    sb.AppendLine().AppendLine($"<color={Good}><b>Lv3 특화</b></color>  <color={Muted}>(Lv2 블록 위에 같은 블록 카드 → 두 갈래 중 하나, 다시 바꿀 수 없음)</color>");
+                    foreach (var s in new[] { specA, specB })
+                        sb.AppendLine($"<b><color={s.ColorHex}>{s.Name}</color></b>  {s.Strength}  <color={Muted}>· 약점: {s.Weakness}</color>");
                 }
                 Synergy(sb, def.Type);
                 e.Body = sb.ToString().TrimEnd();
@@ -239,6 +249,26 @@ namespace Game.UI
                     e.ModelNote = i => i >= 0 && i < entry.Models.Count ? StageNote(def, i, i == variants - 1 ? max : i, entry.Models[i].Label) : null;
                 }
                 else e.Models.Add(new CodexModel("모델", def.Prefab));
+
+                // Lv3 특화 외형(2026-12-03): 마지막 외형 단계 위에 특화 모델을 얹어 두 갈래를 더 보여 준다
+                if (ModuleSpecs.TryGetPair(def.Type, out var showA, out var showB) && def.Prefab != null)
+                {
+                    var lastVisual = def.Prefab.GetComponent<ModuleUpgradeVisuals>() is { } vis && vis.VariantCount > 1 ? $"Visual_Level{vis.VariantCount}" : null;
+                    int baseCount = e.Models.Count;
+                    var baseNote = e.ModelNote;
+                    var pair = new[] { showA, showB };
+                    foreach (var s in pair)
+                        if (ModuleSpecVisual.Prefab(s.Spec) != null) e.Models.Add(new CodexModel($"특화: {s.Name}", def.Prefab, lastVisual, s.Spec));
+                    var specEntry = e;
+                    e.ModelNote = i =>
+                    {
+                        if (i < baseCount) return baseNote?.Invoke(i);
+                        if (i >= specEntry.Models.Count) return null;
+                        var info = ModuleSpecs.Get(specEntry.Models[i].Spec);
+                        return info == null ? null
+                            : $"<color={info.ColorHex}><b>선택: Lv3 특화 · {info.Name}</b></color>\n{info.Strength}\n<color={Muted}>약점: {info.Weakness}</color>";
+                    };
+                }
                 entries.Add(e);
             }
             return entries;
@@ -514,8 +544,8 @@ namespace Game.UI
                 "기만체 · 재밍으로 미사일을 흘리고 함포로 먼저 격침. 유도탄은 요격당하기 쉽다."),
             "ene_platform_battery" => ("스테이지 4. 유전 플랫폼 갑판 가장자리의 고정 포대. 발사관을 들어 올린 뒤 대함미사일 2발, 근접방어포가 아군 유도탄을 요격한다. 부서지면 플랫폼 아래 수면에 불타는 기름띠가 번진다.",
                 "곡사포 · 76mm로 멀리서 부수고 기름띠 안으로 들어가지 않는다."),
-            "ene_boss4" => ("1챕터 최종 보스. 소련 룬급 미사일 위그선 — 엔진 8기, 등 위 모스킷 발사관 6기, 꼬리 기관포탑. 기함 둘레를 돌지 않고 수면에 붉은 통과선을 띄운 뒤 고속으로 가로지른다 — 통과마다 모스킷 미사일 · 폭격(기함 위로 폭탄 줄) · 로켓 일제사격이 번갈아 오고, 멀리 돌 때는 원거리 대함 미사일을 쏜다. 체력이 줄면 보급 바지선 옆에 내려앉아 재장전하고(그동안 수상함 · 피해 1.5배), 끝내 엔진이 꺼지면 수면을 활주하며 들이받는다.",
-                "통과선이 뜨면 화력을 모으고 미사일 요격 준비, 폭격 · 로켓은 붉은 선 · 원에서 옆으로 비킨다. 멀리 나가면 [Z] 추적으로 따라 본다. 재장전 착수 때 어뢰 · 곡사포 · 함포를 몰아 쓴다. 엔진 5기를 부수면 다시 뜨지 못한다."),
+            "ene_boss4" => ("1챕터 최종 보스. 소련 룬급 미사일 위그선 — 엔진 8기, 등 위 모스킷 발사관 6기, 꼬리 기관포탑. 기함 둘레를 돌지 않고 수면에 붉은 통과선을 띄운 뒤 고속으로 가로지른다 — 통과마다 모스킷 미사일 · 폭격(기함 위로 폭탄 줄) · 로켓 일제사격이 번갈아 오고, 멀리 돌 때는 원거리 대함 미사일을 쏜다. 기함 옆을 지나간 뒤 3초 동안은 기함 쪽 엔진이 금색으로 열린다(그 엔진에 맞은 피해 1.5배 · 우리 무장이 그쪽을 겨눔). 체력이 65%까지 줄면 보급 바지선(체력 240)이 나타나고 그 옆에 내려앉아 재장전한다(그동안 수상함 · 피해 1.5배). 끝내 엔진이 꺼지면 수면을 활주하며 들이받는다.",
+                "통과선이 뜨면 화력을 모으고 미사일 요격 준비, 폭격 · 로켓은 붉은 선 · 원에서 옆으로 비킨다. 멀리 나가면 [Z] 추적으로 따라 본다. 통과 직후 금색 엔진을 노리고, 엔진 5기를 부수면 다시 뜨지 못한다. 바지선을 미리 부수면 더는 재장전하지 못한다(모스킷 통과 → 폭격 통과). 재장전 착수 때 어뢰 · 곡사포 · 함포를 몰아 쓴다."),
             "ene_usv" => ("스테이지 3. 사람이 타지 않는 공격정. 고속정보다 빠르고 조금 단단하며 떼로 몰려와 선수 기관포를 점사한다.",
                 "기관포 · CIWS로 쓸어 낸다. 무리로 오므로 여러 방향을 덮는 배치가 유리하다."),
             "ene_ew_corvette" => ("스테이지 3 엘리트. 방해 안테나로 전파를 교란해, 60m 안에 있는 동안 레이더 탐지 거리를 25% 줄인다(육안 거리는 그대로). 선수포로 견제한다.",

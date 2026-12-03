@@ -56,10 +56,18 @@ namespace Game.World
             // ---- 안벽 부지(판정 겸용) · 안벽 가장자리
             Block(root.transform, "Harbor yard", new Vector3(0f, DeckY - 2.65f, YardDepth * 0.5f), new Vector3(2f * hw + 14f, 5.3f, YardDepth), concrete, collider: true);
             Block(root.transform, "Quay face", new Vector3(0f, DeckY - 1.6f, 0.35f), new Vector3(2f * hw + 14f, 3.4f, 0.7f), wall, collider: false);
-            Block(root.transform, "Quay edge", new Vector3(0f, DeckY + 0.08f, 0.8f), new Vector3(2f * hw + 14f, 0.16f, 0.5f), yellow, collider: false);
-            // 계선주
             for (float x = -hw + 6f; x <= hw - 6f; x += 11f)
-                Block(root.transform, "Bollard", new Vector3(x, DeckY + 0.35f, 1.4f), new Vector3(0.6f, 0.7f, 0.6f), dark, collider: false);
+            {
+                Block(root.transform, "Quay coping", new Vector3(x, DeckY + 0.035f, 0.48f),
+                    new Vector3(10.92f, 0.12f, 0.96f), light, collider: false);
+                Block(root.transform, "Quay safety paint", new Vector3(x, DeckY + 0.012f, 1.04f),
+                    new Vector3(7.4f, 0.032f, 0.16f), yellow, collider: false);
+                if (!Prop(root.transform, "MIL_MooringBitt", x, 1.65f))
+                    Block(root.transform, "Bollard", new Vector3(x, DeckY + 0.35f, 1.65f), new Vector3(0.6f, 0.7f, 0.6f), dark, collider: false);
+                if (Mathf.Abs(x - CargoPierX) < FacilityScale * 30f + 3f || Mathf.Abs(x - NavalPierX) < NavalPierWidth * 0.5f + 3f) continue;
+                Prop(root.transform, "MIL_QuayFender", x - 2.6f, 0f);
+                if (Mathf.Abs(x) < 14f || Mathf.Abs(x - 67f) < 6f) Prop(root.transform, "MIL_QuayLadder", x + 2.7f, 0f);
+            }
 
             // ---- 군함 부두(오른쪽 돌제)
             Block(root.transform, "Naval pier", new Vector3(NavalPierX, DeckY - 2.4f, -NavalPierLength * 0.5f + 0.5f),
@@ -68,7 +76,15 @@ namespace Game.World
             Block(root.transform, "Naval pier edge R", new Vector3(NavalPierX + NavalPierWidth * 0.5f - 0.25f, DeckY + 0.08f, -NavalPierLength * 0.5f), new Vector3(0.5f, 0.16f, NavalPierLength), yellow, collider: false);
             for (float z = -4f; z > -NavalPierLength; z -= 8f)
                 for (int s = -1; s <= 1; s += 2)
-                    Block(root.transform, "Bollard", new Vector3(NavalPierX + s * (NavalPierWidth * 0.5f - 0.7f), DeckY + 0.35f, z), new Vector3(0.6f, 0.7f, 0.6f), dark, collider: false);
+                {
+                    float x = NavalPierX + s * NavalPierWidth * 0.5f;
+                    float yaw = -s * 90f;
+                    if (!Prop(root.transform, "MIL_MooringBitt", x - s * 0.72f, z, yaw))
+                        Block(root.transform, "Bollard", new Vector3(x - s * 0.72f, DeckY + 0.35f, z), new Vector3(0.6f, 0.7f, 0.6f), dark, collider: false);
+                    Prop(root.transform, "MIL_QuayFender", x, z, yaw);
+                    if (z == -20f) Prop(root.transform, "MIL_QuayLadder", x, z + 2.4f, yaw);
+                }
+            Prop(root.transform, "MIL_DockStores", NavalPierX, -8f, 90f);
             PlaceProp(root.transform, "ENV_Lighthouse", new Vector3(NavalPierX, DeckY, -NavalPierLength + 2.5f), 1f);
 
             // ---- Codex 군항 시설: 화물 부두(왼쪽) · 정비창(오른쪽 뒤)
@@ -115,17 +131,26 @@ namespace Game.World
             Mil(root.transform, "MIL_GuardHut", -14f, 80f, face);
             Mil(root.transform, "MIL_Barrier", -2f, 78f, 0f);
 
-            // 부지 위 장식: 컨테이너 줄(단순 상자) · 큰 연료 탱크
+            // 안벽의 하역 장비와 곳곳에 빈 칸이 있는 컨테이너 적치장.
+            Prop(root.transform, "MIL_DockStores", CargoPierX + 13f, 8f, 180f);
+            Prop(root.transform, "MIL_DockStores", NavalPierX + 16f, 9f, 90f);
+            PaintServiceYards(root.transform, light, yellow);
             var boxes = new[] { Mat("box_orange", new Color(0.85f, 0.45f, 0.15f)), Mat("box_blue", new Color(0.2f, 0.35f, 0.6f)), Mat("box_red", new Color(0.65f, 0.18f, 0.15f)), Mat("box_teal", new Color(0.15f, 0.5f, 0.5f)) };
             for (int col = 0; col < 3; col++)
                 for (int row = 0; row < 4; row++)
                 {
                     int tiers = rng.Next(4);
                     for (int k = 0; k < tiers; k++)
-                        Block(root.transform, "Container", new Vector3(2f + col * 3f, DeckY + 0.65f + k * 1.3f, 9f + row * 7f), new Vector3(2.4f, 1.3f, 6f), boxes[rng.Next(boxes.Length)], collider: false);
+                    {
+                        float x = 2f + col * 3f, z = 9f + row * 7f;
+                        var paint = boxes[rng.Next(boxes.Length)];
+                        if (!Prop(root.transform, "MIL_RibbedContainer", x, z, 180f * ((col + row) % 2), 1.3f * k, paint))
+                            Block(root.transform, "Container", new Vector3(x, DeckY + 0.65f + k * 1.3f, z), new Vector3(2.4f, 1.3f, 6f), paint, collider: false);
+                    }
                 }
             for (int i = 0; i < 3; i++)
             {
+                if (Prop(root.transform, "MIL_PipedTank", -24f + i * 9f, 30f, i == 2 ? 145f : 180f)) continue;
                 var tank = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 tank.name = "Fuel tank";
                 Object.Destroy(tank.GetComponent<Collider>());
@@ -156,6 +181,51 @@ namespace Game.World
         }
 
         // ------------------------------------------------------------ 부품
+
+        private static void PaintServiceYards(Transform root, Material concrete, Material yellow)
+        {
+            // 적치 구획과 작업 통로를 두 재질로 나눠 만 쪽에서도 부두의 용도가 읽히게 한다.
+            var apron = Mat("apron", new Color(0.37f, 0.40f, 0.42f));
+            var marking = Mat("mark_white", new Color(0.79f, 0.80f, 0.75f));
+            Block(root, "Container yard paving", new Vector3(5f, DeckY, 19.5f), new Vector3(11f, 0.025f, 28.5f), apron, collider: false);
+            for (int i = 0; i <= 4; i++)
+                Block(root, "Container bay line", new Vector3(5f, DeckY + 0.017f, 5.5f + 7f * i),
+                    new Vector3(8.9f, 0.01f, 0.13f), marking, collider: false);
+            foreach (float x in new[] { -0.31f, 10.31f })
+                Block(root, "Freight apron edge", new Vector3(x, DeckY + 0.017f, 19.5f),
+                    new Vector3(0.16f, 0.01f, 28.1f), yellow, collider: false);
+
+            // 낮은 유류 방유턱. 뒤쪽에 점검 통로를 남긴다.
+            Block(root, "Fuel yard paving", new Vector3(-15f, DeckY, 30f), new Vector3(27.7f, 0.025f, 10.1f), apron, collider: false);
+            Block(root, "Fuel yard basin seaward curb", new Vector3(-15f, DeckY + 0.14f, 25f),
+                new Vector3(27.7f, 0.28f, 0.32f), concrete, collider: false);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Block(root, "Fuel yard basin side curb", new Vector3(-15f + side * 13.7f, DeckY + 0.14f, 30f),
+                    new Vector3(0.32f, 0.28f, 10.1f), concrete, collider: false);
+                Block(root, "Fuel yard basin rear curb", new Vector3(-15f + side * 8f, DeckY + 0.14f, 35f),
+                    new Vector3(11.7f, 0.28f, 0.32f), concrete, collider: false);
+            }
+        }
+
+        private static bool Prop(Transform root, string name, float x, float z, float yaw = 0f, float lift = 0f, Material paint = null)
+        {
+            var go = IslandBuilder.PlaceKitModel(root, $"Environment/Military/{name}", new Vector3(x, DeckY + lift, z), yaw);
+            if (go == null) return false;
+            foreach (var renderer in go.GetComponentsInChildren<MeshRenderer>())
+            {
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    string slot = materials[i]?.name;
+                    if (slot == null || !slot.StartsWith("HB_", System.StringComparison.Ordinal)) continue;
+                    if (slot == "HB_box_orange" && paint != null) materials[i] = paint;
+                    else if (s_mats.TryGetValue(slot.Substring(3), out var material) && material != null) materials[i] = material;
+                }
+                renderer.sharedMaterials = materials;
+            }
+            return true;
+        }
 
         private static void LoadFacility()
         {

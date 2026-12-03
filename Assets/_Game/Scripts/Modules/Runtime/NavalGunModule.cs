@@ -105,7 +105,9 @@ namespace Game.Modules.Runtime
             if (_batteryPartner != null)
                 _batteryPartner._batteryReadyAt = Mathf.Max(_batteryPartner._batteryReadyAt,
                     Time.time + Stats.ReloadTime * MagazineSupport.ReloadMultiplier(Grid, Instance) * 0.5f);
-            Fire(aim, DamageAgainst(target));
+            float dmg = DamageAgainst(target);
+            if (SpecInfo is { WeakPointDamage: > 1f } precision && AimPoints.WeakPointOpen(target)) dmg *= precision.WeakPointDamage;   // 정밀 유도탄
+            Fire(aim, dmg);
         }
 
         /// <summary>가까울수록, 주변에 다른 수상 표적이 많을수록 낮은 점수.</summary>
@@ -123,7 +125,8 @@ namespace Game.Modules.Runtime
             }
             float eff = EfficiencyAgainst(t);
             if (eff <= 0.001f) return float.MaxValue;
-            return Mathf.Sqrt(sqrDistance) / (1f + clusterBonus * neighbours) / eff;
+            float weak = SpecInfo is { WeakPointDamage: > 1f } && AimPoints.WeakPointOpen(t) ? 3f : 1f;   // 정밀 유도탄: 약점이 열린 보스를 먼저
+            return Mathf.Sqrt(sqrDistance) / (1f + clusterBonus * neighbours) / eff / weak;
         }
 
         /// <summary>표적이 지금 진로를 유지하면 포탄과 만나는 지점.</summary>
@@ -135,7 +138,9 @@ namespace Game.Modules.Runtime
             if (target is IHasVelocity air)
                 return Ballistics.PredictIntercept(muzzle.position, target.Transform.position, air.Velocity, Stats.ProjectileSpeed);
 
-            Vector3 p = AimPoints.Of(target, muzzle.position) + Vector3.up * aimHeight;   // 보스는 가까운 부분·열린 약점(2026-11-14)
+            // 보스는 가까운 부분·열린 약점(2026-11-14). 정밀 유도탄(Lv3 특화)은 어느 방향에서든 열린 약점을(위에서 꽂히는 유도탄과 같은 규칙)
+            bool precise = SpecInfo is { WeakPointDamage: > 1f };
+            Vector3 p = AimPoints.Of(target, muzzle.position, precise) + Vector3.up * aimHeight;
             if (target is not EnemyController enemy) return p;
 
             Vector3 velocity = enemy.transform.forward * enemy.CurrentSpeed;
@@ -155,7 +160,7 @@ namespace Game.Modules.Runtime
             if (go.TryGetComponent<Projectile>(out var shell))
             {
                 shell.Launch(dir, Stats.ProjectileSpeed, damage, DamageSource.Gun);
-                shell.SetSplashMultiplier(CombatPolicies.Doctrine == NavalDoctrine.Gunnery ? 1.25f : 1f);
+                shell.SetSplashMultiplier((CombatPolicies.Doctrine == NavalDoctrine.Gunnery ? 1.25f : 1f) * (SpecInfo?.Splash ?? 1f));   // 고속 연사: 파편 ×0.8
                 shell.SetMaxTravel(Vector3.Distance(shotOrigin, aim) + missOvershoot);
             }
 

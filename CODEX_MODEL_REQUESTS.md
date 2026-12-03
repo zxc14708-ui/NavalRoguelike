@@ -84,6 +84,13 @@
 - 해안포대: `NavalCoastalBatteryBuilder`의 시각 부분을 FBX로 바꾸고 `TurretPivot`·`ElevationPivot`·`Muzzle` 연결, 판정 상자는 그대로. `-seaOnly`(포대 물가 배치·포격·격침)와 `-artOnly`로 확인.
 - 보급선: `SupplyShip.BuildModel`을 FBX 프리팹으로 바꾸고 배율 1, 판정 상자 그대로. `-bundleDOnly`(보급선 합류·표적·성공/실패)로 확인.
 
+## 9. 무장 블록 Lv3 특화 8종 (2026-12-03 요청 — 따로 된 문서)
+
+무장을 Lv3으로 올릴 때 고르는 두 갈래의 외형: 기관포(철갑탄 · 근접 방어) · 76mm(고속 연사 · 정밀 유도탄) · 40mm 쌍열포(대공 탄막 · 고폭 대수상) · VLS(대함 중탄두 · 분산 자탄), 선택으로 VLS 갈래별 탄.
+지금 Lv3 외형을 바탕으로 · 노드 이름 · 높이 제한 · 역할 띠 색 · 우선순위는 **`Docs/CODEX_MODEL_REQUESTS_BLOCK_SPEC_2026-12-03.md`**.
+
+**상태(2026-12-03): 적용함** — `ArtSource/BlockSpec_v1` 8종을 `Editor/NavalBlockSpecArtBuilder`로 `Resources/Modules/Specs`에 연결(게임 · 사전 미리보기). 선택 항목 VLS 갈래별 탄은 아직 없음(기존 탄 사용).
+
 ## 8. 지원 블록 · 지원 함정 (2026-11-22 요청 — 따로 된 문서)
 
 전투단 통신 중계가 부르는 **보급선 3단계 · 지원 고속정**, 지원 블록 4종(포격 지원 요청 · 정찰 드론 격납고 · 응급 차폐 장갑 · 전투단 통신 중계), **정찰 드론**. 지금은 기본 도형 임시 외형.

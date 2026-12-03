@@ -634,19 +634,19 @@ namespace Game.UI
         private static void WeaponChanges(RunStat stat, float add, Game.Ship.ShipGrid grid, List<(string, string, string)> rows, ref int more)
         {
             if (grid == null) return;
-            var keys = new List<(ModuleDefinition def, int level)>();
+            var keys = new List<(ModuleDefinition def, int level, ModuleSpec spec)>();
             var counts = new List<int>();
             var lines = new List<(string before, string after)>();
             foreach (var m in grid.Modules)
             {
                 var def = m?.Definition;
                 if (def == null || m.Runtime == null || !RunUpgrades.IsWeapon(def.Type)) continue;
-                int k = keys.IndexOf((def, m.UpgradeLevel));
+                int k = keys.IndexOf((def, m.UpgradeLevel, m.Spec));
                 if (k >= 0) { counts[k]++; continue; }
 
-                var before = ModuleUpgrades.Compute(def, m.UpgradeLevel);
+                var before = ModuleUpgrades.Compute(def, m.UpgradeLevel, m.Spec);
                 ModuleStats after;
-                using (RunUpgrades.Preview(stat, add)) after = ModuleUpgrades.Compute(def, m.UpgradeLevel);
+                using (RunUpgrades.Preview(stat, add)) after = ModuleUpgrades.Compute(def, m.UpgradeLevel, m.Spec);
                 var live = m.Runtime.Stats;
                 (string, string)? line = null;
                 switch (stat)
@@ -669,14 +669,15 @@ namespace Game.UI
                         break;
                 }
                 if (line == null) continue;
-                keys.Add((def, m.UpgradeLevel));
+                keys.Add((def, m.UpgradeLevel, m.Spec));
                 counts.Add(1);
                 lines.Add(line.Value);
             }
             for (int i = 0; i < keys.Count; i++)
             {
                 if (rows.Count >= MaxChangeRows) { more++; continue; }
-                string level = keys[i].level > 0 ? " " + ModuleUpgrades.Roman(keys[i].level) : "";
+                string level = (keys[i].level > 0 ? " " + ModuleUpgrades.Roman(keys[i].level) : "") +
+                               (keys[i].spec != ModuleSpec.None ? " · " + ModuleSpecs.Tag(keys[i].spec) : "");
                 string count = counts[i] > 1 ? $" ×{counts[i]}" : "";
                 rows.Add(($"{keys[i].def.DisplayName}{level}{count}", lines[i].before, lines[i].after));
             }

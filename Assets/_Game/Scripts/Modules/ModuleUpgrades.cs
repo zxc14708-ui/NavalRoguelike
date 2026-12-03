@@ -16,6 +16,8 @@ namespace Game.Modules
         public int InstanceId { get; }
         /// <summary>0 = 기본, 1 = 강화 I, 2 = 강화 II.</summary>
         public int Level { get; internal set; }
+        /// <summary>Lv3 특화 갈래(2026-12-03). None = 갈래 없음(Lv1~2, 특화가 없는 블록, 예전 저장의 Lv3).</summary>
+        public ModuleSpec Spec { get; internal set; }
 
         public ModuleUpgradeState() => InstanceId = s_nextId++;
 
@@ -64,13 +66,15 @@ namespace Game.Modules
         // ------------------------------------------------------------ 계산
 
         /// <summary>기본값에 강화 단계 배율과 성장 카드를 적용한 스탯(1~2단계). 단계별 배율은 기본값 대비라 누적 곱하지 않는다.</summary>
-        public static ModuleStats Compute(ModuleDefinition def, int upgradeLevel)
+        public static ModuleStats Compute(ModuleDefinition def, int upgradeLevel, ModuleSpec spec = ModuleSpec.None)
         {
             if (def == null) return default;
             var s = def.Stats;
             var stage = upgradeLevel > 0 ? ProfileFor(def)?.GetStage(upgradeLevel) : null;
             if (stage != null) ApplyStage(ref s, stage);
+            if (ModuleSpecs.Fits(spec, def)) ModuleSpecs.Apply(spec, ref s);   // Lv3 특화(2026-12-03)
             ApplyRunUpgrades(def.Type, ref s);
+            ShipClassTraits.ApplyToModule(def.Type, ref s);   // 함급 고정 배율(2026-12-03, 함교와 무관)
             MetaWorkshop.ApplyBridge(def, ref s);   // 정비창 함교 강화(함급 함교만)
             return s;
         }

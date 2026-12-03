@@ -25,6 +25,19 @@ namespace Game.Dev
     {
         public bool StraitOpOnly;
 
+        private static Transform FindRuin(string name, Vector3 near)
+        {
+            Transform best = null;
+            float bd = 16f;
+            foreach (var r in Object.FindObjectsByType<Game.View.RuinSmoke>(FindObjectsSortMode.None))
+            {
+                if (r.name != name) continue;
+                float d = Vector3.Distance(new Vector3(r.transform.position.x, 0f, r.transform.position.z), new Vector3(near.x, 0f, near.z));
+                if (d < bd) { bd = d; best = r.transform; }
+            }
+            return best;
+        }
+
         private IEnumerator StraitOpCheck()
         {
             _report.AppendLine("\n## 2스테이지 작전 — 입구 보급대 · 기슭 관측소 · 보급대 통과 · 2단계 블록 보상");
@@ -162,6 +175,38 @@ namespace Game.Dev
             _report.AppendLine($"- 관측소 격침 → 신호선 끊김 {Yes(StraitOperation.SignalCut)} · 남은 신호선 {op.SignalLineCount}줄 · 포대 관측 상실 {Yes(blind)}(간격 {(batteries.Count > 0 ? batteries[0].EffectiveCooldown : 0f):0.0}초 · 사거리 {(batteries.Count > 0 ? batteries[0].EffectiveRange : 0f):0.0}m)");
             if (!StraitOperation.SignalCut || op.SignalLineCount != 0) Fail("관측소를 부숴도 신호선이 끊기지 않음");
             if (!blind) Fail("관측소를 부숴도 군항 포대 수치가 그대로");
+
+            // 잔해(2026-12-01): 관측소 · 해안포대를 부수면 Codex 잔해(레이더 · 포대)가 남는다
+            {
+                Vector3 postAt = post.transform.position;
+                GameObject postRuin = null;
+                foreach (var r in Object.FindObjectsByType<Game.View.RuinSmoke>(FindObjectsSortMode.None))
+                    if (r.name == "MIL_Ruins_Radar" && Vector3.Distance(Flat(r.transform.position), Flat(postAt)) < 4f) postRuin = r.gameObject;
+                int battRuin = 0;
+                if (batteries.Count > 0)
+                {
+                    var bat0 = batteries[0];
+                    Vector3 at = bat0.transform.position;
+                    int ruinsBefore = Game.View.RuinSmoke.Placed;
+                    bat0.TakeDamage(new DamageInfo(bat0.Definition.MaxHp * 3f, at, Vector3.forward, DamageSource.Gun));
+                    yield return null;
+                    battRuin = Game.View.RuinSmoke.Placed - ruinsBefore;
+                    yield return new WaitForSeconds(1.2f);   // 폭발이 걷힌 뒤 찍는다
+                    var br = FindRuin("MIL_Ruins_Battery", at);
+                    if (br != null) yield return CloseShot("straitop_battery_ruins", br, 18f);
+                    if (br != null)
+                    {
+                        var rb2 = new Bounds(br.position, Vector3.zero); bool anyR = false; int rn = 0;
+                        foreach (var r in br.GetComponentsInChildren<Renderer>(true)) { rn++; if (!anyR) { rb2 = r.bounds; anyR = true; } else rb2.Encapsulate(r.bounds); }
+                        _report.AppendLine($"  - 포대 잔해 자리: 포대 y {at.y:0.00} · 잔해 원점 y {br.position.y:0.00} · 배율 {br.lossyScale.x:0.00} · 부모 {(br.parent != null ? br.parent.name : "없음")} · 렌더러 {rn} · 경계 {rb2.min.y:0.00}~{rb2.max.y:0.00} · 크기 {rb2.size.x:0.0}×{rb2.size.z:0.0}");
+                    }
+                }
+                if (postRuin != null) yield return CloseShot("straitop_post_ruins", postRuin.transform, 18f);
+                _report.AppendLine($"- 잔해: 관측소 → 레이더 잔해 {Yes(postRuin != null)} · 해안포대 격침 → 포대 잔해 {battRuin}개(기대 1)");
+                if (postRuin == null) Fail("관측소를 부숴도 잔해가 남지 않음");
+                if (batteries.Count > 0 && battRuin != 1) Fail("해안포대를 부숴도 잔해가 남지 않음");
+                batteries.RemoveAt(0);
+            }
 
             // ---- 5 통과 장면 넘기기(직접 틀기)
             Warp(SeaRegion.HarborPoint(-20f, 0f), SeaRegion.ChannelRight);

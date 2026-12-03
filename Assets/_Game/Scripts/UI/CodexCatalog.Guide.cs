@@ -125,7 +125,7 @@ namespace Game.UI
         private static string StageNote(ModuleDefinition def, int visual, int toLevel, string label)
         {
             if (visual <= 0)
-                return $"<color={Key}><b>선택: 기본형</b></color>  <color={Muted}>아래 표가 기본 수치 · 장비 강화 카드로 단계가 오른다</color>";
+                return $"<color={Key}><b>선택: 기본형</b></color>  <color={Muted}>아래 표가 기본 수치 · 같은 블록 카드를 그 위에 놓으면 단계가 오른다</color>";
             var sb = new StringBuilder($"<color={Good}><b>선택: {label}</b></color>  <color={Muted}>(바로 앞 단계 대비)</color>");
             int from = visual - 1;
             for (int l = from; l < Mathf.Max(toLevel, visual); l++)
@@ -259,6 +259,9 @@ namespace Game.UI
             var sb = new StringBuilder();
             if (!string.IsNullOrEmpty(c.Description)) sb.AppendLine($"<color={Muted}>{c.Description}</color>").AppendLine();
             if (!string.IsNullOrEmpty(c.StartSummary)) Row(sb, "시작 배치", c.StartSummary);
+            string traits = Game.Ship.ShipClassTraits.Describe(c), roles = Game.Ship.ShipClassTraits.DescribeRoles(c.Kind);
+            if (!string.IsNullOrEmpty(traits)) Row(sb, "함급 특성", traits.Replace("함급 특성: ", "") + " <color=#9fc4cc>(함교가 부서져도 유지)</color>");
+            if (!string.IsNullOrEmpty(roles)) Row(sb, "카드", roles);
             Row(sb, $"고유 스킬 [{key}]", $"<b>{skill}</b> — {summary} · 재사용 {cooldown:0}초");
             if (c.InitialEscortCount > 0) Row(sb, "시작 편대", $"고속정 {c.InitialEscortCount}척");
             if (c.StartLoadout != null)
@@ -357,6 +360,31 @@ namespace Game.UI
             Row(sb, "<b>적 기지 섬 · 해안 미사일 포대</b>", "군도 곳곳의 철조망 두른 적 기지 섬(소·중·대). 기지 안 해안 미사일 포대가 50m 안의 기함에 발사관을 들어 올린 뒤(예고 1.4초) 대함미사일 2발을 쏜다, 체력 100. 발사관이 올라가면 CIWS·기만체를 준비하고, 곡사포·76mm로 먼저 부순다.");
             Row(sb, "<b>좁은 수로</b>", $"물길 폭 {Game.World.SeaRegion.ChannelHalfWidth * 2f:0}m. 양안 너머로는 나갈 수 없다 — 회피 공간이 좁으니 대잠 수단과 곡사포를 챙긴다. 마지막 구간에는 수로 끝이 지름 약 {Game.World.SeaRegion.HarborRadius * 2f:0}m의 만으로 열리고, 그 안쪽 적 군항에서 보스와 싸운다.");
             yield return Term("term_sea", "해역 · 해안포대", "진행", CodexRole.Surface | CodexRole.Sub | CodexRole.Air, sb.ToString().TrimEnd());
+
+            // 2스테이지 작전(2026-12-01)
+            sb.Clear();
+            sb.AppendLine($"<color={Muted}>좁은 수로(2스테이지)에서만 열리는 작전. 무전으로 안내된다.</color>").AppendLine();
+            Row(sb, "<b>① 입구 보급대</b>", "수로 입구에 닻을 내린 보급선 2척 · 호위 고속정 1척. 적은 이들을 노리지 않는다.");
+            Row(sb, "<b>② 기슭 관측소</b>", $"앞쪽 약 {Game.Missions.StraitOperation.PostAhead:0}m 기슭 물가의 고정 적(체력 {Game.Enemies.ObservationPost.MaxHp:0}). 붉은 점선 신호선이 군항 해안포대로 이어진다 — 부수면 군항 포대가 관측을 잃어 사격 간격 ×1.6 · 사거리 ×0.7 · 흩어짐 ×1.8.");
+            Row(sb, "<b>③ 보급대 통과</b>", $"보스를 격침하면 보급대가 수로를 따라 올라와 지나가며(약 {Game.Missions.StraitOperation.PassageSeconds:0}초, [Enter]로 넘김) 선두 보급선이 호스로 탄약을 가득 채워 준다.");
+            Row(sb, "<b>④ 보상</b>", "이어지는 정비 화면 보상은 무작위 2단계 블록 3장 중 하나.");
+            yield return Term("term_strait_op", "2스테이지 작전 · 기슭 관측소", "진행", CodexRole.Surface | CodexRole.Support, sb.ToString().TrimEnd());
+
+            // 블록 성장(2026-12-03): 같은 블록 강화 → Lv3 특화
+            sb.Clear();
+            sb.AppendLine($"<color={Muted}>들고 있는 블록 카드를 설치된 같은 블록 위에 놓으면 그 블록이 한 단계 오른다(Lv1 → Lv2 → Lv3).</color>").AppendLine();
+            Row(sb, "<b>Lv3 특화</b>", "기관포 · 76mm · 40mm · VLS는 Lv2 → Lv3에서 두 갈래 중 하나를 고른다([1] · [2] 또는 클릭, Esc = 취소하고 카드는 그대로). 한 번 고르면 그 판 동안 바꿀 수 없고 모양도 바뀐다.");
+            foreach (var spec in ModuleSpecs.All)
+                Row(sb, $"<color={spec.ColorHex}><b>{spec.Name}</b></color>", $"{LinkTo(spec.Weapon) ?? spec.Weapon.ToString()} — {spec.Strength} <color={Muted}>(약점: {spec.Weakness})</color>");
+            yield return Term("term_spec", "같은 블록 강화 · Lv3 특화", "성장", CodexRole.Surface | CodexRole.Air, sb.ToString().TrimEnd());
+
+            // 함급 고정 특성(2026-12-03)
+            sb.Clear();
+            sb.AppendLine($"<color={Muted}>시작 함정마다 설계 성격이 수치로 붙는다 — 함교 패시브와 달리 함교가 부서져도 그대로다.</color>").AppendLine();
+            Row(sb, "<b>고정 배율</b>", $"선체 · 받는 피해 · 속력 · 선회 · 실탄/미사일 무장 · 헬기에 함급 설계 배율의 {Game.Ship.ShipClassTraits.Strength * 100f:0}% 강도로 붙는다. 함정별 값은 각 함정 항목의 '함급 특성' 줄에 있다.");
+            Row(sb, "<b>주력 · 비주력 무장</b>", $"금지는 없다 — 설치 카드가 나올 확률만 주력 ×{Game.Ship.ShipClassTraits.MainWeaponWeight:0.##} · 비주력 ×{Game.Ship.ShipClassTraits.OffWeaponWeight:0.##}. 대잠 보장 카드는 그대로 나온다.");
+            Row(sb, "예외", "WWII 함정은 실제 함종 수치를 쓰므로 배율이 없다.");
+            yield return Term("term_class", "함급 특성 · 카드 확률", "함정", CodexRole.Support, sb.ToString().TrimEnd());
 
             sb.Clear();
             sb.AppendLine($"<color={Muted}>바깥에서 안쪽으로 겹겹이 막는다. 한 가지로 모든 위협을 막을 수는 없다.</color>").AppendLine();

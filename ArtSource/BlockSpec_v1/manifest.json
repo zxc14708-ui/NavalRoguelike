@@ -1,0 +1,860 @@
+{
+  "format": "FBX",
+  "units": "metres",
+  "blender_axes": {
+    "forward": "+Y",
+    "up": "+Z"
+  },
+  "fbx_scale_mode": "FBX_SCALE_NONE",
+  "models": [
+    {
+      "model": "MOD_Autocannon_S_AP",
+      "source": "ArtSource/ModuleUpgrades/MOD_Autocannon_U2.fbx",
+      "role_material": "Warning Yellow",
+      "triangles": 760,
+      "reference_triangles": 1136,
+      "bounds_blender_m": [
+        [
+          -0.875,
+          -0.875,
+          -0.0
+        ],
+        [
+          0.875,
+          1.7825,
+          1.2
+        ]
+      ],
+      "base_footprint_m": [
+        1.75,
+        1.75
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Naval Blue Grey",
+        "Nonslip deck",
+        "Warning Yellow"
+      ],
+      "nodes": {
+        "TurretPivot": {
+          "parent": "$root",
+          "position_blender": [
+            0.0,
+            0.0,
+            0.58
+          ]
+        },
+        "ElevationPivot": {
+          "parent": "TurretPivot",
+          "position_blender": [
+            0.0,
+            0.1,
+            0.9
+          ]
+        },
+        "Muzzle": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            1.7875,
+            0.9
+          ]
+        }
+      }
+    },
+    {
+      "model": "MOD_Autocannon_S_PD",
+      "source": "ArtSource/ModuleUpgrades/MOD_Autocannon_U2.fbx",
+      "role_material": "Sam Blue",
+      "triangles": 972,
+      "reference_triangles": 1136,
+      "bounds_blender_m": [
+        [
+          -0.875,
+          -0.875,
+          -0.0
+        ],
+        [
+          0.875,
+          1.0,
+          1.385
+        ]
+      ],
+      "base_footprint_m": [
+        1.75,
+        1.75
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Naval Blue Grey",
+        "Nonslip deck",
+        "Sam Blue",
+        "Sensor Glass"
+      ],
+      "nodes": {
+        "TurretPivot": {
+          "parent": "$root",
+          "position_blender": [
+            0.0,
+            0.0,
+            0.58
+          ]
+        },
+        "ElevationPivot": {
+          "parent": "TurretPivot",
+          "position_blender": [
+            0.0,
+            0.1,
+            0.9
+          ]
+        },
+        "Muzzle": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            1.014,
+            0.9
+          ]
+        },
+        "BarrelSpin": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            0.53,
+            0.9
+          ]
+        }
+      }
+    },
+    {
+      "model": "MOD_Gun76_S_Rapid",
+      "source": "ArtSource/ModuleUpgrades/MOD_Gun76_U2.fbx",
+      "role_material": "Warning Yellow",
+      "triangles": 1464,
+      "reference_triangles": 1204,
+      "bounds_blender_m": [
+        [
+          -0.875,
+          -0.953,
+          -0.0
+        ],
+        [
+          0.875,
+          2.41,
+          1.262
+        ]
+      ],
+      "base_footprint_m": [
+        1.75,
+        1.75
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Naval Blue Grey",
+        "Nonslip deck",
+        "Sensor Glass",
+        "Warning Yellow"
+      ],
+      "nodes": {
+        "TurretPivot": {
+          "parent": "$root",
+          "position_blender": [
+            0.0,
+            -0.05,
+            0.45
+          ]
+        },
+        "ElevationPivot": {
+          "parent": "TurretPivot",
+          "position_blender": [
+            0.0,
+            0.28,
+            0.93
+          ]
+        },
+        "Muzzle": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            2.42,
+            0.94
+          ]
+        }
+      }
+    },
+    {
+      "model": "MOD_Gun76_S_Precision",
+      "source": "ArtSource/ModuleUpgrades/MOD_Gun76_U2.fbx",
+      "role_material": "Medical White",
+      "triangles": 556,
+      "reference_triangles": 1204,
+      "bounds_blender_m": [
+        [
+          -0.875,
+          -0.875,
+          -0.0
+        ],
+        [
+          0.875,
+          2.754,
+          1.2925
+        ]
+      ],
+      "base_footprint_m": [
+        1.75,
+        1.75
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Medical White",
+        "Naval Blue Grey",
+        "Nonslip deck",
+        "Sensor Glass"
+      ],
+      "nodes": {
+        "TurretPivot": {
+          "parent": "$root",
+          "position_blender": [
+            0.0,
+            -0.05,
+            0.45
+          ]
+        },
+        "ElevationPivot": {
+          "parent": "TurretPivot",
+          "position_blender": [
+            0.0,
+            0.28,
+            0.93
+          ]
+        },
+        "Muzzle": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            2.765,
+            0.94
+          ]
+        }
+      }
+    },
+    {
+      "model": "MOD_Nobong_S_AA",
+      "source": "ArtSource/NobongAutomated_v22/Models/MOD_Nobong_U2.fbx",
+      "role_material": "Sam Blue",
+      "triangles": 2344,
+      "reference_triangles": 2196,
+      "bounds_blender_m": [
+        [
+          -0.85,
+          -0.85,
+          -0.0
+        ],
+        [
+          0.85,
+          1.5898,
+          1.599
+        ]
+      ],
+      "base_footprint_m": [
+        1.7,
+        1.7
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Naval Blue Grey",
+        "Radar Glass",
+        "Sam Blue"
+      ],
+      "nodes": {
+        "TurretPivot": {
+          "parent": "$root",
+          "position_blender": [
+            0.0,
+            0.0,
+            0.36
+          ]
+        },
+        "ElevationPivot": {
+          "parent": "TurretPivot",
+          "position_blender": [
+            0.0,
+            0.12,
+            0.79
+          ]
+        },
+        "Muzzle": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            1.5808,
+            1.2646
+          ]
+        },
+        "Barrel": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            0.12,
+            0.79
+          ]
+        },
+        "Muzzle_01": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            -0.17,
+            1.5808,
+            1.2646
+          ]
+        },
+        "Muzzle_02": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.17,
+            1.5808,
+            1.2646
+          ]
+        },
+        "RadarPivot": {
+          "parent": "TurretPivot",
+          "position_blender": [
+            0.0,
+            -0.386,
+            1.414
+          ]
+        }
+      }
+    },
+    {
+      "model": "MOD_Nobong_S_HE",
+      "source": "ArtSource/NobongAutomated_v22/Models/MOD_Nobong_U2.fbx",
+      "role_material": "Warning Yellow",
+      "triangles": 2040,
+      "reference_triangles": 2196,
+      "bounds_blender_m": [
+        [
+          -0.857,
+          -0.85,
+          -0.0
+        ],
+        [
+          0.857,
+          1.5898,
+          1.3209
+        ]
+      ],
+      "base_footprint_m": [
+        1.7,
+        1.7
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Naval Blue Grey",
+        "Warning Yellow"
+      ],
+      "nodes": {
+        "TurretPivot": {
+          "parent": "$root",
+          "position_blender": [
+            0.0,
+            0.0,
+            0.36
+          ]
+        },
+        "ElevationPivot": {
+          "parent": "TurretPivot",
+          "position_blender": [
+            0.0,
+            0.12,
+            0.79
+          ]
+        },
+        "Muzzle": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            1.5808,
+            1.2646
+          ]
+        },
+        "Barrel": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.0,
+            0.12,
+            0.79
+          ]
+        },
+        "Muzzle_01": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            -0.17,
+            1.5808,
+            1.2646
+          ]
+        },
+        "Muzzle_02": {
+          "parent": "ElevationPivot",
+          "position_blender": [
+            0.17,
+            1.5808,
+            1.2646
+          ]
+        }
+      }
+    },
+    {
+      "model": "MOD_Vls_S_Heavy",
+      "source": "Assets/_Game/Art/Models/MOD_VLS.fbx",
+      "role_material": "Medical White",
+      "triangles": 696,
+      "reference_triangles": 536,
+      "bounds_blender_m": [
+        [
+          -0.875,
+          -0.875,
+          -0.0
+        ],
+        [
+          0.875,
+          0.875,
+          0.926
+        ]
+      ],
+      "base_footprint_m": [
+        1.75,
+        1.75
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Medical White",
+        "Naval Blue Grey"
+      ],
+      "nodes": {
+        "VLSHatch_01": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_02": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_03": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_04": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_05": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_06": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_07": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_08": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            0.205,
+            0.8
+          ]
+        },
+        "HatchWarning_01": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_02": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_03": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_04": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_05": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_06": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_07": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_08": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            0.205,
+            0.845
+          ]
+        },
+        "LaunchPoint_01": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_02": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_03": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_04": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_05": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_06": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_07": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_08": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            0.205,
+            0.9
+          ]
+        }
+      }
+    },
+    {
+      "model": "MOD_Vls_S_Cluster",
+      "source": "Assets/_Game/Art/Models/MOD_VLS.fbx",
+      "role_material": "Warning Yellow",
+      "triangles": 692,
+      "reference_triangles": 536,
+      "bounds_blender_m": [
+        [
+          -0.875,
+          -0.875,
+          -0.0
+        ],
+        [
+          0.875,
+          0.875,
+          1.143
+        ]
+      ],
+      "base_footprint_m": [
+        1.75,
+        1.75
+      ],
+      "materials": [
+        "Deck Grey",
+        "Gunmetal",
+        "Naval Blue Grey",
+        "Nonslip deck",
+        "Warning Yellow"
+      ],
+      "nodes": {
+        "VLSHatch_01": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_02": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_03": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_04": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_05": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_06": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_07": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            -0.205,
+            0.8
+          ]
+        },
+        "VLSHatch_08": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            0.205,
+            0.8
+          ]
+        },
+        "HatchWarning_01": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_02": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_03": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_04": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_05": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_06": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_07": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            -0.205,
+            0.845
+          ]
+        },
+        "HatchWarning_08": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            0.205,
+            0.845
+          ]
+        },
+        "LaunchPoint_01": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_02": {
+          "parent": "$root",
+          "position_blender": [
+            -0.615,
+            0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_03": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_04": {
+          "parent": "$root",
+          "position_blender": [
+            -0.205,
+            0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_05": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_06": {
+          "parent": "$root",
+          "position_blender": [
+            0.205,
+            0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_07": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            -0.205,
+            0.9
+          ]
+        },
+        "LaunchPoint_08": {
+          "parent": "$root",
+          "position_blender": [
+            0.615,
+            0.205,
+            0.9
+          ]
+        }
+      }
+    }
+  ]
+}

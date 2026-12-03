@@ -13,7 +13,7 @@ namespace Game.Modules.Runtime
     /// 크면 쏘지 않는다. 붙어 있는 블록이 가리는 방향으로는 선회·사격하지 못한다(FireArcCalculator).
     /// 전용 레이더가 없어도 근접 센서(TargetingSystem.visualRange 24) 안의 표적과 교전한다. 탄약고 보너스를 받는다.
     /// </summary>
-    public class AutocannonModule : ModuleRuntime, IAmmoUser
+    public class AutocannonModule : ModuleRuntime, IAmmoUser, IEngagementSource
     {
         [SerializeField] private WeaponController weapon = new();
         [SerializeField] private GameObject projectilePrefab;
@@ -75,8 +75,13 @@ namespace Game.Modules.Runtime
             if (_pause > 0f) _pause -= dt;
             if (_targeting == null) return;
 
-            var target = _targeting.GetBest(transform.position, Stats.Range,
-                                            TargetClass.Surface | TargetClass.Submarine | TargetClass.Air, _score, _inArc);
+            // 근접 방어(Lv3 특화, 2026-12-03): 날아오는 미사일 → 항공기 · 드론 → 나머지
+            var target = SpecInfo is { MissileFirst: true }
+                ? _targeting.GetBest(transform.position, Stats.Range, TargetClass.Missile, _missileScore ??= MissileScore, _inArc)
+                  ?? _targeting.GetBest(transform.position, Stats.Range, TargetClass.Air, _score, _inArc)
+                  ?? _targeting.GetBest(transform.position, Stats.Range, TargetClass.Surface | TargetClass.Submarine, _score, _inArc)
+                : _targeting.GetBest(transform.position, Stats.Range,
+                                     TargetClass.Surface | TargetClass.Submarine | TargetClass.Air, _score, _inArc);
             if (target == null) { _burstShots = 0; return; }
 
             Vector3 p = LeadPoint(target);
@@ -98,6 +103,11 @@ namespace Game.Modules.Runtime
                 _pause = burstPause * (CombatPolicies.Doctrine == NavalDoctrine.Gunnery ? 0.8f : 1f);
             }
         }
+
+        private System.Func<ITargetable, float, float> _missileScore;
+        /// <summary>근접 방어: 기함에 가장 먼저 닿을 미사일부터.</summary>
+        private float MissileScore(ITargetable t, float sqr)
+            => TargetingSystem.TimeToImpact(t, Ship != null ? Ship.transform.position : transform.position);
 
         /// <summary>효율이 높은 표적(고속정·드론)은 더 멀어도 먼저. 효율 0인 분류는 쏘지 않는다.</summary>
         private float Score(ITargetable t, float sqrDistance) => TargetInfo.Weighted(sqrDistance, EfficiencyAgainst(t));
@@ -133,6 +143,7 @@ namespace Game.Modules.Runtime
             if (go.TryGetComponent<Projectile>(out var round))
             {
                 round.Launch(dir, Stats.ProjectileSpeed, damage, DamageSource.Gun);
+                if (SpecInfo is { Pierce: > 0 } ap) round.SetPierce(ap.Pierce, ap.PierceDamage);   // 철갑탄(Lv3 특화)
                 if (tracerEvery > 0 && ++_roundCount % tracerEvery == 0) round.MakeTracerRound();   // 몇 발에 한 발씩 예광탄
             }
 

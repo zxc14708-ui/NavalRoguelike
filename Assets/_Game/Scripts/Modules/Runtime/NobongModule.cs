@@ -81,7 +81,18 @@ namespace Game.Modules.Runtime
             if (_targeting == null || projectilePrefab == null) return;
 
             // 드론·항공기를 먼저(대공 사거리 안), 없으면 수상함
-            var target = _targeting.GetBest(transform.position, AirRange, TargetClass.Air, _score, _inArc)
+            // Lv3 특화(2026-12-03): 대공 탄막 = 날아오는 미사일부터, 고폭 대수상 = 수상함부터
+            var spec = SpecInfo;
+            ITargetable target;
+            if (spec is { SurfaceFirst: true })
+                target = _targeting.GetBest(transform.position, Stats.Range, TargetClass.Surface | TargetClass.Submarine, _score, _inArc)
+                         ?? _targeting.GetBest(transform.position, AirRange, TargetClass.Air, _score, _inArc);
+            else
+                target = (spec is { MissileFirst: true }
+                             ? _targeting.GetBest(transform.position, AirRange, TargetClass.Missile,
+                                 (t, sqr) => TargetingSystem.TimeToImpact(t, Ship != null ? Ship.transform.position : transform.position), _inArc)
+                             : null)
+                         ?? _targeting.GetBest(transform.position, AirRange, TargetClass.Air, _score, _inArc)
                          ?? _targeting.GetBest(transform.position, Stats.Range, TargetClass.Surface | TargetClass.Submarine, _score, _inArc);
             if (target == null) { _burst = 0; return; }
 
@@ -115,7 +126,13 @@ namespace Game.Modules.Runtime
                 from = (barrel > 0) == aRight ? _muzzleA.position : _muzzleB.position;
             }
             var go = PoolManager.Instance?.Spawn(projectilePrefab, from, Quaternion.LookRotation(d));
-            go?.GetComponent<Projectile>()?.Launch(d, Stats.ProjectileSpeed, damage, DamageSource.Gun);
+            var round = go != null ? go.GetComponent<Projectile>() : null;
+            if (round != null)
+            {
+                round.Launch(d, Stats.ProjectileSpeed, damage, DamageSource.Gun);
+                if (SpecInfo is { } spec && (spec.ProximityRadius != 1f || spec.ProximityMissiles))
+                    round.SetProximity(spec.ProximityRadius, spec.ProximityMissiles);   // 대공 탄막(Lv3 특화)
+            }
             LastBarrel = barrel;
 
             weapon.Kick(recoilDistance * 0.6f);   // 포신 둘이 한 덩어리라 한 발 반동은 조금 작게

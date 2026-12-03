@@ -54,6 +54,7 @@ namespace Game.UI
 
         private void OpenUpgradeConfirm(ModuleInstance target)
         {
+            if (TryOpenSpecChoice(target)) return;   // Lv2 → Lv3 무장은 특화 선택(2026-12-03, RefitUI.Spec.cs)
             EnsureConfirmPanel();
             _confirmTarget = target;
             if (_confirmPanel == null) { ApplyInstallUpgrade(); return; }   // 창을 못 만들면 바로 강화
@@ -90,6 +91,7 @@ namespace Game.UI
         private bool HandleUpgradeConfirmInput()
         {
             if (_confirmTarget == null) return false;
+            if (HandleSpecChoiceInput()) return true;
             var kb = Keyboard.current;
             if (kb != null)
             {
@@ -111,7 +113,11 @@ namespace Game.UI
         }
 
         /// <summary>검증용: 확인 창의 [강화] · [취소]를 누른 것과 같다.</summary>
-        public void DevAnswerUpgradeConfirm(bool yes) { if (yes) ApplyInstallUpgrade(); else CloseUpgradeConfirm(); }
+        public void DevAnswerUpgradeConfirm(bool yes)
+        {
+            if (SpecChoiceOpen) { DevChooseSpec(yes ? 0 : -1); return; }   // 특화 선택 창이면 [강화] = 첫 갈래
+            if (yes) ApplyInstallUpgrade(); else CloseUpgradeConfirm();
+        }
 
         /// <summary>검증용: 들고 있는 보상 블록을 coord에 놓으려 한다(마우스 클릭과 같은 길).</summary>
         public void DevTryPlaceHeldAt(GridCoord coord) { _cursor = coord; Confirm(); }

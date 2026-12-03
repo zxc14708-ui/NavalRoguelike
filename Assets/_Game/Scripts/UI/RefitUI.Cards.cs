@@ -137,7 +137,8 @@ namespace Game.UI
 
                 // 설치 카드(보급대 보상은 2단계 — 이름 옆 Lv 표시)
                 if (name != null) name.text = $"<color=#e0c05a>[{i + 1}]</color> {def.DisplayName}" +
-                                              (card.StartUpgradeLevel > 0 ? $"  <color=#5be37a><size=80%>Lv{card.StartUpgradeLevel + 1}</size></color>" : "");
+                                              (card.StartUpgradeLevel > 0 ? $"  <color=#5be37a><size=80%>Lv{card.StartUpgradeLevel + 1}</size></color>" : "") +
+                                              ClassRoleChip(def);
                 bool simple = ModuleCardText.IsSimpleWeapon(def.Type);   // 무장은 간단한 카드(2026-11-17): 등급 · 공격력 · 탄약 · 사거리
                 SetCardDecor(i, CategoryAccent(def.Type), simple ? ModuleCardText.BuildSimpleTag(def) : ModuleCardText.BuildTag(def), null);
                 if (icon != null)
@@ -466,6 +467,18 @@ namespace Game.UI
             }
         }
 
+        /// <summary>함급 주력 · 비주력 무장 표시(2026-12-03 `ShipClassTraits` — 카드가 나오는 확률만 다르다).</summary>
+        private static string ClassRoleChip(ModuleDefinition def)
+        {
+            if (def == null) return "";
+            return Game.Ship.ShipClassTraits.CurrentRole(def.Type) switch
+            {
+                Game.Ship.ShipClassTraits.Role.Main => "  <color=#7fe0d0><size=70%>주력</size></color>",
+                Game.Ship.ShipClassTraits.Role.Off => "  <color=#8a96a0><size=70%>비주력</size></color>",
+                _ => "",
+            };
+        }
+
         /// <summary>설치 카드 머리 줄: 이미 가진 같은 블록의 단계와 강화 가능 여부(없으면 null).</summary>
         private string InstallOwnedLine(ModuleDefinition def)
         {
@@ -476,7 +489,14 @@ namespace Game.UI
             if (ModuleUpgrades.MustMaxBeforeAnother(grid, def))
                 return $"<color=#5be37a>보유 Lv{low} — 같은 블록 위에 놓아 Lv{low + 1}로 강화</color>  <color=#e0c05a>(지원 블록: Lv{max}이 되어야 하나 더)</color>";
             if (ModuleUpgrades.HasUpgradeTarget(grid, def))
+            {
+                // Lv2 무장이 있으면 Lv3 특화 안내(2026-12-03)
+                foreach (var m in grid.Modules)
+                    if (m != null && m.Definition == def && !m.IsDestroyed && ModuleSpecs.NextUpgradeChoosesSpec(m)
+                        && ModuleSpecs.TryGetPair(def.Type, out var sa, out var sb))
+                        return $"<color=#5be37a>보유 Lv{low} — Lv2 블록 위에 놓으면 <b>Lv3 특화</b>: {ModuleSpecs.Tag(sa.Spec)} / {ModuleSpecs.Tag(sb.Spec)} 중 선택 · 빈 칸이면 하나 더</color>";
                 return $"<color=#5be37a>보유 Lv{low} — 같은 블록 위에 놓으면 강화(Lv{low + 1}) · 빈 칸이면 하나 더</color>";
+            }
             return max > 1 ? $"<color=#c8d4dc>보유(모두 최고 단계 Lv{max}) — 빈 칸에 하나 더</color>" : null;
         }
 

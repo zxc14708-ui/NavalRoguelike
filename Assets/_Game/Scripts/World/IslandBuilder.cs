@@ -16,7 +16,7 @@ namespace Game.World
         public const float SeaY = -0.9f;
         private const float BaseY = -3f;
 
-        private static Material s_rock, s_cliff, s_sand, s_grass, s_tree, s_foam;
+        private static Material s_rock, s_cliff, s_sand, s_grass, s_tree, s_foam, s_coastalTerrain;
 
         private static void LoadMaterials()
         {
@@ -25,6 +25,7 @@ namespace Game.World
             s_cliff = Resources.Load<Material>("Islands/MAT_IslandCliff");
             s_sand = Resources.Load<Material>("Islands/MAT_IslandSand");
             s_grass = Resources.Load<Material>("Islands/MAT_IslandGrass");
+            s_coastalTerrain = Resources.Load<Material>("Islands/MAT_IslandCoastalTerrain");
             s_tree = Resources.Load<Material>("Islands/MAT_IslandTree");
             s_foam = Resources.Load<Material>("Water/MAT_WakeKelvin");
         }
@@ -57,12 +58,15 @@ namespace Game.World
             else
             {
                 // 모래 해안(낮고 넓게) + 풀 언덕 + 나무
-                var sand = Lathe(new[] { (BaseY, 1.18f), (SeaY + 0.15f, 1.0f), (0.35f, 0.86f), (0.75f, 0.7f) }, radius, 18, 0.08f, rng, flatTop: true, shape: shape.At);
-                AddPart(root.transform, "Beach", sand, s_sand, collider: true);
+                var sand = Lathe(new[] { (BaseY, 1.18f), (SeaY + 0.15f, 1.0f), (0.35f, 0.86f), (0.75f, 0.7f) }, radius, 18, 0.08f, rng, flatTop: true, shape: shape.At, smooth: true);
+                AddPart(root.transform, "Beach", sand, s_coastalTerrain != null ? s_coastalTerrain : s_sand, collider: true);
 
                 height = Range(rng, 3f, 6f);
-                var hill = Lathe(new[] { (0.5f, 0.74f), (height * 0.45f, 0.6f), (height * 0.8f, 0.36f), (height, 0.1f) }, radius, 14, 0.14f, rng, flatTop: false, shape: shape.At);
-                AddPart(root.transform, "Hill", hill, s_grass, collider: true);
+                // 풀 경계는 해안과 다른 저주파 굴곡을 따른다 — 일정한 폭의 모래 테두리를 피한다.
+                float GrassOutline(float a) => shape.At(a) * (0.94f + 0.1f * Mathf.Sin(a * 3f + radius)
+                    + 0.045f * Mathf.Sin(a * 5f - radius * 0.7f));
+                var hill = Lathe(new[] { (0.5f, 0.74f), (height * 0.45f, 0.6f), (height * 0.8f, 0.36f), (height, 0.1f) }, radius, 24, 0.09f, rng, flatTop: false, shape: GrassOutline, smooth: true);
+                AddPart(root.transform, "Hill", hill, s_coastalTerrain != null ? s_coastalTerrain : s_grass, collider: true);
 
                 int trees = rng.Next(3, 8);
                 for (int i = 0; i < trees; i++)
@@ -199,11 +203,11 @@ namespace Game.World
         }
 
         /// <summary>
-        /// 회전체: (높이, 반경 비율) 링을 쌓고 각 정점을 조금씩 흔든다. 면마다 정점을 따로 둬 각진 음영(플랫 셰이딩).
+        /// 회전체: (높이, 반경 비율) 링을 쌓고 각 정점을 조금씩 흔든다. 둥근 언덕은 정점을 공유해 법선을 이어 준다.
         /// 반경 비율 0이면 꼭짓점 하나로 모은다.
         /// </summary>
         internal static Mesh Lathe((float y, float r)[] rings, float radius, int segments, float jitter, System.Random rng,
-                                  bool flatTop, float apexJitter = 0f, System.Func<float, float> shape = null)
+                                  bool flatTop, float apexJitter = 0f, System.Func<float, float> shape = null, bool smooth = false)
         {
             int R = rings.Length;
             var grid = new Vector3[R, segments];
@@ -223,11 +227,18 @@ namespace Game.World
 
             var verts = new List<Vector3>();
             var tris = new List<int>();
+            var verticesByPosition = smooth ? new Dictionary<Vector3, int>() : null;
+            int AddVertex(Vector3 vertex)
+            {
+                if (verticesByPosition != null && verticesByPosition.TryGetValue(vertex, out int index)) return index;
+                int next = verts.Count;
+                verts.Add(vertex);
+                verticesByPosition?.Add(vertex, next);
+                return next;
+            }
             void Tri(Vector3 a, Vector3 b, Vector3 c)
             {
-                int i = verts.Count;
-                verts.Add(a); verts.Add(b); verts.Add(c);
-                tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
+                tris.Add(AddVertex(a)); tris.Add(AddVertex(b)); tris.Add(AddVertex(c));
             }
 
             bool pointedTop = rings[R - 1].r <= 0.001f;

@@ -94,6 +94,9 @@ namespace Game.Dev
                 runner.Boss1BalanceOnly = System.Array.IndexOf(args, "-boss1BalanceOnly") >= 0;
                 runner.CarrierSortieOnly = System.Array.IndexOf(args, "-carrierSortieOnly") >= 0;
                 runner.StraitOpOnly = System.Array.IndexOf(args, "-straitOpOnly") >= 0;
+                runner.LunCounterOnly = System.Array.IndexOf(args, "-lunCounterOnly") >= 0;
+                runner.ClassTraitsOnly = System.Array.IndexOf(args, "-classTraitsOnly") >= 0;   // 함급 고정 배율(2026-12-03)
+                runner.BlockSpecOnly = System.Array.IndexOf(args, "-blockSpecOnly") >= 0;   // 블록 전직 Lv3 특화(2026-12-03)
                 runner.TubeOnly = System.Array.IndexOf(args, "-tubeOnly") >= 0;
                 runner.HowitzerOnly = System.Array.IndexOf(args, "-howitzerOnly") >= 0;
                 runner.RamMineOnly = System.Array.IndexOf(args, "-ramMineOnly") >= 0;

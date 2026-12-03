@@ -20,9 +20,16 @@ namespace Game.Enemies
     /// 부위(BossParts): 엔진 8(좌4 · 우4 — 부술수록 느려지고 5기부터 못 뜬다) · 발사관 3쌍(쌍마다 2발) · 꼬리 기관포탑 · 기수 레이더(부서지면 통과가 멀리 빗나감).
     /// 날 때는 수면 비행체(WigEnemy) — 대공 무기와 대함 유도탄이 통하고, 내려앉으면 수상 표적이다.
     /// 소켓은 실행 중에 이름으로 찾는다(프리팹에는 탄 · 효과만).
+    ///
+    /// 2026-12-01 보완(Codex 11-26 제안 4단계 — 사용자: 둘 다):
+    ///   - 통과 뒤 엔진 노출: 기함 옆을 지나는 순간부터 EngineWindowSeconds(3초) 동안 기함 쪽(선회 안쪽) 엔진이 금색으로 열린다 —
+    ///     그 엔진에 맞은 피해 1.5배 · 그 반경 안이면 먼저 맞음 · 우리 무장이 그쪽을 겨눔(IAimPointProvider). 엔진 5기를 부수면 추락이라 통과마다 노릴 거리.
+    ///   - 보급 바지선 미리 막기: 재장전 단계(65%)에 들어서면 바지선(RearmBarge, 체력 240)이 바로 나타난다. 미리 부수면 더는 재장전하지 못하고
+    ///     (모스킷 통과 → 폭격 통과), 내려앉는 1.5배 기회도 사라진다. 재장전 중에 부수면 그 자리에서 이수.
     /// </summary>
-    public class LunBoss : WigEnemy, IBossTelegraph, IBossParts
+    public class LunBoss : WigEnemy, IBossTelegraph, IBossParts, IAimPointProvider, IWeakPointWindow
     {
+        public const float EngineWindowSeconds = 3f, ExposedEngineBonus = 1.5f;
         private enum State { Extend, Pass, ToBarge, Land, Rearm, TakeOff, Taxi, ChargeWarn, Charge }
         /// <summary>통과 공격 종류(2026-11-20).</summary>
         public enum PassKind { Missile, Bomb, Rocket }
@@ -135,12 +142,22 @@ namespace Game.Enemies
         private PassKind? _forcedPass;
         private int _passIndex, _bombsLeft;
         private float _bombTimer, _standoffTimer;
+        // 2026-12-01 보완
+        private float _engineWindow;
+        /// <summary>통과 뒤 엔진 노출 창 — 76mm 정밀 유도탄(2026-12-03).</summary>
+        public bool WeakPointOpen => IsAlive && _engineWindow > 0f;
+        private bool _exposedPort, _passedThisPass;
+        private int _windowBanners;
+        private RearmBarge _bargeTarget;
+        private bool _bargeLost;
+        private BossBroadsideFx _fx;
 
         public BossParts Parts => _parts;
         public string PhaseName => _phase switch { 0 => "고속 통과", 1 => "재장전 착수", 2 => "최후의 돌격", _ => "추락 활주" };
         public float[] PhaseThresholds => new[] { rearmPhaseAt, assaultPhaseAt, crashPhaseAt };
         public (string name, float seconds) NextAttack => _state switch
         {
+            State.Extend when _bargeLost && _ammo <= 0 && PeekPassKind() == PassKind.Bomb => ("폭격 통과(바지선 없음)", Mathf.Max(0f, _timer)),
             State.Extend => (PeekPassKind() switch { PassKind.Bomb => "폭격 통과", PassKind.Rocket => "로켓 통과", _ => "미사일 통과" }, Mathf.Max(0f, _timer)),
             State.Pass => (_passKind switch
             {
@@ -179,6 +196,19 @@ namespace Game.Enemies
         public int LauncherCount => _launchers.Count;
         public string StateName => _state.ToString();
         public Transform Barge => _barge;
+        /// <summary>보급 바지선 표적(재장전 단계부터).</summary>
+        public RearmBarge BargeTarget => _bargeTarget;
+        /// <summary>바지선이 격침돼 더는 재장전하지 못한다.</summary>
+        public bool BargeLost => _bargeLost;
+        /// <summary>통과 뒤 엔진 노출 창이 열려 있다 · 열린 쪽(true = 좌현).</summary>
+        public bool EngineWindowOpen => _engineWindow > 0f;
+        public bool ExposedSidePort => _exposedPort;
+        public int DevEngineWindows { get; private set; }
+        public int DevExposedEngineHits { get; private set; }
+        /// <summary>검증용: 엔진 i가 좌현인가.</summary>
+        public bool EngineIsPort(int i) => i >= 0 && i < _engines.Count && _engines[i].Port;
+        /// <summary>검증용: 엔진 i의 위치.</summary>
+        public Transform EngineNode(int i) => i >= 0 && i < _engines.Count ? _engines[i].Node : null;
         /// <summary>검증용: 엔진 i의 부위.</summary>
         public BossParts.Part EnginePart(int i) => i >= 0 && i < _engines.Count ? _engines[i].Part : null;
         /// <summary>검증용: 남은 미사일 수를 바꾼다(0이면 다음 통과 대신 재장전하러 간다).</summary>
@@ -203,6 +233,12 @@ namespace Game.Enemies
             _bombsLeft = 0;
             _standoffTimer = 9f;
             _forcedPass = null;
+            _engineWindow = 0f;
+            _passedThisPass = false;
+            _windowBanners = 0;
+            _bargeTarget = null;
+            _bargeLost = false;
+            DevEngineWindows = DevExposedEngineHits = 0;
             _phase = 0;
             _state = State.Extend;
             _timer = 1.5f;
@@ -277,6 +313,8 @@ namespace Game.Enemies
         {
             _parts.Tick(dt);
             UpdatePhase();
+            TickBarge();
+            TickEngineWindow(dt);
             _tail.Tick(dt);
             EmitEngineFire(dt);
 
@@ -304,7 +342,7 @@ namespace Game.Enemies
                     }
                     if (_timer <= 0f && dist >= runIn * 0.8f)
                     {
-                        if (_phase >= 1 && _ammo < Mathf.Min(2, LaunchersAlive * 2) && LaunchersAlive > 0) BeginRearm();
+                        if (_phase >= 1 && !_bargeLost && _ammo < Mathf.Min(2, LaunchersAlive * 2) && LaunchersAlive > 0) BeginRearm();
                         else BeginPass(toPlayer / Mathf.Max(dist, 1f));
                     }
                     break;
@@ -331,6 +369,7 @@ namespace Game.Enemies
                     Glide(passed ? _passDir : toAim, _speedNow, cruiseAltitude, 3f, passed ? 0f : turn * 2f, dt);
                     if (!passed) { _passDir = toAim.normalized; DrawLine(transform.position, aim + _passDir * runOut, 2.4f); }
                     else HideLine();
+                    if (passed && !_passedThisPass) { _passedThisPass = true; OpenEngineWindow(); }
 
                     if (_passKind == PassKind.Bomb) BombRun(toPlayer, dt);
                     else if (!_firedThisPass && !passed && dist <= fireRange * (_passKind == PassKind.Rocket ? 0.85f : 1f) && !PlayerConcealed)
@@ -469,9 +508,11 @@ namespace Game.Enemies
                      : HpFraction <= assaultPhaseAt ? 2 : HpFraction <= rearmPhaseAt ? 1 : 0;
             if (next <= _phase) return;
             _phase = next;
+            if (_phase == 1 && _barge == null) PlaceBarge(true);   // 재장전 단계: 바지선이 미리 나타난다(미리 부술 수 있게)
             if (_phase == 3)
             {
                 // 더는 뜨지 못한다: 어디에 있든 수면으로 내려가 활주
+                CloseEngineWindow();
                 StopAllCoroutines();
                 HideLine();
                 SetLanded(true);
@@ -493,6 +534,7 @@ namespace Game.Enemies
             _passDir = toward;
             _timer = warnSeconds;
             _firedThisPass = _washedThisPass = false;
+            _passedThisPass = false;
             _tailRounds = 0;
             _passKind = NextPassKind();
             _bombsLeft = _passKind == PassKind.Bomb ? bombsPerPass[Mathf.Min(_phase, bombsPerPass.Length - 1)] : 0;
@@ -528,22 +570,127 @@ namespace Game.Enemies
 
         private void BeginRearm()
         {
-            if (_barge == null)
-            {
-                // 보급 바지선: 기함에서 떨어진 곳에 한 번 세운다(외형만 — Codex ENV_RearmBarge)
-                Vector3 dir = transform.position - Player.position; dir.y = 0f;
-                dir = dir.sqrMagnitude > 1f ? dir.normalized : Vector3.forward;
-                Vector3 at = Player.position + dir * bargeDistance;
-                for (int i = 0; i < 8 && !Game.World.Islands.IsClear(at, 22f); i++)
-                    at = Player.position + Quaternion.Euler(0f, 45f * (i + 1), 0f) * dir * bargeDistance;   // 섬 · 플랫폼을 피해 둔다
-                at.y = 0f;
-                var go = Game.World.IslandBuilder.PlaceKitModel(null, "Environment/Stage4/ENV_RearmBarge", at + Vector3.up * WaterY, Random.value * 360f);
-                _barge = go != null ? go.transform : new GameObject("Rearm point").transform;
-                if (go == null) _barge.position = at;
-            }
+            if (_barge == null) PlaceBarge(false);
+            if (_bargeLost) return;
+            CloseEngineWindow();
             _state = State.ToBarge;
             HideLine();
         }
+
+        /// <summary>
+        /// 보급 바지선을 기함에서 떨어진 곳(bargeDistance, 섬 · 플랫폼을 피해)에 한 번 세운다. 표적(RearmBarge)으로 — 부술 수 있다(2026-12-01).
+        /// 스포너가 없으면(검사 등) 예전처럼 외형만.
+        /// </summary>
+        private void PlaceBarge(bool announce)
+        {
+            if (_barge != null || _bargeLost) return;
+            Vector3 dir = transform.position - Player.position; dir.y = 0f;
+            dir = dir.sqrMagnitude > 1f ? dir.normalized : Vector3.forward;
+            Vector3 at = Player.position + dir * bargeDistance;
+            for (int i = 0; i < 8 && !Game.World.Islands.IsClear(at, 22f); i++)
+                at = Player.position + Quaternion.Euler(0f, 45f * (i + 1), 0f) * dir * bargeDistance;   // 섬 · 플랫폼을 피해 둔다
+            at.y = 0f;
+            var rot = Quaternion.Euler(0f, Random.value * 360f, 0f);
+            _bargeTarget = EnemySpawner.Instance != null ? EnemySpawner.Instance.SpawnFixed(RearmBarge.Definition, at, rot) as RearmBarge : null;
+            if (_bargeTarget != null)
+            {
+                _bargeTarget.transform.SetPositionAndRotation(at, rot);
+                _barge = _bargeTarget.transform;
+            }
+            else
+            {
+                var go = Game.World.IslandBuilder.PlaceKitModel(null, "Environment/Stage4/ENV_RearmBarge", at + Vector3.up * WaterY, rot.eulerAngles.y);
+                _barge = go != null ? go.transform : new GameObject("Rearm point").transform;
+                if (go == null) _barge.position = at;
+            }
+            if (announce && _bargeTarget != null)
+                GameEvents.RaiseBanner("룬급 보급 바지선 출현 — 미리 부수면 룬급이 재장전하지 못합니다(대신 내려앉는 공격 기회도 사라짐)");
+        }
+
+        /// <summary>바지선이 격침됐는지 본다. 재장전하러 가던 중이면 돌아서고, 재장전 중이면 그 자리에서 이수한다.</summary>
+        private void TickBarge()
+        {
+            if (_bargeLost || _bargeTarget == null || !_bargeTarget.Sunk) return;
+            _bargeLost = true;
+            _bargeTarget = null;
+            _barge = null;
+            switch (_state)
+            {
+                case State.ToBarge: _state = State.Extend; _timer = 1.5f; break;
+                case State.Land:
+                case State.Rearm:
+                    _ammo = 0;
+                    foreach (var l in _launchers) l.Open = 0f;
+                    _state = State.TakeOff;
+                    break;
+            }
+            GameEvents.RaiseBossPhaseChanged("룬급 보급 바지선 격침 — 더는 재장전하지 못합니다(미사일 통과 → 폭격 통과)");
+        }
+
+        // ------------------------------------------------------------ 통과 뒤 엔진 노출(2026-12-01)
+
+        private void OpenEngineWindow()
+        {
+            if (_phase >= 3 || Landed || _engines.Count == 0) return;
+            _exposedPort = transform.InverseTransformPoint(Player.position).x < 0f;
+            var sockets = new List<Transform>();
+            foreach (var e in _engines)
+            {
+                if (e.Part == null) continue;
+                bool open = e.Port == _exposedPort && !e.Part.Destroyed;
+                e.Part.Priority = open;
+                if (open) sockets.Add(e.Node);
+            }
+            if (sockets.Count == 0) return;
+            _engineWindow = EngineWindowSeconds;
+            DevEngineWindows++;
+            if (_fx == null) { _fx = BossBroadsideFx.Ensure(transform); _fx.GlowScale = 2.6f; }
+            _fx.Show(BossBroadsideFx.Mode.Open, _exposedPort ? -1f : 1f, EngineWindowSeconds, sockets.ToArray(), 22f, 60f);
+            if (_windowBanners++ < 2)
+                GameEvents.RaiseBossPhaseChanged($"룬급 통과 — {(_exposedPort ? "좌현" : "우현")} 엔진 노출 {EngineWindowSeconds:0}초(금색): 엔진 피해 {ExposedEngineBonus:0.#}배, 5기를 부수면 추락");
+        }
+
+        private void TickEngineWindow(float dt)
+        {
+            if (_engineWindow <= 0f) return;
+            _engineWindow -= dt;
+            if (_engineWindow <= 0f || _phase >= 3 || Landed) CloseEngineWindow();
+        }
+
+        private void CloseEngineWindow()
+        {
+            _engineWindow = 0f;
+            foreach (var e in _engines) if (e.Part != null) e.Part.Priority = false;
+            if (_fx != null) _fx.Hide();
+        }
+
+        /// <summary>열린 엔진(기함 쪽) 중 맞은 자리 반경 안의 것.</summary>
+        private BossParts.Part ExposedEngineAt(Vector3 hit)
+        {
+            if (_engineWindow <= 0f || hit == Vector3.zero) return null;
+            foreach (var e in _engines)
+            {
+                if (e.Part == null || e.Part.Destroyed || e.Port != _exposedPort || e.Part.Anchor == null) continue;
+                if ((hit - e.Part.Anchor.position).sqrMagnitude <= e.Part.Radius * e.Part.Radius) return e.Part;
+            }
+            return null;
+        }
+
+        /// <summary>우리 무장이 겨눌 점: 엔진 노출 창이면 쏘는 쪽에서 가장 가까운 열린 엔진, 아니면 기체 중심(예전과 같음).</summary>
+        public Vector3 AimPointFor(Vector3 shooter, bool topAttack)
+        {
+            if (!IsAlive || _engineWindow <= 0f) return transform.position;
+            Transform best = null;
+            float bd = float.MaxValue;
+            foreach (var e in _engines)
+            {
+                if (e.Part == null || e.Part.Destroyed || e.Port != _exposedPort || e.Node == null) continue;
+                float d = (e.Node.position - shooter).sqrMagnitude;
+                if (d < bd) { bd = d; best = e.Node; }
+            }
+            return best != null ? best.position : transform.position;
+        }
+
 
         // ------------------------------------------------------------ 공격
 
@@ -771,7 +918,13 @@ namespace Game.Enemies
                 ? new DamageInfo(info.Amount * landedDamageBonus, info.HitPoint, info.Direction, info.Source, info.Tag)
                 : info;
             base.TakeDamage(use);
-            if (IsAlive) _parts.Hit(use, this);
+            if (!IsAlive) return;
+            if (ExposedEngineAt(info.HitPoint) != null)
+            {
+                DevExposedEngineHits++;
+                _parts.Hit(new DamageInfo(use.Amount * ExposedEngineBonus, use.HitPoint, use.Direction, use.Source, use.Tag), this);
+            }
+            else _parts.Hit(use, this);
         }
 
         public override void OnDespawned()
@@ -781,8 +934,11 @@ namespace Game.Enemies
             _parts.Clear();
             if (_line != null) Destroy(_line.gameObject);
             _line = null;
-            if (_barge != null) Destroy(_barge.gameObject);
+            if (_bargeTarget != null) { if (_bargeTarget.IsAlive) _bargeTarget.RemoveWithoutReward(); }
+            else if (_barge != null) Destroy(_barge.gameObject);
             _barge = null;
+            _bargeTarget = null;
+            CloseEngineWindow();
             base.OnDespawned();
         }
 
