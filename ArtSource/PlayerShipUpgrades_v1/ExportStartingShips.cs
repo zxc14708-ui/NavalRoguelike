@@ -69,7 +69,7 @@ public static class ExportStartingShips
                     {
                         var material = sub < materials.Length ? materials[sub] : null;
                         var triangles = mesh.GetTriangles(sub);
-                        // Unity's clockwise winding becomes counterclockwise after Blender's Y/Z exchange.
+                        // Normalize mirrored hierarchy transforms before the Blender coordinate conversion.
                         if (matrix.determinant < 0f)
                             for (int t = 0; t < triangles.Length; t += 3)
                                 (triangles[t + 1], triangles[t + 2]) = (triangles[t + 2], triangles[t + 1]);

@@ -1,0 +1,100 @@
+{
+  "source_assemblies": "Assets/_Game/Prefabs/StartingShips/Assemblies/SHIP_*_Start.prefab",
+  "blender_axes": {
+    "forward": "+Y",
+    "up": "+Z"
+  },
+  "waterline_m": -0.9,
+  "originals": {
+    "Patrol": {
+      "length_m": 14.48,
+      "beam_m": 2.16
+    },
+    "Command": {
+      "length_m": 16.48,
+      "beam_m": 2.16
+    },
+    "Assault": {
+      "length_m": 14.48,
+      "beam_m": 2.16
+    },
+    "Missile": {
+      "length_m": 14.48,
+      "beam_m": 2.16
+    }
+  },
+  "models": [
+    {
+      "model": "SHIP_Patrol_T2",
+      "class": "Patrol",
+      "tier": 2,
+      "length_m": 17.0,
+      "beam_m": 3.26,
+      "triangles": 4588,
+      "mesh_count": 27
+    },
+    {
+      "model": "SHIP_Patrol_T3",
+      "class": "Patrol",
+      "tier": 3,
+      "length_m": 19.47,
+      "beam_m": 3.92,
+      "triangles": 4820,
+      "mesh_count": 33
+    },
+    {
+      "model": "SHIP_Command_T2",
+      "class": "Command",
+      "tier": 2,
+      "length_m": 20.55,
+      "beam_m": 3.94,
+      "triangles": 6932,
+      "mesh_count": 42
+    },
+    {
+      "model": "SHIP_Command_T3",
+      "class": "Command",
+      "tier": 3,
+      "length_m": 24.22,
+      "beam_m": 4.85,
+      "triangles": 8892,
+      "mesh_count": 47
+    },
+    {
+      "model": "SHIP_Assault_T2",
+      "class": "Assault",
+      "tier": 2,
+      "length_m": 17.58,
+      "beam_m": 3.07,
+      "triangles": 3776,
+      "mesh_count": 35
+    },
+    {
+      "model": "SHIP_Assault_T3",
+      "class": "Assault",
+      "tier": 3,
+      "length_m": 20.07,
+      "beam_m": 3.58,
+      "triangles": 4656,
+      "mesh_count": 39
+    },
+    {
+      "model": "SHIP_Missile_T2",
+      "class": "Missile",
+      "tier": 2,
+      "length_m": 18.29,
+      "beam_m": 3.51,
+      "triangles": 6552,
+      "mesh_count": 58
+    },
+    {
+      "model": "SHIP_Missile_T3",
+      "class": "Missile",
+      "tier": 3,
+      "length_m": 21.14,
+      "beam_m": 4.68,
+      "triangles": 8112,
+      "mesh_count": 96
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 """Build editable visual studies for the four modern starting ships."""
 import gzip
 import json
+import math
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 import bpy
@@ -98,7 +98,10 @@ def add_reference(root, parts, groups):
                     if material not in mats:
                         mats.append(material)
                     indices = surface["triangles"]
-                    faces.extend(tuple(start + i for i in indices[k:k + 3]) for k in range(0, len(indices), 3))
+                    # Flipping the Y/Z axes changes handedness, so flip each indexed triangle too.
+                    for k in range(0, len(indices), 3):
+                        a, b, c = indices[k:k + 3]
+                        faces.append((start + a, start + c, start + b))
                     slots.extend([mats.index(material)] * (len(indices) // 3))
             mesh(name, points, faces, mats, slots, root, normals)
 
@@ -141,12 +144,9 @@ def hull(root, kind, bow, stern, beam, p):
     edit.free()
 
     for side in (-1, 1):
-        # Short role inlays follow the flat side panel and stay above the waterline.
-        points = [(side * half * f, y, z) for f, y, z in (
-            (.982, bow * .38, -.10), (.959, bow * .52, -.10),
-            (.948, bow * .52, .04), (.971, bow * .38, .04))]
-        face = (0, 1, 2, 3) if side == 1 else (3, 2, 1, 0)
-        mesh("Hull role stripe", points, [face], [p["accent"]], [0], root)
+        box("Deck identification inlay", (side * half * .85, 1.57, DECK + .008), (.071, 1.42, .019), p["accent"], root)
+        for y in (-2.0, .1):
+            box("Deck service stripe", (side * half * .84, y, DECK + .005), (.041, 1.03, .012), p["deck"], root)
     box("Bow working pad", (0, bow - 1.37, .51), (.93, .82, .075), p["tread"], root, .07)
     cylinder("Bow capstan", (0, bow - 1.39, .64), .145, .206, p["dark"], root, 10)
     for x in (-.28, .28):
@@ -328,7 +328,7 @@ def export(root):
     bpy.ops.export_scene.fbx(filepath=str(MODELS / f"{root.name}.fbx"), use_selection=True,
         object_types={"MESH", "EMPTY"}, axis_forward="-Z", axis_up="Y",
         global_scale=1.0, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
-        mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+        mesh_smooth_type="FACE", use_triangles=True, add_leaf_bones=False, bake_anim=False)
 
 
 def text(value, position, size, p):
@@ -384,42 +384,46 @@ def frame(target, eye, width, path):
     bpy.ops.render.render(write_still=True)
 
 
-def compare(kind):
+def compare(kind, export_models):
     reset()
     parts = reference(kind)["parts"]
-    for tier in (2, 3):
-        root = make_ship(kind, tier, parts)
-        export(root)
-        bpy.ops.wm.save_as_mainfile(filepath=str(OUT / f"{root.name}.blend"))
-        for obj in list(root.children_recursive)[::-1]:
-            bpy.data.objects.remove(obj, do_unlink=True)
-        bpy.data.objects.remove(root, do_unlink=True)
+    if export_models:
+        for tier in (2, 3):
+            root = make_ship(kind, tier, parts)
+            export(root)
+            bpy.ops.wm.save_as_mainfile(filepath=str(OUT / f"{root.name}.blend"))
+            for obj in list(root.children_recursive)[::-1]:
+                bpy.data.objects.remove(obj, do_unlink=True)
+            bpy.data.objects.remove(root, do_unlink=True)
     p = stage(kind)
-    for x, tier, label in zip((-8.6, 0, 8.6), (1, 2, 3), ("CURRENT", "UPGRADE 02", "UPGRADE 03")):
+    for y, tier, label in zip((6.5, 0, -6.5), (1, 2, 3), ("CURRENT", "UPGRADE 02", "UPGRADE 03")):
         root = make_ship(kind, tier, parts)
-        root.location.x = x
-        text(label, (x, -14.9 if kind == "Command" else -11.05, WATER + .015), .58, p["white"])
-    frame((0, -1.95 if kind == "Command" else -.70, .4), (7, -22, 38),
-          36.0 if kind == "Command" else 32.6, OUT / f"COMPARE_{kind}.png")
+        root.location.y = y
+        root.rotation_euler.z = -.5 * math.pi + .085
+        text(label, (12.7, y - .55, WATER + .015), .60, p["white"])
+    frame((-.15, 0, .48), (0, -16.0, 44), 34.0, OUT / f"COMPARE_{kind}.png")
 
 
 def fleet():
     reset()
-    stage("Patrol")
-    for kind, x, y in (("Patrol", -4.9, 6.5), ("Command", 5.9, 5.0),
-                       ("Assault", -7.9, -10.8), ("Missile", 4.2, -13.5)):
+    p = stage("Patrol")
+    for kind, x, y in (("Patrol", -12.45, 6.4), ("Command", 14.5, 6.4),
+                       ("Assault", -12.45, -6.4), ("Missile", 14.5, -6.4)):
         root = make_ship(kind, 3, reference(kind)["parts"])
         root.location = (x, y, 0)
-        root.rotation_euler.z = -.46
-    frame((-.63, -3.8, .0), (20, -22, 41), 40, OUT / "FLEET_T3.png")
+        root.rotation_euler.z = -.5 * math.pi + .22
+        text(SHIPS[kind][0], (x, y - 4.53, WATER + .015), .81, p["white"])
+    frame((.55, -1.0, .55), (0, -21, 45), 56.0, OUT / "FLEET_T3.png")
 
 
 def main():
     MODELS.mkdir(exist_ok=True)
-    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(SHIPS)
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    export_models = "--preview-only" not in args
+    args = [name for name in args if name != "--preview-only"] or list(SHIPS)
     for kind in (name for name in args if name in SHIPS):
-        compare(kind)
-    if len(args) == len(SHIPS) or "Fleet" in args:
+        compare(kind, export_models)
+    if all(name in args for name in SHIPS) or "Fleet" in args:
         fleet()
 
 
