@@ -195,7 +195,8 @@ namespace Game.Core
 
         public static void ClearProblem() => LastProblem = null;
 
-        private static ReadResult TryRead(string path, out Data data, out string why)
+        /// <summary>파일 하나를 읽고 검사한다(실제 저장 경로와 무관 — 단위 테스트 `Editor/Tests/RunSaveTests`가 임시 파일로 부른다).</summary>
+        public static ReadResult TryRead(string path, out Data data, out string why)
         {
             data = null;
             why = null;

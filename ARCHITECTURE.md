@@ -641,6 +641,14 @@ ECS 미사용, 외부 유료 플러그인 미사용.
 - **결과표**: 검증 실행에 `-qaTable <파일>`을 붙이면 끝날 때 그 파일을 고쳐 쓴다(`CombatVerificationRunner.Qa`). 검사별 최신 결과 한 줄씩(결과·실행 시각·커밋·미커밋 수·시드·소요·환경·첫 실패) + 최근 40회 기록. **기준** 칸은 가장 최근 실행과 같은 커밋이면 `최신`, 아니면 `예전 커밋`. 프로젝트 루트의 `QA_RESULTS.md`를 쓴다(손으로 고치지 않는다).
 - 실행 예: `Unity … -executeMethod Game.EditorTools.CombatVerification.BuildVerificationPlayer -buildOut <폴더>/NavalRoguelike.exe -gitRepo <프로젝트>` → `NavalRoguelike.exe -batchmode -combatVerify <출력> -seaOnly -qaTable <프로젝트>/QA_RESULTS.md`.
 
+### 단위 테스트 (2026-12-05, `Assets/_Game/Editor/Tests`)
+화면 없이 계산만 하는 코드를 Unity Test Framework(EditMode, NUnit)로 확인한다. 코드 묶음(asmdef)은 나누지 않았다 — `View` ↔ `Enemies`처럼 서로 참조하는 곳이 많아 나누면 큰 구조 공사가 된다. 테스트는 Editor 폴더라 `Assembly-CSharp-Editor`에 들어가 게임 코드를 그대로 참조하고, 플레이어 빌드에는 안 들어간다.
+- `ShipClassTraitsTests`: 함급 고정 배율(설계값의 절반 강도) · 실탄/미사일 배율 분리 · 주력/비주력 무장 표 · 함정을 안 골랐을 때 1.
+- `UpgradeMathTests`: 경험치 곡선 · 탄창 반올림(`ModuleUpgrades.ScaleCapacity` — 최소 1발 · CIWS 10발 단위 · 0 = 무한) · 성장 카드 등급 값 · 계통 카드 분리 · 어뢰 발사관은 장탄수 카드 제외 · Lv3 특화 두 갈래 · 특화 배율.
+- `RunSaveTests`: 저장 → 읽기 왕복 · 예전(10월) 저장 · 더 새 버전/없는 함정 = 호환 안 됨(파일 남김) · 깨진 파일 · 블록 없음 · 음수 스테이지 = 손상. **실제 저장 경로는 건드리지 않고** 임시 폴더 파일로 `RunSave.TryRead`(이 테스트를 위해 public)만 부른다.
+- 정적 상태(`ShipClassTraits` · `RunUpgrades`)를 바꾸는 테스트는 끝나면 `Clear` · `Reset`으로 되돌린다. `RunUpgrades.Get`에는 메타 연구가 더해지므로 절대값 대신 카드 전후 차이로 본다.
+- 실행: 에디터 Window › General › Test Runner › EditMode, 또는 검증 미러 `C:\NRmirror3\run_tests.ps1`(배치 모드 `-runTests -testPlatform EditMode`, 결과 `tests\results.xml`). 32개 0.4초 · Unity 시작 포함 약 17초. 전체 회귀 스크립트(`C:\NRmirror3\regress.ps1`)가 빌드 다음 맨 먼저 돈다.
+
 ### 성능 측정 (2026-10-12 점검 O04, `-perfOnly`)
 가설 목표 **1080p 60fps**(평균 FPS ≥ 60, p95 프레임 ≤ 16.7ms)에 대해 세 장면을 잰다(`CombatVerificationRunner.Perf`). 목표 미달은 실패가 아니라 기록(기준선)이다.
 - 장면: ① 항구 시작 화면 15초 ② 일반 전투 — 실제 스테이지·스포너, 함선은 죽지 않게 하고 천천히 원을 돈다, `-perfMinutes`(기본 3분). 레벨업 정비는 끄고 항로·교리 선택·보스 보상 정비는 자동으로 넘긴다. 10초 간격 `perf_timeline.csv` ③ 최대 편대 포화전 — 호위함 4척 T3(역할 넷)+시험 무장, 고속정·미사일정·잠수함·드론·전투기 + 3초마다 미사일 8발, 40초.
@@ -1108,6 +1116,7 @@ WWII         NavalWw2Builder(패치 B 프리팹·데이터·규칙 집합, Naval
 
 | 날짜 | 변경 | 이유 |
 |---|---|---|
+| 2026-12-05 | **단위 테스트 · 전체 회귀**: EditMode 단위 테스트 32개(`Editor/Tests` — 함급 배율 · 성장 카드 · 탄창 반올림 · Lv3 특화 · 경험치 · 저장 읽기, asmdef 분리 없이), `RunSave.TryRead` public. 전체 회귀(기본 + 따로 도는 검사 82종) 81/83 통과 — 실패 2개는 검사 기준: `-combatFxOnly` 현측등 간격 기준을 선체 폭 → 함교 지붕 폭(0.3m 넘게)으로, `-bundleDOnly` 호위 이탈 "보상 없음"을 선체가 늘지만 않으면으로(그사이 피격) — 고친 뒤 둘 다 통과 | 사용자: 전체 회귀 · 순수 로직 단위 테스트(가벼운 방식) |
 | 2026-12-05 | **항해등 자리 · 크기**: 현측등(좌 빨강 · 우 초록)을 함교 지붕 좌우 끝에, 선미등을 마스트 기둥 뒷면 바로 뒤 지붕 위에 세운다(예전엔 선체 상자 기준이라 허공에 떠 보임). 크기 `NavLights.BulbSize` 0.13 → 0.156(+20%). 지붕 · 마스트는 부품 이름(Bridge · Wheelhouse · Roof / Mast · RadarPivot — Cabinet 제외)이나 부모 이름(재질별로 합친 플레이어 `MOD_Bridge_*`)으로 찾고, 실제 높이는 배 높이 지도(`View/ShipHeightProbe` — 셰이더 `Hidden/Naval/HeightProbe`, 재질 `Resources/LowPoly/MAT_HeightProbe`, 위에서 그린 8cm 칸, 같은 적 프리팹끼리 공유)로 읽는다: 함교 상자 안 가장 높은 넓은 평면 = 지붕, 그 위로 솟은 가장 높은 것 = 마스트. 검사 `-dayNightOnly`에 기함 지붕 · 마스트 찾음, 캡처 `night_navlight_flagship · escort · missileboat` | 사용자: 항해등이 도깨비불처럼 공중에 떠 불안정 — 함수 쪽은 함교 위, 함미 쪽은 마스트 뒤, 20% 크게 |
 | 2026-12-05 | **로우폴리 환경 M1(군도) 연결**(계획 9장 9-3 ①): Codex 납품 B~G · H 모델을 `Resources/Environment/LowPoly/`로 · `Naval/LowPoly` 셰이더 · `SeaTheme` · `LowPolyMaterials` · 군도 장식(`ThemeDressing` — 야자 · 맹그로브 · 수상 마을 · 작은 배 · 통발 · 산호 · 모래 물결) · 수중 투영(`SeabedProjection`) · 높이 예산(`PlacementRules`) · 가림 디더(`OcclusionReveal`) · 가려진 유닛 실루엣(`UnitSilhouette` — 코드로 넣는 URP 패스, 스텐실) · 기지 역할 레이더 · 연료(`BaseRoleStructure` · `BaseRoleField`). 다른 해역은 예전 그대로. 검사 `-lowPolyOnly` 새로, `-envOnly` · `-baseIslandsOnly` · `-perfOnly` 확인 | 사용자 |
 | 2026-12-04 | **사전 갱신 · 문서 정리**: 용어 3개 추가(2스테이지 작전 · 기슭 관측소 / 같은 블록 강화 · Lv3 특화 — 8갈래 목록과 무장 링크 / 함급 특성 · 카드 확률 — 값은 `ShipClassTraits` 상수에서 읽음), 룬급 본문에 통과 뒤 엔진 노출 3초 · 보급 바지선(65% · 체력 240 · 미리 부수면 재장전 못 함), 남아 있던 "장비 강화 카드" 문구를 "같은 블록 카드"로. 무장 미리보기에 Lv3 특화 두 갈래(`ModuleSpecVisual.ApplyPreview` · `CodexPreview.Show(prefab, onlyChild, spec)`). 검사 `-codexOnly`(모델 없는 미리보기 없음 · 기관포/76mm/40mm 5개 · VLS 3개) · `-blockSpecOnly`에 사전 미리보기 8갈래 확인 추가 | 사용자 |

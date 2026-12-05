@@ -320,7 +320,7 @@ namespace Game.Dev
                     yield return null;
                 }
                 bool leashed = Game.TaskForce.SupplyEscortMission.LastOutcome == Game.TaskForce.SupplyEscortMission.Outcome.Failed && Game.TaskForce.SupplyEscortMission.LastFailReason == "이탈";
-                bool noReward = Mathf.Approximately(ship.HullHp, hullBefore) && Game.Refit.RefitDraft.RerollsLeft == rerollBefore;
+                bool noReward = ship.HullHp <= hullBefore + 0.01f && Game.Refit.RefitDraft.RerollsLeft == rerollBefore;   // 2026-12-05: 그사이 맞아 줄어든 선체는 보상 아님(격침 검사와 같은 기준 — 70000 → 69986으로 실패했었다)
                 _report.AppendLine($"- 호위 이탈(230m 떨어짐): 실패 {Yes(leashed)} · 경고 \"{warnText}\" · 호위 범위 원 {Yes(rangeRing)} · 보상 없음 {Yes(noReward)}");
                 if (!leashed || !noReward || !warnText.Contains("이탈")) Fail("보급선에서 멀리 떨어져도 임무가 실패하지 않거나 경고가 없음(K03 개편)");
 

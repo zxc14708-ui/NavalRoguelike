@@ -164,9 +164,11 @@ namespace Game.Dev
                 }
                 float port = heads.Count >= 2 ? ship.transform.InverseTransformPoint(heads[0].position).x : 0f;
                 float stbd = heads.Count >= 2 ? ship.transform.InverseTransformPoint(heads[1].position).x : 0f;
-                bool placed = heads.Count == Game.View.NavLights.PerShip && beam > 0.5f && stbd - port >= beam - 0.1f && stbd - port <= beam + 2.4f;   // 뱃전은 격자보다 조금 벌어진다(한쪽 최대 1.2m)
+                // 2026-12-05: 현측등은 함교 지붕 좌우 끝(사용자 — 공중에 뜬 등 대신) → 간격 = 지붕 폭. 뭉치지 않고(0.3m 넘게) 선체 밖으로 안 나가면 된다
+                bool roofFound = Game.View.NavLights.LastRoofFound;
+                bool placed = heads.Count == Game.View.NavLights.PerShip && beam > 0.5f && Mathf.Abs(stbd - port) >= 0.3f && Mathf.Abs(stbd - port) <= beam + 2.4f;
                 bool lit = set != null && set.Lit == Game.View.NavLights.PerShip;
-                sb.Append($"{concept.Title} 등 {heads.Count}개 · 켜짐 {(set != null ? set.Lit : 0)} · 현측 간격 {stbd - port:0.0}m/격자 폭 {beam:0.0}m · 모델에 붙음 {Yes(riding)} · 머리 {headSize * 100f:0}cm · ");
+                sb.Append($"{concept.Title} 등 {heads.Count}개 · 켜짐 {(set != null ? set.Lit : 0)} · 현측 간격 {stbd - port:0.0}m/격자 폭 {beam:0.0}m · 함교 지붕 {Yes(roofFound)} · 모델에 붙음 {Yes(riding)} · 머리 {headSize * 100f:0}cm · ");
                 if (!placed || !lit) Fail($"플레이어블 군함 {concept.Title}: 항해등이 없거나 선체에 맞지 않음");
                 if (swayT != null && !riding) Fail($"플레이어블 군함 {concept.Title}: 항해등이 흔들리는 모델에 붙지 않음(파도에 등만 떠 보임)");
                 if (headSize > Game.View.NavLights.BulbSize * 0.6f) Fail($"플레이어블 군함 {concept.Title}: 항해등이 큼({headSize * 100f:0}cm)");

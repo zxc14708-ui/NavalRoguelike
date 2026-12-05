@@ -9,123 +9,133 @@
 
 | 검사 | 결과 | 기준 | 실행 시각 | 커밋 | 미커밋 | 시드(끝) | 소요 | 환경 | 첫 실패 |
 |---|---|---|---|---|---|---|---|---|---|
-| -artOnly | 통과 | 예전 커밋 | 2026-11-22 01:44 | f38a35f | 23 | 472656 | 0:06 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -aviationOnly | 통과 | 예전 커밋 | 2026-11-22 01:49 | f38a35f | 23 | 742671 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -balanceSimOnly | 통과 | 예전 커밋 | 2026-11-22 02:09 | f38a35f | 23 | 973421 | 2:19 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -baseIslandsOnly | 통과 | 최신 | 2026-12-05 04:51 | f3f284a | 393 | 745312 | 0:11 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -blastOnly | 통과 | 예전 커밋 | 2026-11-22 01:55 | f38a35f | 23 | 134140 | 0:23 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -blockHitOnly | 통과 | 예전 커밋 | 2026-11-22 01:53 | f38a35f | 23 | 39890 | 0:28 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -blockSpecOnly | 통과 | 예전 커밋 | 2026-12-04 00:06 | 15dd3c3 | 139 | 212718 | 0:11 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -boss1BalanceOnly | 통과 | 예전 커밋 | 2026-12-01 18:37 | 17107b2 | 36 | 796484 | 5:23 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -broadsideOnly | 통과 | 예전 커밋 | 2026-12-01 21:55 | 15dd3c3 | 49 | 637359 | 0:16 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -bundleBOnly | 통과 | 예전 커밋 | 2026-11-22 15:08 | 0f8fbcb | 10 | 931875 | 0:16 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -bundleCOnly | 통과 | 예전 커밋 | 2026-12-01 17:30 | 5a453f2 | 72 | 755984 | 0:14 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -bundleDOnly | 통과 | 예전 커밋 | 2026-12-01 21:56 | 15dd3c3 | 49 | 424242 | 0:41 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -burstOnly | 통과 | 예전 커밋 | 2026-11-22 02:00 | f38a35f | 23 | 448046 | 0:20 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -cardsNumbersOnly | 통과 | 예전 커밋 | 2026-11-22 01:49 | f38a35f | 23 | 774937 | 0:05 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -carrierBossOnly | 통과 | 예전 커밋 | 2026-11-27 00:22 | 5a453f2 | 51 | 728234 | 0:34 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -carrierLaunchOnly | 통과 | 예전 커밋 | 2026-11-27 00:22 | 5a453f2 | 51 | 766484 | 0:15 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -carrierSortieOnly | 통과 | 예전 커밋 | 2026-11-27 00:21 | 5a453f2 | 51 | 702421 | 0:14 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -classTraitsOnly | 통과 | 예전 커밋 | 2026-12-03 23:38 | 15dd3c3 | 120 | 517578 | 0:02 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -codexOnly | 통과 | 예전 커밋 | 2026-12-04 00:04 | 15dd3c3 | 139 | 97281 | 0:12 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -combatFxOnly | 통과 | 예전 커밋 | 2026-11-22 20:37 | 9a1ffd7 | 50 | 638750 | 0:17 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -dayNightOnly | 통과 | 최신 | 2026-12-05 12:04 | f3f284a | 402 | 707921 | 0:10 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -decorOnly | 통과 | 예전 커밋 | 2026-11-03 23:31 | ce3a323 | 30 | 755578 | 0:25 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -defenseOnly | 통과 | 예전 커밋 | 2026-11-21 23:45 | 3543688 | 116 | 339109 | 0:42 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -enemyOnly | 통과 | 예전 커밋 | 2026-10-13 01:01 | 565a99e | 11 | 884671 | 0:28 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -envOnly | 통과 | 최신 | 2026-12-05 04:50 | f3f284a | 393 | 710953 | 0:24 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -escortArmsOnly | 통과 | 예전 커밋 | 2026-11-22 01:47 | f38a35f | 23 | 669078 | 0:27 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -escortOnly | 통과 | 예전 커밋 | 2026-11-17 17:26 | 12be3eb | 10 | 167062 | 0:24 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -fieldEventsOnly | 통과 | 예전 커밋 | 2026-11-22 01:49 | f38a35f | 23 | 784453 | 0:40 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -fireOnly | 통과 | 예전 커밋 | 2026-11-22 02:08 | f38a35f | 23 | 942640 | 0:24 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -floodOnly | 통과 | 예전 커밋 | 2026-11-22 02:08 | f38a35f | 23 | 915859 | 0:19 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -formationOnly | 통과 | 예전 커밋 | 2026-11-17 17:14 | 8db6dae | 12 | 409375 | 1:11 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -growthOnly | 통과 | 예전 커밋 | 2026-11-22 18:54 | 0f8fbcb | 174 | 496218 | 0:08 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -harborAAOnly | 통과 | 예전 커밋 | 2026-11-22 01:53 | f38a35f | 23 | 2765 | 0:20 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -harborBossOnly | 통과 | 예전 커밋 | 2026-12-01 21:32 | 17107b2 | 54 | 253171 | 1:07 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -harborBuildingsOnly | 통과 | 예전 커밋 | 2026-11-22 02:11 | f38a35f | 23 | — | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -harborOpsOnly | 통과 | 예전 커밋 | 2026-11-22 01:53 | f38a35f | 23 | 994343 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -helmGuideOnly | 통과 | 예전 커밋 | 2026-11-22 15:01 | 0f8fbcb | 5 | 524156 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -helmOnly | 통과 | 예전 커밋 | 2026-11-22 02:24 | f38a35f | 25 | 873453 | 0:25 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -hitFeelOnly | 통과 | 예전 커밋 | 2026-11-22 01:49 | f38a35f | 23 | 766531 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -hitMapOnly | 통과 | 예전 커밋 | 2026-11-22 02:28 | f38a35f | 25 | 101000 | 1:34 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -howitzerOnly | 통과 | 예전 커밋 | 2026-11-01 12:32 | c5376ef | 53 | 512328 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -hudOnly | 통과 | 예전 커밋 | 2026-11-22 02:00 | f38a35f | 23 | 409859 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -islandOnly | 통과 | 예전 커밋 | 2026-11-03 23:32 | ce3a323 | 30 | 785171 | 0:37 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -islandStuckOnly | 통과 | 예전 커밋 | 2026-11-26 19:29 | c5d7863 | 44 | 151921 | 1:42 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -juiceOnly | 통과 | 예전 커밋 | 2026-11-22 01:55 | f38a35f | 23 | 116203 | 0:06 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -lifeOnly | 통과 | 예전 커밋 | 2026-10-31 13:39 | 594a21c | 23 | 407187 | 0:25 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -lowPolyOnly | 통과 | 최신 | 2026-12-05 04:50 | f3f284a | 393 | 701437 | 0:05 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -lunCounterOnly | 통과 | 예전 커밋 | 2026-12-01 22:01 | 15dd3c3 | 52 | 6484 | 0:18 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -lunPatternOnly | 통과 | 예전 커밋 | 2026-12-01 21:53 | 15dd3c3 | 49 | 559625 | 0:27 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -markersOnly | 통과 | 예전 커밋 | 2026-11-22 01:52 | f38a35f | 23 | 953203 | 0:05 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -perfOnly (배치 모드) | 통과 | 최신 | 2026-12-05 04:51 | f3f284a | 393 | 777421 | 4:03 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -ammoOnly | 통과 | 최신 | 2026-12-05 13:20 | 012b943 | 0 | 281140 | 0:51 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -artOnly | 통과 | 최신 | 2026-12-05 13:21 | 012b943 | 0 | 335828 | 0:06 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -aviationOnly | 통과 | 최신 | 2026-12-05 13:21 | 012b943 | 0 | 345890 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -balanceSimOnly | 통과 | 최신 | 2026-12-05 13:21 | 012b943 | 0 | 354468 | 2:19 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -baseIslandsOnly | 통과 | 최신 | 2026-12-05 13:23 | 012b943 | 0 | 498421 | 0:11 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -blastOnly | 통과 | 최신 | 2026-12-05 13:24 | 012b943 | 0 | 514109 | 0:23 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -blockHitOnly | 통과 | 최신 | 2026-12-05 13:24 | 012b943 | 0 | 547828 | 0:28 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -blockSpecOnly | 통과 | 최신 | 2026-12-05 13:25 | 012b943 | 0 | 586906 | 0:11 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -boss1BalanceOnly | 통과 | 최신 | 2026-12-05 13:25 | 012b943 | 0 | 602593 | 4:32 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -broadsideOnly | 통과 | 최신 | 2026-12-05 13:30 | 012b943 | 0 | 878843 | 0:15 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -bundleBOnly | 통과 | 최신 | 2026-12-05 13:30 | 012b943 | 0 | 898515 | 0:16 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -bundleCOnly | 통과 | 최신 | 2026-12-05 13:31 | 012b943 | 0 | 928968 | 0:15 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -bundleDOnly | 통과 | 최신 | 2026-12-05 14:34 | 012b943 | 5 | 424242 | 0:40 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -burstOnly | 통과 | 최신 | 2026-12-05 13:32 | 012b943 | 0 | 997906 | 0:21 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -cardsNumbersOnly | 통과 | 최신 | 2026-12-05 13:32 | 012b943 | 0 | 23515 | 0:05 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -carrierBossOnly | 통과 | 최신 | 2026-12-05 13:32 | 012b943 | 0 | 40250 | 0:35 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -carrierLaunchOnly | 통과 | 최신 | 2026-12-05 13:33 | 012b943 | 0 | 79671 | 0:15 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -carrierSortieOnly | 통과 | 최신 | 2026-12-05 13:33 | 012b943 | 0 | 99421 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -classTraitsOnly | 통과 | 최신 | 2026-12-05 13:34 | 012b943 | 0 | 117296 | 0:02 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -codexOnly | 통과 | 최신 | 2026-12-05 13:34 | 012b943 | 0 | 130937 | 0:12 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -combatFxOnly | 통과 | 최신 | 2026-12-05 14:34 | 012b943 | 5 | 705828 | 0:17 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -dayNightOnly | 통과 | 최신 | 2026-12-05 13:35 | 012b943 | 0 | 175359 | 0:10 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -decorOnly | 통과 | 최신 | 2026-12-05 13:35 | 012b943 | 0 | 190109 | 0:24 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -defenseOnly | 통과 | 최신 | 2026-12-05 13:35 | 012b943 | 0 | 218250 | 0:42 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -enemyOnly | 통과 | 최신 | 2026-12-05 13:36 | 012b943 | 0 | 264750 | 0:28 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -envOnly | 통과 | 최신 | 2026-12-05 13:37 | 012b943 | 0 | 297578 | 0:24 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -escortArmsOnly | 통과 | 최신 | 2026-12-05 13:37 | 012b943 | 0 | 332406 | 0:27 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -escortOnly | 통과 | 최신 | 2026-12-05 13:38 | 012b943 | 0 | 363593 | 0:23 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -factionOnly | 통과 | 최신 | 2026-12-05 13:38 | 012b943 | 0 | 390906 | 0:05 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -fieldEventsOnly | 통과 | 최신 | 2026-12-05 13:39 | 012b943 | 0 | 400515 | 0:40 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -fireOnly | 통과 | 최신 | 2026-12-05 13:39 | 012b943 | 0 | 444765 | 0:23 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -floodOnly | 통과 | 최신 | 2026-12-05 13:40 | 012b943 | 0 | 472609 | 0:19 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -formationOnly | 통과 | 최신 | 2026-12-05 13:40 | 012b943 | 0 | 496156 | 1:11 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -growthOnly | 통과 | 최신 | 2026-12-05 13:41 | 012b943 | 0 | 572031 | 0:10 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -harborAAOnly | 통과 | 최신 | 2026-12-05 13:42 | 012b943 | 0 | 593265 | 0:20 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -harborBossOnly | 통과 | 최신 | 2026-12-05 13:42 | 012b943 | 0 | 624265 | 1:06 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -harborBuildingsOnly | 통과 | 최신 | 2026-12-05 13:43 | 012b943 | 0 | — | 0:29 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -harborOpsOnly | 통과 | 최신 | 2026-12-05 13:44 | 012b943 | 0 | 734406 | 0:03 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -helmGuideOnly | 통과 | 최신 | 2026-12-05 13:44 | 012b943 | 0 | 748328 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -helmOnly | 통과 | 최신 | 2026-12-05 13:45 | 012b943 | 0 | 766609 | 0:34 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -hitFeelOnly | 통과 | 최신 | 2026-12-05 13:45 | 012b943 | 0 | 813156 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -hitMapOnly | 통과 | 최신 | 2026-12-05 13:46 | 012b943 | 0 | 821765 | 1:35 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -howitzerOnly | 통과 | 최신 | 2026-12-05 13:47 | 012b943 | 0 | 928671 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -hudOnly | 통과 | 최신 | 2026-12-05 13:48 | 012b943 | 0 | 946078 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -islandOnly | 통과 | 최신 | 2026-12-05 13:48 | 012b943 | 0 | 961359 | 0:37 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -islandStuckOnly | 통과 | 최신 | 2026-12-05 13:49 | 012b943 | 0 | 2281 | 1:43 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -juiceOnly | 통과 | 최신 | 2026-12-05 13:50 | 012b943 | 0 | 109625 | 0:05 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -lifeOnly | 통과 | 최신 | 2026-12-05 13:50 | 012b943 | 0 | 119546 | 0:25 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -logisticsOnly | 통과 | 최신 | 2026-12-05 13:51 | 012b943 | 0 | 149078 | 0:03 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -lowPolyOnly | 통과 | 최신 | 2026-12-05 13:51 | 012b943 | 0 | 156468 | 0:05 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -lunCounterOnly | 통과 | 최신 | 2026-12-05 13:51 | 012b943 | 0 | 166156 | 0:15 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -lunPatternOnly | 통과 | 최신 | 2026-12-05 13:52 | 012b943 | 0 | 192265 | 0:27 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -markersOnly | 통과 | 최신 | 2026-12-05 13:52 | 012b943 | 0 | 223296 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -nobongOnly | 통과 | 최신 | 2026-12-05 13:52 | 012b943 | 0 | 238906 | 0:08 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -perfOnly (배치 모드) | 통과 | 최신 | 2026-12-05 13:53 | 012b943 | 0 | 268250 | 4:03 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
 | -perfOnly (창 모드) | 통과 | 예전 커밋 | 2026-11-22 02:12 | f38a35f | 23 | 157359 | 4:03 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
 | -perfOnly -perfMinutes 30 (배치 모드) | 통과 | 예전 커밋 | 2026-10-12 22:38 | 6356259 | 6 | 322156 | 31:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -polishOnly | 통과 | 예전 커밋 | 2026-11-26 21:53 | c5d7863 | 57 | 826703 | 0:18 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -radarOnly | 통과 | 예전 커밋 | 2026-11-22 13:41 | f38a35f | 27 | 670687 | 0:18 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -routeMapOnly | 통과 | 예전 커밋 | 2026-11-22 01:55 | f38a35f | 23 | 126609 | 0:03 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -routeOnly | 통과 | 예전 커밋 | 2026-11-22 01:59 | f38a35f | 23 | 388156 | 0:17 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -runFlowOnly | 통과 | 예전 커밋 | 2026-11-22 01:44 | f38a35f | 23 | 464750 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -seaOnly | 통과 | 예전 커밋 | 2026-11-22 01:48 | f38a35f | 23 | 700968 | 0:37 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -sfxOnly | 통과 | 예전 커밋 | 2026-11-22 01:58 | f38a35f | 23 | 307578 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -shoreOnly | 통과 | 예전 커밋 | 2026-11-22 01:55 | f38a35f | 23 | 161750 | 0:19 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -signatureOnly | 통과 | 예전 커밋 | 2026-12-01 18:44 | 17107b2 | 39 | 193218 | 0:52 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -specOnly | 통과 | 예전 커밋 | 2026-11-22 01:44 | f38a35f | 23 | 483328 | 3:01 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -stage4Only | 통과 | 예전 커밋 | 2026-12-01 21:53 | 15dd3c3 | 49 | 513828 | 0:41 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -straitOpOnly | 통과 | 예전 커밋 | 2026-12-01 22:04 | 15dd3c3 | 52 | 222812 | 0:14 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -supportOnly | 통과 | 예전 커밋 | 2026-12-01 18:13 | 5a453f2 | 81 | 320156 | 0:28 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -threatOnly | 통과 | 예전 커밋 | 2026-10-13 01:02 | 565a99e | 11 | 916125 | 0:23 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -upgradeOnly | 통과 | 예전 커밋 | 2026-12-03 23:38 | 15dd3c3 | 120 | 523859 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -variantOnly | 통과 | 예전 커밋 | 2026-11-22 15:26 | 0f8fbcb | 27 | 13109 | 0:21 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -vlsOnly | 통과 | 예전 커밋 | 2026-12-03 23:54 | 15dd3c3 | 134 | 473578 | 0:39 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -weaponPackOnly | 통과 | 예전 커밋 | 2026-11-22 01:53 | f38a35f | 23 | 27656 | 0:08 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -ww2BattleOnly | 통과 | 예전 커밋 | 2026-11-22 02:03 | f38a35f | 23 | 635578 | 1:59 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -ww2HeavyOnly | 통과 | 예전 커밋 | 2026-11-22 02:05 | f38a35f | 23 | 759500 | 0:36 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| -ww2Only | 통과 | 예전 커밋 | 2026-11-22 02:01 | f38a35f | 23 | 481203 | 2:38 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
-| 전체 | 통과 | 예전 커밋 | 2026-11-22 01:30 | f38a35f | 23 | 608375 | 13:42 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -polishOnly | 통과 | 최신 | 2026-12-05 13:57 | 012b943 | 0 | 498890 | 0:18 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -radarOnly | 통과 | 최신 | 2026-12-05 13:57 | 012b943 | 0 | 521671 | 0:18 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -ramMineOnly | 통과 | 최신 | 2026-12-05 13:58 | 012b943 | 0 | 544078 | 0:11 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -routeMapOnly | 통과 | 최신 | 2026-12-05 13:58 | 012b943 | 0 | 559859 | 0:02 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -routeOnly | 통과 | 최신 | 2026-12-05 13:58 | 012b943 | 0 | 566937 | 0:17 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -runFlowOnly | 통과 | 최신 | 2026-12-05 13:58 | 012b943 | 0 | 597968 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -seaOnly | 통과 | 최신 | 2026-12-05 13:59 | 012b943 | 0 | 606281 | 0:37 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -sfxOnly | 통과 | 최신 | 2026-12-05 13:59 | 012b943 | 0 | 647890 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -shoreOnly | 통과 | 최신 | 2026-12-05 13:59 | 012b943 | 0 | 656734 | 0:18 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -signatureOnly | 통과 | 최신 | 2026-12-05 14:00 | 012b943 | 0 | 680140 | 0:52 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -specOnly | 통과 | 최신 | 2026-12-05 14:01 | 012b943 | 0 | 736890 | 3:18 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -stage4Only | 통과 | 최신 | 2026-12-05 14:04 | 012b943 | 0 | 939531 | 0:41 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -straitOpOnly | 통과 | 최신 | 2026-12-05 14:05 | 012b943 | 0 | 984843 | 0:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -suicideOnly | 통과 | 최신 | 2026-12-05 14:05 | 012b943 | 0 | 10109 | 0:14 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -supportOnly | 통과 | 최신 | 2026-12-05 14:06 | 012b943 | 0 | 28609 | 0:28 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -tabOnly | 통과 | 최신 | 2026-12-05 14:06 | 012b943 | 0 | 61031 | 0:03 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -threatOnly | 통과 | 최신 | 2026-12-05 14:06 | 012b943 | 0 | 75343 | 0:23 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -torpedoOnly | 통과 | 최신 | 2026-12-05 14:07 | 012b943 | 0 | 103000 | 2:13 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -tubeOnly | 통과 | 최신 | 2026-12-05 14:09 | 012b943 | 0 | 240562 | 0:08 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -upgradeOnly | 통과 | 최신 | 2026-12-05 14:09 | 012b943 | 0 | 253000 | 0:04 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -variantOnly | 통과 | 최신 | 2026-12-05 14:10 | 012b943 | 0 | 268609 | 0:21 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -vlsOnly | 통과 | 최신 | 2026-12-05 14:10 | 012b943 | 0 | 294328 | 0:39 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -waterOnly | 통과 | 최신 | 2026-12-05 14:11 | 012b943 | 0 | 337937 | 0:10 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -weaponPackOnly | 통과 | 최신 | 2026-12-05 14:11 | 012b943 | 0 | 352656 | 0:07 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -ww2BattleOnly | 통과 | 최신 | 2026-12-05 14:11 | 012b943 | 0 | 364640 | 6:19 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -ww2HeavyOnly | 통과 | 최신 | 2026-12-05 14:18 | 012b943 | 0 | 748296 | 0:36 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| -ww2Only | 통과 | 최신 | 2026-12-05 14:18 | 012b943 | 0 | 797359 | 2:41 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
+| 전체 | 통과 | 최신 | 2026-12-05 13:05 | 012b943 | 0 | 386812 | 14:43 | Windows 11  (10.0.26300) · NVIDIA GeForce RTX 3070 · 1920×1080 · Unity 6000.3.23f1 | — |
 
 ## 최근 실행 기록
 
 | 실행 시각 | 검사 | 결과 | 커밋 | 소요 |
 |---|---|---|---|---|
-| 2026-12-05 12:04 | -dayNightOnly | 통과 | f3f284a +402 | 0:10 |
-| 2026-12-05 12:01 | -dayNightOnly | 통과 | f3f284a +402 | 0:10 |
-| 2026-12-05 11:58 | -dayNightOnly | 통과 | f3f284a +402 | 0:10 |
-| 2026-12-05 11:57 | -dayNightOnly | 통과 | f3f284a +402 | 0:10 |
-| 2026-12-05 11:55 | -dayNightOnly | 통과 | f3f284a +402 | 0:10 |
-| 2026-12-05 11:52 | -dayNightOnly | 통과 | f3f284a +402 | 0:10 |
-| 2026-12-05 11:48 | -dayNightOnly | 실패 1 | f3f284a +398 | 0:10 |
-| 2026-12-05 04:51 | -perfOnly (배치 모드) | 통과 | f3f284a +393 | 4:03 |
-| 2026-12-05 04:51 | -baseIslandsOnly | 통과 | f3f284a +393 | 0:11 |
-| 2026-12-05 04:50 | -envOnly | 통과 | f3f284a +393 | 0:24 |
-| 2026-12-05 04:50 | -lowPolyOnly | 통과 | f3f284a +393 | 0:05 |
-| 2026-12-05 04:49 | -lowPolyOnly | 통과 | f3f284a +391 | 0:05 |
-| 2026-12-05 04:47 | -lowPolyOnly | 통과 | f3f284a +391 | 0:05 |
-| 2026-12-05 04:42 | -lowPolyOnly | 통과 | f3f284a +385 | 0:05 |
-| 2026-12-05 04:39 | -lowPolyOnly | 통과 | f3f284a +385 | 0:04 |
-| 2026-12-05 04:37 | -lowPolyOnly | 통과 | f3f284a +385 | 0:04 |
-| 2026-12-05 04:33 | -lowPolyOnly | 통과 | f3f284a +382 | 0:03 |
-| 2026-12-05 04:30 | -lowPolyOnly | 실패 1 | f3f284a +382 | 0:03 |
-| 2026-12-05 04:28 | -lowPolyOnly | 실패 1 | f3f284a +382 | 0:03 |
-| 2026-12-05 04:25 | -envOnly | 통과 | f3f284a +373 | 0:24 |
-| 2026-12-05 04:17 | -envOnly | 통과 | f3f284a +364 | 0:24 |
-| 2026-12-04 00:06 | -blockSpecOnly | 통과 | 15dd3c3 +139 | 0:11 |
-| 2026-12-04 00:04 | -codexOnly | 통과 | 15dd3c3 +139 | 0:12 |
-| 2026-12-03 23:54 | -vlsOnly | 통과 | 15dd3c3 +134 | 0:39 |
-| 2026-12-03 23:54 | -blockSpecOnly | 통과 | 15dd3c3 +134 | 0:11 |
-| 2026-12-03 23:52 | -blockSpecOnly | 통과 | 15dd3c3 +134 | 0:11 |
-| 2026-12-03 23:39 | -blockSpecOnly | 통과 | 15dd3c3 +122 | 0:10 |
-| 2026-12-03 23:38 | -upgradeOnly | 통과 | 15dd3c3 +120 | 0:04 |
-| 2026-12-03 23:38 | -classTraitsOnly | 통과 | 15dd3c3 +120 | 0:02 |
-| 2026-12-03 23:38 | -blockSpecOnly | 통과 | 15dd3c3 +120 | 0:10 |
-| 2026-12-03 23:35 | -blockSpecOnly | 실패 3 | 15dd3c3 +120 | 0:14 |
-| 2026-12-03 23:34 | -classTraitsOnly | 실패 1 | 15dd3c3 +120 | 0:02 |
-| 2026-12-01 22:05 | -baseIslandsOnly | 통과 | 15dd3c3 +52 | 0:12 |
-| 2026-12-01 22:04 | -straitOpOnly | 통과 | 15dd3c3 +52 | 0:14 |
-| 2026-12-01 22:03 | -straitOpOnly | 통과 | 15dd3c3 +52 | 0:14 |
-| 2026-12-01 22:01 | -lunCounterOnly | 통과 | 15dd3c3 +52 | 0:18 |
-| 2026-12-01 22:01 | -straitOpOnly | 통과 | 15dd3c3 +52 | 0:14 |
-| 2026-12-01 21:56 | -bundleDOnly | 통과 | 15dd3c3 +49 | 0:41 |
-| 2026-12-01 21:55 | -bundleDOnly | 통과 | 15dd3c3 +49 | 0:41 |
-| 2026-12-01 21:55 | -broadsideOnly | 통과 | 15dd3c3 +49 | 0:16 |
+| 2026-12-05 14:34 | -bundleDOnly | 통과 | 012b943 +5 | 0:40 |
+| 2026-12-05 14:34 | -combatFxOnly | 통과 | 012b943 +5 | 0:17 |
+| 2026-12-05 14:18 | -ww2Only | 통과 | 012b943 | 2:41 |
+| 2026-12-05 14:18 | -ww2HeavyOnly | 통과 | 012b943 | 0:36 |
+| 2026-12-05 14:11 | -ww2BattleOnly | 통과 | 012b943 | 6:19 |
+| 2026-12-05 14:11 | -weaponPackOnly | 통과 | 012b943 | 0:07 |
+| 2026-12-05 14:11 | -waterOnly | 통과 | 012b943 | 0:10 |
+| 2026-12-05 14:10 | -vlsOnly | 통과 | 012b943 | 0:39 |
+| 2026-12-05 14:10 | -variantOnly | 통과 | 012b943 | 0:21 |
+| 2026-12-05 14:09 | -upgradeOnly | 통과 | 012b943 | 0:04 |
+| 2026-12-05 14:09 | -tubeOnly | 통과 | 012b943 | 0:08 |
+| 2026-12-05 14:07 | -torpedoOnly | 통과 | 012b943 | 2:13 |
+| 2026-12-05 14:06 | -threatOnly | 통과 | 012b943 | 0:23 |
+| 2026-12-05 14:06 | -tabOnly | 통과 | 012b943 | 0:03 |
+| 2026-12-05 14:06 | -supportOnly | 통과 | 012b943 | 0:28 |
+| 2026-12-05 14:05 | -suicideOnly | 통과 | 012b943 | 0:14 |
+| 2026-12-05 14:05 | -straitOpOnly | 통과 | 012b943 | 0:13 |
+| 2026-12-05 14:04 | -stage4Only | 통과 | 012b943 | 0:41 |
+| 2026-12-05 14:01 | -specOnly | 통과 | 012b943 | 3:18 |
+| 2026-12-05 14:00 | -signatureOnly | 통과 | 012b943 | 0:52 |
+| 2026-12-05 13:59 | -shoreOnly | 통과 | 012b943 | 0:18 |
+| 2026-12-05 13:59 | -sfxOnly | 통과 | 012b943 | 0:04 |
+| 2026-12-05 13:59 | -seaOnly | 통과 | 012b943 | 0:37 |
+| 2026-12-05 13:58 | -runFlowOnly | 통과 | 012b943 | 0:13 |
+| 2026-12-05 13:58 | -routeOnly | 통과 | 012b943 | 0:17 |
+| 2026-12-05 13:58 | -routeMapOnly | 통과 | 012b943 | 0:02 |
+| 2026-12-05 13:58 | -ramMineOnly | 통과 | 012b943 | 0:11 |
+| 2026-12-05 13:57 | -radarOnly | 통과 | 012b943 | 0:18 |
+| 2026-12-05 13:57 | -polishOnly | 통과 | 012b943 | 0:18 |
+| 2026-12-05 13:53 | -perfOnly (배치 모드) | 통과 | 012b943 | 4:03 |
+| 2026-12-05 13:52 | -nobongOnly | 통과 | 012b943 | 0:08 |
+| 2026-12-05 13:52 | -markersOnly | 통과 | 012b943 | 0:04 |
+| 2026-12-05 13:52 | -lunPatternOnly | 통과 | 012b943 | 0:27 |
+| 2026-12-05 13:51 | -lunCounterOnly | 통과 | 012b943 | 0:15 |
+| 2026-12-05 13:51 | -lowPolyOnly | 통과 | 012b943 | 0:05 |
+| 2026-12-05 13:51 | -logisticsOnly | 통과 | 012b943 | 0:03 |
+| 2026-12-05 13:50 | -lifeOnly | 통과 | 012b943 | 0:25 |
+| 2026-12-05 13:50 | -juiceOnly | 통과 | 012b943 | 0:05 |
+| 2026-12-05 13:49 | -islandStuckOnly | 통과 | 012b943 | 1:43 |
+| 2026-12-05 13:48 | -islandOnly | 통과 | 012b943 | 0:37 |
