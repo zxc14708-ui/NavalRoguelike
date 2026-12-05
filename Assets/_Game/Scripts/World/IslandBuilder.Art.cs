@@ -157,6 +157,30 @@ namespace Game.World
             return go;
         }
 
+        /// <summary>검증용: 흰색으로 바꾼 빨강 항로 부표 재질 수(D5).</summary>
+        public static int WhitenedBuoyMaterials;
+
+        /// <summary>D5(2026-12-06): 이름에 Red가 든 재질 · 팔레트 붉은 칸을 테마의 흰 칸으로(등불 렌즈 · 다른 칸은 그대로).</summary>
+        internal static void WhitenRed(GameObject go, SeaTheme theme)
+        {
+            var white = LowPolyMaterials.Get(theme, "MAT_IslandWhite", false);
+            if (white == null) return;
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    string slot = LowPolyMaterials.SlotOf(m);
+                    if (slot == "Emergency Red" || slot == "MAT_IslandRed" || (slot == null && m.name.IndexOf("Red", System.StringComparison.OrdinalIgnoreCase) >= 0))
+                    { mats[i] = white; changed = true; WhitenedBuoyMaterials++; }
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+        }
+
         /// <summary>
         /// 자동 생성 섬 둘레에 해안 소품을 놓는다(검증용 수동 배치 섬에는 놓지 않는다). 난수는 늘 같은 수만큼 쓴다.
         /// 놓은 소품까지 덮도록 섬 반경(간격 판정)을 넓힌다.
@@ -267,13 +291,15 @@ namespace Game.World
                     float a = Angle((r[11] * 7.3 + i * 0.13) % 1.0);
                     var local = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (Rim(a) + 7f + i * 2.5f);
                     // 2026-11-19 낮과 밤: 짝을 빨강 · 초록 항로 부표(Codex DayNight_v1)로, 밤에 4초에 한 번 점멸. 모델이 없으면 예전 부표 + 등불
-                    var color = i == 0 ? Game.View.NavLights.Port : Game.View.NavLights.Starboard;
+                    // 2026-12-06 로우폴리 테마 해역(D5): 붉은색은 적 전용 — 빨강 부표를 흰색(몸통 · 등불)으로
+                    var theme = SeaTheme.Current;
+                    var color = i == 0 ? (theme != null ? new Color(1f, 0.97f, 0.9f) : Game.View.NavLights.Port) : Game.View.NavLights.Starboard;
                     var world = root.TransformPoint(local);
                     GameObject buoy = null;
                     if (Islands.IsClear(new Vector3(world.x, SeaY, world.z), 0.8f))
                         buoy = Game.View.DayNightProps.Place(root, i == 0 ? Game.View.DayNightProps.ChannelRed : Game.View.DayNightProps.ChannelGreen,
                             new Vector3(local.x, SeaY - root.position.y, local.z), (float)r[2] * 360f + i * 40f);
-                    if (buoy != null) { buoy.name = "Coast channel buoy"; Physics.SyncTransforms(); }
+                    if (buoy != null) { buoy.name = "Coast channel buoy"; Physics.SyncTransforms(); if (i == 0 && theme != null) WhitenRed(buoy, theme); }
                     else buoy = PlaceProp("ENV_NavigationBuoy", root, world, Vector3.forward, null, 0.8f);
                     if (buoy != null)
                     {

@@ -13,6 +13,7 @@ namespace Game.World
     /// 톱니처럼 — 예전엔 4m 칸마다 사각형으로 바뀌어 체크무늬·계단이 보였다), 내륙 열을 늘려 낮은 구릉을 넣고, 열 위치를 조금씩
     /// 흔들어 줄이 곧지 않게 했다. 해안선·판정 상자·거품은 그대로(경계·사선 가림 동작 같음). 나무는 같은 높이 함수에 앉는다.
     /// 섬처럼 Islands에 등록한다(레이더·섬 간격 판정). 중심은 기슭 안쪽 30m, 반경 30m로 둔다 — 물길 안 바위섬이 기슭에 붙지 않게.
+    /// 2026-12-06 로우폴리 수로 테마(D 묶음, `IslandBuilder.BankTheme.cs`): 테마가 켜지면 단면을 바꾼다(겉모습만 — 판정 상자 · 해안선은 그대로).
     /// </summary>
     public static partial class IslandBuilder
     {
@@ -67,6 +68,9 @@ namespace Game.World
         }
 
         private static readonly float[] BankColumns = { -3f, 0f, 2.5f, 8f, 14f, 20f, 32f, 45f, 65f, BankDepth };
+        // 수로 테마 열(도로 단 6.5m만큼 안쪽으로 민 꺾임점): 절벽 쪽 = 절벽 아래 · 가운데 · 위 턱, 카메라 쪽 = 높이 상한 꺾임(12m)
+        private static readonly float[] BankColumnsCliff = { -3f, 0f, 2.5f, 9f, 11f, 13f, 15.5f, 20.5f, 26.5f, 38.5f, 51.5f, 71.5f, BankDepth };
+        private static readonly float[] BankColumnsCamera = { -3f, 0f, 2.5f, 9f, 12f, 14.5f, 18.5f, 22.5f, 26.5f, 38.5f, 51.5f, 71.5f, BankDepth };
 
         /// <summary>
         /// 기슭 표면 한 점(기슭 루트 좌표): 단면 표(BankGround)에 열 위치 흔들기와 내륙 구릉을 더한다.
@@ -74,27 +78,34 @@ namespace Game.World
         /// </summary>
         private static Vector3 BankSurface(float along, float localZ, float u, int side, int seed, float shore, float h)
         {
+            float w = s_bankThemed ? BankThemeWeight(along) : 0f;
             float uu = u;
             if (u > 0.5f && u < BankDepth - 0.5f)
-                uu += (Mathf.PerlinNoise(along * 0.13f + u * 0.07f, seed % 89 + side * 3.3f) - 0.5f) * Mathf.Min(4f, u * 0.25f);
+            {
+                float wob = (Mathf.PerlinNoise(along * 0.13f + u * 0.07f, seed % 89 + side * 3.3f) - 0.5f) * Mathf.Min(4f, u * 0.25f);
+                if (w > 0f && u < 16f) wob *= 1f - w;   // 테마: 도로 단 · 절벽 꺾임점은 곧게(장식이 단면에 맞게)
+                uu += wob;
+            }
             float y = BankGround(uu, h);
+            if (w > 0f) y = Mathf.Lerp(y, ThemedGround(uu, h, side), w);
             if (uu > 10f)
                 y += (Mathf.PerlinNoise(along * 0.045f + seed % 37, uu * 0.05f + side * 7.7f) - 0.5f) * Mathf.Min(1f, (uu - 10f) / 15f) * h * 0.5f;
+            if (w > 0f && CameraSideBank(side)) y = Mathf.Lerp(y, Mathf.Min(y, CameraCapAt(uu)), w);   // D4: 카메라 쪽 기슭 물가 높이 상한
             return new Vector3(side * (shore + uu), y, localZ);
         }
 
         private const float CliffSlope = 0.8f;   // 칸 법선의 위 성분이 이보다 작으면(약 37° 넘게 가파르면) 절벽
 
         /// <summary>물길 축 거리 cellAlong에서 시작하는 칸(BankStep 길이)의 c번째 열이 절벽인가. 이웃 구간 칸도 같은 답(축 거리로만 정함).</summary>
-        private static bool BankCliff(float cellAlong, int c, int side, int seed)
+        private static bool BankCliff(float cellAlong, int c, int side, int seed, float[] cols)
         {
             float a0 = cellAlong, a1 = cellAlong + BankStep;
             float s0 = BankShore(a0, side, seed), s1 = BankShore(a1, side, seed);
             float h0 = BankHeight(a0, side, seed), h1 = BankHeight(a1, side, seed);
-            Vector3 a = BankSurface(a0, 0f, BankColumns[c], side, seed, s0, h0);
-            Vector3 b = BankSurface(a0, 0f, BankColumns[c + 1], side, seed, s0, h0);
-            Vector3 d = BankSurface(a1, BankStep, BankColumns[c], side, seed, s1, h1);
-            Vector3 e = BankSurface(a1, BankStep, BankColumns[c + 1], side, seed, s1, h1);
+            Vector3 a = BankSurface(a0, 0f, cols[c], side, seed, s0, h0);
+            Vector3 b = BankSurface(a0, 0f, cols[c + 1], side, seed, s0, h0);
+            Vector3 d = BankSurface(a1, BankStep, cols[c], side, seed, s1, h1);
+            Vector3 e = BankSurface(a1, BankStep, cols[c + 1], side, seed, s1, h1);
             var n = Vector3.Cross(e - a, d - b);
             if (n.y < 0f) n = -n;
             float wobble = (Mathf.PerlinNoise((cellAlong + BankStep * 0.5f) * 0.05f + c * 0.9f, side * 4.3f + seed % 53) - 0.5f) * 0.2f;
@@ -104,6 +115,8 @@ namespace Game.World
         public static IslandInfo BuildBank(int index, int side, int seed, Transform parent)
         {
             LoadMaterials();
+            s_bankThemed = SeaTheme.Current?.Kind == SeaKind.Strait;
+            var cols = !s_bankThemed ? BankColumns : CameraSideBank(side) ? BankColumnsCamera : BankColumnsCliff;
             float along0 = index * BankSegmentLength;
             var root = new GameObject(side > 0 ? "Strait bank R" : "Strait bank L");
             root.transform.SetParent(parent, false);
@@ -126,7 +139,7 @@ namespace Game.World
             // ---- 지형 메시(재질별 부분 메시: 0 물속 바위, 1 해변, 2 절벽, 3 풀)
             var verts = new List<Vector3>();
             var subs = new[] { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
-            Vector3 P(int k, int c) => BankSurface(along0 + k * BankStep, k * BankStep, BankColumns[c], side, seed, shore[k], height[k]);
+            Vector3 P(int k, int c) => BankSurface(along0 + k * BankStep, k * BankStep, cols[c], side, seed, shore[k], height[k]);
             Vector3 expected = new Vector3(-side, 1.2f, 0f).normalized;   // 물길 쪽·위를 향한 면이 보인다
             void Tri(int sub, Vector3 a, Vector3 b, Vector3 c)
             {
@@ -137,15 +150,15 @@ namespace Game.World
             }
             for (int k = 0; k < samples - 1; k++)
             {
-                for (int c = 0; c < BankColumns.Length - 1; c++)
+                for (int c = 0; c < cols.Length - 1; c++)
                 {
                     // 물속 바위 · 해변 모래 · 그 위는 칸의 평균 경사로 절벽/풀. 절벽 띠의 앞뒤 끝 칸은 대각선으로 반만 절벽(모서리를 깎음)
                     Vector3 a = P(k, c), b = P(k, c + 1), d = P(k + 1, c), e = P(k + 1, c + 1);
                     int near = c == 0 ? 0 : c == 1 ? 1 : 3, far = near;
-                    if (c >= 2 && BankCliff(along0 + k * BankStep, c, side, seed))
+                    if (c >= 2 && BankCliff(along0 + k * BankStep, c, side, seed, cols))
                     {
-                        bool before = BankCliff(along0 + (k - 1) * BankStep, c, side, seed);
-                        bool after = BankCliff(along0 + (k + 1) * BankStep, c, side, seed);
+                        bool before = BankCliff(along0 + (k - 1) * BankStep, c, side, seed, cols);
+                        bool after = BankCliff(along0 + (k + 1) * BankStep, c, side, seed, cols);
                         near = before || !after ? 2 : 3;   // (a,b,e): 이 칸의 앞쪽(k) 변
                         far = after || !before ? 2 : 3;    // (a,e,d): 뒤쪽(k+1) 변
                     }
@@ -201,10 +214,11 @@ namespace Game.World
                 AddPart(root.transform, "Shore foam", foam, s_foam, collider: false, shadows: false);
             }
 
-            // ---- 장식: 낮은 기슭엔 나무, 물가엔 바위
+            // ---- 장식: 낮은 기슭엔 나무, 물가엔 바위(수로 테마면 나무 대신 침엽수 묶음 — DressStraitBank)
+            bool themedDecor = s_bankThemed && StraitDecorOn;
             for (int k = 0; k < samples - 1; k++)
             {
-                if (height[k] < 9f && rng.NextDouble() < 0.55)
+                if (!themedDecor && height[k] < 9f && rng.NextDouble() < 0.55)
                 {
                     float u = Range(rng, 12f, 40f);
                     float z = (k + (float)rng.NextDouble()) * BankStep;
@@ -227,6 +241,8 @@ namespace Game.World
                 Center = root.transform.TransformPoint(new Vector3(side * (shore[(samples - 1) / 2] + 30f), 0f, mid)),
                 Radius = 30f, Height = maxH, Rocky = true, Rim = rim.ToArray(), Root = root, Bank = true,
             };
+            if (themedDecor) DressStraitBank(info, index, side, seed, along0);
+            if (s_bankThemed) LowPolyMaterials.Apply(root);
             Islands.Register(info);
             return info;
         }

@@ -240,6 +240,10 @@ namespace Game.World
                     else if (!rocky && kitRoll < 0.18 && IslandBuilder.KitAvailable(IslandBuilder.Kit.SandIslet)) { kit = IslandBuilder.Kit.SandIslet; kitScale = Mathf.Lerp(0.85f, 1.15f, (float)kitSize); }
                     if (kit.HasValue) radius = IslandBuilder.KitRadius(kit.Value) * kitScale;
                 }
+                // 로우폴리 수로 테마(2026-12-06, D 묶음): 물길 바위섬 45%를 길쭉한 바위 곶(NAT_FjordSpit, 물길 방향)으로 — 난수는 키트 난수(수로에선 안 쓰던 값)
+                bool spit = strait && kitRoll < SpitChance && SeaTheme.Current?.Kind == SeaKind.Strait && !IslandBuilder.ArtDisabled;
+                float spitScale = Mathf.Lerp(0.85f, 1.2f, (float)kitSize);
+                if (spit) radius = IslandBuilder.SpitHalfLength * spitScale;
                 float margin = radius + 8f;
                 Vector3 center = Vector3.zero;
                 bool ok = false;
@@ -260,23 +264,27 @@ namespace Game.World
                     }
                     // 해안 소품을 포함한 수로와 출항 여유를 확보한다.
                     ok = FarFromOthers(center, radius, sea != null ? sea.MinSpacing : MinSpacing) && Horizontal(center - _origin) > ClearRadius + radius + CoastReach && !NearShips(center, radius + 12f + CoastReach)
-                         && (!strait || Mathf.Abs(SeaRegion.Lateral(center)) < SeaRegion.ChannelHalfWidth - radius - 22f)
+                         && (!strait || Mathf.Abs(SeaRegion.Lateral(center)) < SeaRegion.ChannelHalfWidth - (spit ? IslandBuilder.SpitHalfWidth * spitScale + 6f : radius) - 22f)
                          && (!SeaRegion.HarborActive || SeaRegion.HarborT(center) < HarborClearFromT - radius);   // 군항 만 안쪽은 비움
                 }
                 if (!ok) continue;
                 var islandRng = new System.Random(rng.Next());
-                var info = art != null ? IslandBuilder.BuildArt(center, art, artScale, islandRng, transform)
+                var info = spit ? IslandBuilder.BuildFjordSpit(center, spitScale, islandRng, transform)
+                         : art != null ? IslandBuilder.BuildArt(center, art, artScale, islandRng, transform)
                          : kit.HasValue ? IslandBuilder.BuildKit(center, kit.Value, islandRng, transform, kitScale)
                                         : IslandBuilder.Build(center, radius, rocky, islandRng, transform);
                 if (info == null) continue;
                 IslandBuilder.DressCoast(info, new System.Random(rng.Next()));
-                if (art == null && !kit.HasValue) IslandBuilder.DressNature(info);   // 절차형 섬: 야자수 · 사람 흔적 · 난파 보트 · 바위 관목
+                if (art == null && !kit.HasValue && !spit) IslandBuilder.DressNature(info);   // 절차형 섬: 야자수 · 사람 흔적 · 난파 보트 · 바위 관목
                 list.Add(info);
                 if (sea?.Kind == SeaKind.Archipelago && !rocky && mainIsland == null) mainIsland = info;
             }
             foreach (var info in list) { ThemeDressing.Dress(info); Themed(info); }
             return list;
         }
+
+        /// <summary>수로 테마에서 물길 바위섬이 바위 곶이 될 확률.</summary>
+        public const double SpitChance = 0.45;
 
         /// <summary>내해 구역마다: 유전 플랫폼 30%(대 40% · 무장 대 55% · 소 40%), 모래톱 30%(반경 10~18m).</summary>
         public const double PlatformChance = 0.3, SandbarChance = 0.3;

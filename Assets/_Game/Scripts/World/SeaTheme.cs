@@ -7,7 +7,7 @@ namespace Game.World
     /// 해역 테마(2026-12-05, `Docs/LOWPOLY_ENV_PLAN_2026-12-03.md` 2장 · 4-1): 팔레트 칸 색 · 지형 띠 · 물 3색.
     /// 프로젝트 방식대로 코드 표(에셋 손작업 없음). 색은 시안 sRGB 그대로(Material.SetColor가 선형으로 바꾼다).
     /// 팔레트 칸 = FBX 재질 이름(`Docs/CODEX_MODEL_REQUESTS_LOWPOLY_ENV_2026-12-03.md` 0-3). 칸이 테마에 없으면 군도 값.
-    /// 단계(9-3): 지금은 군도(M1)만 켠다 — <see cref="Enabled"/>. 다른 해역은 예전 재질 그대로.
+    /// 단계(9-3): 군도(M1) · 좁은 수로(D, 2026-12-06)를 켠다 — <see cref="Enabled"/>. 다른 해역은 예전 재질 그대로.
     /// 해역 밖(훈련 · 검사)은 군도 테마.
     /// </summary>
     public sealed class SeaTheme
@@ -22,8 +22,8 @@ namespace Game.World
 
         public Color Slot(string slot) => Slots.TryGetValue(slot, out var c) ? c : Base.TryGetValue(slot, out c) ? c : new Color(0.6f, 0.6f, 0.6f);
 
-        /// <summary>단계별로 켜는 해역(M1 = 군도).</summary>
-        public static readonly HashSet<SeaKind> Enabled = new() { SeaKind.Archipelago };
+        /// <summary>단계별로 켜는 해역(M1 = 군도, D = 좁은 수로).</summary>
+        public static readonly HashSet<SeaKind> Enabled = new() { SeaKind.Archipelago, SeaKind.Strait };
 
         /// <summary>검증용: 켜면 테마를 쓰지 않는다(예전 재질).</summary>
         public static bool Disabled;
@@ -84,6 +84,13 @@ namespace Game.World
             Kind = SeaKind.Strait,
             Wet = C(0.42f, 0.40f, 0.34f), Sand = C(0.66f, 0.62f, 0.52f), Grass = C(0.36f, 0.52f, 0.30f), Grass2 = C(0.27f, 0.42f, 0.26f), Cliff = C(0.50f, 0.50f, 0.48f),
             WaterDeep = C(0.12f, 0.30f, 0.34f), WaterMid = C(0.18f, 0.40f, 0.42f), WaterShallow = C(0.32f, 0.55f, 0.52f),
+            // 시안 2번(`build_mockup.py` channel): 짙은 침엽수 잎 · 회색 층암. 지형 칸(모래 · 풀)은 지형 띠 재질이 쓴다
+            Slots =
+            {
+                ["MAT_IslandTree"] = C(0.16f, 0.36f, 0.24f), ["ENV_Moss"] = C(0.22f, 0.44f, 0.28f), ["ENV_PineHighlight"] = C(0.22f, 0.44f, 0.28f),
+                ["MAT_IslandCliff"] = C(0.50f, 0.50f, 0.48f), ["ENV_RockStrata"] = C(0.56f, 0.55f, 0.52f), ["MAT_IslandRock"] = C(0.45f, 0.46f, 0.47f),
+                ["ENV_WetRock"] = C(0.24f, 0.27f, 0.27f), ["MAT_IslandSand"] = C(0.66f, 0.62f, 0.52f), ["MAT_IslandGrass"] = C(0.36f, 0.52f, 0.30f),
+            },
         };
 
         private static readonly SeaTheme s_open = new()

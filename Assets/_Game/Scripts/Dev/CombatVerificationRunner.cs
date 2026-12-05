@@ -255,6 +255,13 @@ namespace Game.Dev
                 Finish();
                 yield break;
             }
+            if (StraitThemeOnly)
+            {
+                yield return StraitThemeCheck();
+                SaveLog("straittheme");
+                Finish();
+                yield break;
+            }
             if (FormationOnly)
             {
                 yield return FormationCheck();

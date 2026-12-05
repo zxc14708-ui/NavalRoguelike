@@ -456,7 +456,7 @@ ECS 미사용, 외부 유료 플러그인 미사용.
   - 레이더 기지·벙커는 아직 장식(적 탐지·파괴·보상 효과 없음). LOD1 모델은 원본에만 있고 쓰지 않는다. 검증 `-envOnly`.
 
 ### 로우폴리 환경 M1 — 군도 (2026-12-05, 계획 `Docs/LOWPOLY_ENV_PLAN_2026-12-03.md` 9장 · 모델 `Resources/Environment/LowPoly/B~G · Livery`)
-- **켜진 범위**: `SeaTheme.Enabled = {군도}`(해역 밖 = 군도). 다른 해역은 예전 재질 · 장식 그대로 — D(수로) · E(내해) · F(개방해역) · G(군항) · H(적 표식)는 다음 단계. 검사용 끄개 `SeaTheme.Disabled` · `ThemeDressing.Disabled` · `OcclusionReveal.Disabled` · `UnitSilhouette.Disabled` · `BaseRoleField.Disabled`.
+- **켜진 범위**: `SeaTheme.Enabled = {군도}`(해역 밖 = 군도) — 2026-12-06 수로도 켬(아래 D 절). 다른 해역은 예전 재질 · 장식 그대로 — E(내해) · F(개방해역) · G(군항) · H(적 표식)는 다음 단계. 검사용 끄개 `SeaTheme.Disabled` · `ThemeDressing.Disabled` · `OcclusionReveal.Disabled` · `UnitSilhouette.Disabled` · `BaseRoleField.Disabled`.
 - **렌더 기반**: 셰이더 `Naval/LowPoly`(`Art/Shaders/NavalLowPoly.shader` — 화면 미분 면 법선 · 면마다 명도 흔들림 · 정점 색 R 바람 · 지형 띠(젖은 모래 · 모래 · 풀 2색 · 절벽 — 높이와 경사) · 밤 발광 `ENV_Lamp` · 늘 발광 `ENV_Flare` · 가림 디더 · 스텐실 128). 원본 재질 `Resources/LowPoly/MAT_LowPolyBase · Terrain`(셰이더가 빌드에 들어가게). `World/SeaTheme`(해역별 팔레트 칸 색 · 지형 띠 · 물 3색 — 코드 표) · `World/LowPolyMaterials`(재질 이름 = 팔레트 칸 → 테마별 공유 재질, `IslandField`가 섬을 만들 때마다 `Apply`, 칸 없는 이름은 그대로 두고 `Unmapped`에 모음) · `LowPolyGlobals`(바람 `_NavalWind` · 밤 `_NavalNight`).
 - **군도 장식** (`World/ThemeDressing`, `IslandField.Generate`의 섬마다): 절차형 녹색 섬 · 모래섬 키트에 야자(`NAT_Palm_LP` 1~3, 남쪽부터 — 기존 `NAT_Palm_A/B`는 테마가 켜지면 놓지 않되 난수는 그대로 소비), 해안 맹그로브 2~4, 반경 10m 넘는 녹색 섬 18%에 수상 마을(`NAT_StiltVillage` — 남쪽 해안, `ShoreConnection`을 `PlaceAnchored`와 같은 계산으로 해안에 대고, 수면 위만 재는 `DryClear`, 섬 층 판정 상자 = 함선이 못 뚫음), 작은 배 25% · 통발 30%, 물속 산호 3~6 · 모래 물결 1~2(층 29).
 - **수중 투영** (`View/SeabedProjection`): 바다가 불투명이라 물속 층(29)을 함선 둘레 256m 직교 카메라로 찍어(1024², 꺼 둔 카메라를 `Render()` — 32m 벗어나거나 섬 수가 바뀔 때만) `Naval/Ocean`이 물빛에 곱해 흐리게(0.42) 섞는다. 주 카메라는 층 29를 그리지 않는다.
@@ -468,6 +468,20 @@ ECS 미사용, 외부 유료 플러그인 미사용.
   - 연료: 부수면 유폭 — 반경 15m 적 진영 수상 표적에 60 피해(`DamageSource.CookOff`), `FirePoint` 3곳 불길.
   - 부서지면 `_Ruin`(붉은 표시 없음) + 그을린 받침 + `_Debris` 2~3개, 40초 연기(`RuinSmoke`).
 - **검사** `-lowPolyOnly`(`Dev/CombatVerificationRunner.LowPoly.cs`): 테마 재질 교체(칸이 있는데 안 바뀐 렌더러 0) · 장식 수 · 야자 실제 높이(5.2m 요청) · 높이 예산 위반 0 · 수상 마을 연결점/판정 상자 · 물속 투영 찍힌 칸 · 가림 대상 · 실루엣(탐지 여부와 일치, 14m 벽 뒤 기함 화소 켬/끔 차이) · 기지 역할(자리 · 표적 등록 · 레이더 회전 · 사거리 ×1.2 · 증원 ×1.15 · 연료 유폭 · 잔해 · 표적 재질이 디더 대상 아님) · 테마를 끈 해역은 그대로. 캡처 `lowpoly_*`.
+
+### 로우폴리 환경 D — 좁은 수로 (2026-12-06, 계획 9-2 D · 모델 `Resources/Environment/LowPoly/D`)
+- **켜진 범위**: `SeaTheme.Enabled = {군도, 좁은 수로}`. 수로 팔레트(시안 2번 — 짙은 침엽수 잎 · 회색 층암)는 `SeaTheme` 수로 표의 `Slots`. 기슭 · 물길 바위섬 · 바위 곶이 `LowPolyMaterials`로 바뀌고, 가림 투명화 · 실루엣 · 수중 투영도 수로에서 켜진다(실루엣은 카메라 쪽 기슭 뒤 유닛에 쓸모). 군항(`HarborBuilder`)은 아직 예전 재질 — G 단계.
+- **기슭 단면** (`World/IslandBuilder.BankTheme.cs`, `BankSurface`가 테마일 때만 — 겉모습만, 판정 상자 · 해안선 · 해안포대 · 관측소 자리는 그대로):
+  - 양쪽 기슭 해변(2.5m) 뒤 **도로 단** 6.5m(높이 0.4m 평지). 한쪽은 도로, 다른 쪽은 철로(`RoadSide(seed)`).
+  - **카메라 쪽 기슭**(물이 북쪽 — `CameraSideBank`: 물 쪽 방향 z > 0.3): 물가 12m 안 6m 상한, 그 뒤 1m마다 +0.8m(D4).
+  - **앞면 기슭**(그 반대 — 북쪽 · 동서 기슭): 높이 8m 넘는 곳은 단 뒤 **오목한 절벽 띠**(v 2.5 → 4.5에서 0.08h → 6.5에서 0.5h → 턱 9에서 0.56h → 20에서 h). 오목해야 곧은 절벽 판을 아래 · 위 끝을 땅에 묻고 세워도 가운데가 보인다.
+  - 꺾임점이 곧도록 물가 16m 안은 열 흔들기를 끄고, 열 표를 테마용(`BankColumnsCliff` · `BankColumnsCamera`)으로 바꾼다.
+  - 군항 만 쪽(만 입구 38m 앞 → 22m 앞)은 서서히 예전 단면 · 장식 없음(`BankThemeWeight` — 군항이 열릴 때 다시 만드는 구간 안에서만 바뀌어 이음매가 안 생긴다).
+- **기슭 장식** (구간 40m · 한쪽마다, 시드 = 판 시드 · 구간 · 쪽): 도로/철로 10m 조각 4개(해안선을 따라 끝점끼리 잇고 끝점 거리만큼 늘림), 항로 표지(구간마다 양안 번갈아 — 물길 왼쪽 좌현 녹 · 오른쪽 우현 흰색, 물가 3.5m 앞 물속, 밤 깜박임 등불), 침엽수 묶음 2~3(물가 12m · 절벽 쪽은 16.5m 넘게 안쪽, 경사 37° 안, 높이 예산), 절벽 면 1~2(앞면 기슭 · 높이 8m 넘음, 판 A/B/C는 절벽 높이로 골라 1.3~1.4배), 옛 요새(4구간마다 1, 쪽 번갈아, 평평한 곳 · 바다를 봄, 35% 폐허). 테마일 때 예전 원뿔 나무는 놓지 않는다.
+- **절벽 면 판 놓기**: 가져온 FBX는 요청서와 달리 **판 아래 줄(바다 쪽)이 모델 −Z**에 있다 → 꼭짓점에서 아래 줄 · 위 줄을 재서 아래 줄이 바다 쪽이 되게 180° 돌리고, 아래 앞 끝을 단 끝(땅속 0.15m) · 위 줄을 턱 땅속 0.35m에 맞춰 X축으로 눕히고 높이 · 깊이를 같은 배율로(폭은 0.9~1.25배). 해안선 접선에 맞춰 돈다. 옛 요새도 성가퀴가 −Z라 180° 더 돌린다(다른 D 모델은 대칭).
+- **바위 곶** (`NAT_FjordSpit`, `IslandField.Generate`): 수로 테마에서 물길 바위섬 45%(`SpitChance`, 난수는 수로에서 안 쓰던 키트 난수)를 길이 18m 곶으로 — 긴 쪽을 물길 방향 ±20°로, 축척 0.85~1.2, 판정 = 메시 볼록 콜라이더(섬 층), 수면 윤곽 = 수면 위 꼭짓점 볼록 껍질, 해안 반경 = 타원, 간격 판정 반경 = 반 길이. 절벽 면 · 곶 FBX는 Read/Write 켬(꼭짓점 · 메시 콜라이더).
+- **D5 흰 항로 부표**: 테마 해역(군도 · 수로)에서 해안 짝 부표의 빨강을 테마 흰 칸으로(몸통 재질 · 등불 색, `IslandBuilder.WhitenRed`).
+- **검사** `-straitThemeOnly`(`Dev/CombatVerificationRunner.LowPolyStrait.cs`): 동서 물길 · 시드 3개 — 기슭 재질 교체 · 장식 수 · 카메라 쪽 물가 12m 안 꼭짓점 ≤ 6m · 절벽 면(물 쪽 · 위 테두리 뜬 꼭짓점 ≤ 25% · 땅 위로 보이는 몫 ≥ 40% — 기슭 메시에 잠시 메시 콜라이더를 붙여 레이로 잼) · 도로 이음 간격 · 항로 표지(번갈아 · 붉은색 없음 · 등불) · 바위 곶(판정 · 방향) · 높이 예산 · D5 · 테마를 끄면 예전 그대로. 캡처 `strait_theme_*`(전투 화면은 ±50m만 보여 기함을 각 기슭 20m 앞으로 옮겨 찍음).
 
 ### 화면 설정 · 접근성 · 전투 가독성 (2026-10-11 점검 U04~U06 · G01~G03 · B07)
 - **설정 › 화면**(`HUDView.Display.cs`, 값은 `Core/DisplaySettings`): 화면 모드(테두리 없는 전체 화면/전용 전체 화면/창) · 해상도 — 바꾸면 바로 적용하고 **15초 안에 [유지]가 없으면 되돌림**. 수직 동기화 · 프레임 제한(30/60/120/144/무제한) · 그래픽 품질 · **UI 크기 100/115/130%**(캔버스 기준 해상도 1920×1080 ÷ 배율, 화면 비율이 달라도 잘리지 않게 `Expand` 맞춤 — 예전 가로 맞춤은 21:9에서 세로가 810으로 줄었다) · **번쩍임 줄이기**(선체 위험 테두리 맥박 없음·피격 번쩍임/폭발 점광/섬광 입자 35%) · **적아 표식** 켜기/끄기. 저장한 적이 없으면 지금 동작 그대로(프레임 제한 없음, 품질 단계의 수직 동기화).
@@ -1116,6 +1130,7 @@ WWII         NavalWw2Builder(패치 B 프리팹·데이터·규칙 집합, Naval
 
 | 날짜 | 변경 | 이유 |
 |---|---|---|
+| 2026-12-06 | **로우폴리 환경 D(좁은 수로) 연결**(계획 9-3 ②): 수로 테마 켬 · 기슭 단면(도로 단 · 카메라 쪽 물가 6m 상한 D4 · 앞면 기슭 오목 절벽 띠) · 기슭 장식(도로/철로 · 항로 표지 좌현 녹/우현 흰 · 침엽수 · 절벽 면 · 옛 요새) · 물길 바위 곶(`NAT_FjordSpit`) · 흰 항로 부표(D5). 가져온 FBX는 판 아래 줄 · 요새 성가퀴가 −Z(요청서는 +Z)라 꼭짓점으로 재서 돌림. 검사 `-straitThemeOnly` 새로 | 사용자: 수로 연결 작업 진행 |
 | 2026-12-05 | **단위 테스트 · 전체 회귀**: EditMode 단위 테스트 32개(`Editor/Tests` — 함급 배율 · 성장 카드 · 탄창 반올림 · Lv3 특화 · 경험치 · 저장 읽기, asmdef 분리 없이), `RunSave.TryRead` public. 전체 회귀(기본 + 따로 도는 검사 82종) 81/83 통과 — 실패 2개는 검사 기준: `-combatFxOnly` 현측등 간격 기준을 선체 폭 → 함교 지붕 폭(0.3m 넘게)으로, `-bundleDOnly` 호위 이탈 "보상 없음"을 선체가 늘지만 않으면으로(그사이 피격) — 고친 뒤 둘 다 통과 | 사용자: 전체 회귀 · 순수 로직 단위 테스트(가벼운 방식) |
 | 2026-12-05 | **항해등 자리 · 크기**: 현측등(좌 빨강 · 우 초록)을 함교 지붕 좌우 끝에, 선미등을 마스트 기둥 뒷면 바로 뒤 지붕 위에 세운다(예전엔 선체 상자 기준이라 허공에 떠 보임). 크기 `NavLights.BulbSize` 0.13 → 0.156(+20%). 지붕 · 마스트는 부품 이름(Bridge · Wheelhouse · Roof / Mast · RadarPivot — Cabinet 제외)이나 부모 이름(재질별로 합친 플레이어 `MOD_Bridge_*`)으로 찾고, 실제 높이는 배 높이 지도(`View/ShipHeightProbe` — 셰이더 `Hidden/Naval/HeightProbe`, 재질 `Resources/LowPoly/MAT_HeightProbe`, 위에서 그린 8cm 칸, 같은 적 프리팹끼리 공유)로 읽는다: 함교 상자 안 가장 높은 넓은 평면 = 지붕, 그 위로 솟은 가장 높은 것 = 마스트. 검사 `-dayNightOnly`에 기함 지붕 · 마스트 찾음, 캡처 `night_navlight_flagship · escort · missileboat` | 사용자: 항해등이 도깨비불처럼 공중에 떠 불안정 — 함수 쪽은 함교 위, 함미 쪽은 마스트 뒤, 20% 크게 |
 | 2026-12-05 | **로우폴리 환경 M1(군도) 연결**(계획 9장 9-3 ①): Codex 납품 B~G · H 모델을 `Resources/Environment/LowPoly/`로 · `Naval/LowPoly` 셰이더 · `SeaTheme` · `LowPolyMaterials` · 군도 장식(`ThemeDressing` — 야자 · 맹그로브 · 수상 마을 · 작은 배 · 통발 · 산호 · 모래 물결) · 수중 투영(`SeabedProjection`) · 높이 예산(`PlacementRules`) · 가림 디더(`OcclusionReveal`) · 가려진 유닛 실루엣(`UnitSilhouette` — 코드로 넣는 URP 패스, 스텐실) · 기지 역할 레이더 · 연료(`BaseRoleStructure` · `BaseRoleField`). 다른 해역은 예전 그대로. 검사 `-lowPolyOnly` 새로, `-envOnly` · `-baseIslandsOnly` · `-perfOnly` 확인 | 사용자 |
