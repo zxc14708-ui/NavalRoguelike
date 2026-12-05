@@ -92,7 +92,7 @@ namespace Game.Enemies
             if (_raising || AttackTimer > 0f || PlayerConcealed || PlayerBehindIsland) return;
             Vector3 d = Player.position - transform.position; d.y = 0f;
             float dist = d.magnitude;
-            if (dist < minFireRange || dist > Definition.PreferredRange) return;
+            if (dist < minFireRange || dist > Definition.PreferredRange * BaseRoleStructure.BatteryRangeMultiplier(transform.position)) return;   // 기지 레이더 관측 +20%(2026-12-05)
             if (Definition.MissilePrefab == null) { AttackTimer = Definition.AttackCooldown; return; }
             if (!weapon.IsAimedAt(flat)) return;
 

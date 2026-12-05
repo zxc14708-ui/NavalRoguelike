@@ -586,8 +586,12 @@ namespace Game.World
             float a0 = (float)rng.NextDouble() * Mathf.PI * 2f;
             Vector3 At(float a, float frac) { float r = Sample(s.Plateau, a) * frac; return new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r); }
             int palms = 1 + (rng.NextDouble() < 0.6 ? 1 : 0);
+            // 군도 테마(2026-12-05): 야자수는 ThemeDressing이 높이 예산을 지켜 로우폴리 야자수로 놓는다(난수는 그대로 쓴다)
             for (int i = 0; i < palms; i++)
-                PlaceKitModel(root, Nat + (i == 0 ? "NAT_Palm_A" : "NAT_Palm_B"), At(a0 + i * 0.9f, 0.35f), (float)rng.NextDouble() * 360f, Range(rng, 0.9f, 1.15f));
+            {
+                float yaw = (float)rng.NextDouble() * 360f, size = Range(rng, 0.9f, 1.15f);
+                if (!ThemeDressing.Active) PlaceKitModel(root, Nat + (i == 0 ? "NAT_Palm_A" : "NAT_Palm_B"), At(a0 + i * 0.9f, 0.35f), yaw, size);
+            }
             PlaceKitModel(root, Nat + "NAT_CastawayTent", At(a0 + Mathf.PI, 0.3f), (float)rng.NextDouble() * 360f);
             PlaceKitModel(root, Nat + "NAT_CampfireCold", At(a0 + Mathf.PI * 0.75f, 0.25f), (float)rng.NextDouble() * 360f);
             PlaceKitModel(root, Nat + "NAT_Driftwood", At(a0 + Mathf.PI * 1.4f, 0.75f), (float)rng.NextDouble() * 360f);
@@ -641,7 +645,11 @@ namespace Game.World
             }
             if (info.Art != null) return;   // Codex 모델 섬은 자체 장식이 있다
             if (rng.NextDouble() < 0.55 && Ground(a0, 0.4f, out var palm))
-                PlaceKitModel(root, Nat + (rng.NextDouble() < 0.5 ? "NAT_Palm_A" : "NAT_Palm_B"), palm + Vector3.down * 0.1f, (float)rng.NextDouble() * 360f, Range(rng, 0.9f, 1.2f));
+            {
+                string model = rng.NextDouble() < 0.5 ? "NAT_Palm_A" : "NAT_Palm_B";
+                float yaw = (float)rng.NextDouble() * 360f, size = Range(rng, 0.9f, 1.2f);
+                if (!ThemeDressing.Active) PlaceKitModel(root, Nat + model, palm + Vector3.down * 0.1f, yaw, size);   // 군도 테마는 ThemeDressing이 대신
+            }
             if (rng.NextDouble() < 0.3 && Ground(a0 + 1.4f, 0.45f, out var tent))
             {
                 PlaceKitModel(root, Nat + "NAT_CastawayTent", tent, (float)rng.NextDouble() * 360f);

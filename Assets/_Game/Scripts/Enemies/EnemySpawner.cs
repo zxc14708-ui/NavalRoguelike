@@ -92,7 +92,7 @@ namespace Game.Enemies
             if (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) return;
             if (_alive.Count >= _round.MaxAlive) return;
 
-            _accumulator += _round.SpawnRate * Time.deltaTime;
+            _accumulator += _round.SpawnRate / BaseRoleStructure.ReinforceInterval * Time.deltaTime;   // 기지 레이더를 부수면 증원 간격 +15%(2026-12-05)
 
             while (_accumulator >= 1f && _alive.Count < _round.MaxAlive)
             {

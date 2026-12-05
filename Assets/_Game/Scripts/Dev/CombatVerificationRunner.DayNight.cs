@@ -298,16 +298,28 @@ namespace Game.Dev
                     int revealed = light != null ? light.Revealed : 0;
                     _report.AppendLine($"- 항해등: 고속정 {lamps?.Lit ?? 0}/{lamps?.Count ?? 0} 켜짐 · 기함 {shipLamps?.Lit ?? 0}/{shipLamps?.Count ?? 0} · 호위함 {escortLamps?.Lit ?? 0}/{escortLamps?.Count ?? 0}(등 간격 {escortSpread:0.0}m) · 반잠수정 {semiLamps?.Count ?? 0}개(0이어야) · 탐조등 켬 {Yes(beamOn)} · 탐조등에 드러난 반잠수정 {revealed} · 드러남 {Yes(semi != null && semi.IsRevealed)}");
                     if (lamps == null || lamps.Lit != Game.View.NavLights.PerShip || (semiLamps != null && semiLamps.Count > 0) || shipLamps == null || shipLamps.Lit < Game.View.NavLights.PerShip) Fail("밤 항해등이 맞게 켜지지 않음");
-                    if (fleet != null && (escortLamps == null || escortLamps.Lit != Game.View.NavLights.PerShip || escortSpread < 1f)) Fail("아군 호위함 항해등이 없거나 한곳에 뭉침");
+                    if (fleet != null && (escortLamps == null || escortLamps.Lit != Game.View.NavLights.PerShip || escortSpread < 0.5f)) Fail("아군 호위함 항해등이 없거나 한곳에 뭉침");   // 2026-12-05: 현측등이 함교 지붕 좌우 끝 — 간격 = 지붕 폭
                     if (!beamOn || semi == null || !semi.IsRevealed) Fail("탐조등이 켜지지 않거나 빛 안 반잠수정이 드러나지 않음");
                     // 2026-11-21: 항해등 횃불 모양(네모 머리 + 막대) · 실제 광원(가까운 24개)
                     bool torch = shipLamps != null && shipLamps.GetComponentsInChildren<MeshFilter>().Any(f => f.name == "Night lamp" && f.sharedMesh != null && f.sharedMesh.name.StartsWith("Cube"));
+                    _report.AppendLine($"- 항해등 자리(2026-12-05 함교 지붕 좌우 · 마스트 뒤): 높이 지도 {Game.View.ShipHeightProbe.Captures}번 그림 · 머리 크기 {Game.View.NavLights.BulbSize:0.000}m");
                     _report.AppendLine($"- 항해등 모양 · 광원: 횃불(네모) {Yes(torch)} · 등불 광원 {Game.View.NightLampLights.LitCount}개 켜짐(등록 {Game.View.NightLampLights.Registered}, 최대 {Game.View.NightLampLights.MaxLights})");
                     if (!torch) Fail("항해등이 아직 둥근 구 모양");
                     if (Game.View.NightLampLights.LitCount < 1) Fail("밤인데 항해등 광원이 켜지지 않음");
+                    if (shipLamps != null)
+                    {
+                        // 2026-12-05: 기함(재질별로 합친 함교)도 지붕 · 마스트를 찾았는가 — 다시 달아 마지막 자리 기록을 읽는다
+                        Game.View.NavLights.Rebuild(ship.gameObject);
+                        shipLamps = ship.GetComponent<Game.View.NightLampSet>();
+                        _report.AppendLine($"- 기함 항해등 자리: 지붕 찾음 {Yes(Game.View.NavLights.LastRoofFound)} · 마스트 찾음 {Yes(Game.View.NavLights.LastColumnFound)} · {Game.View.NavLights.LastPlacement}");
+                        if (!Game.View.NavLights.LastRoofFound || !Game.View.NavLights.LastColumnFound) Fail("기함 항해등이 함교 지붕 · 마스트를 못 찾음(예전 선체 상자 자리로 감)");
+                    }
                     yield return ScreenShot("night_lights");
                     if (boats.Count > 0) yield return CloseShot("night_navlight_torch", boats[0].transform, 9f);
                     yield return CloseShot("night_navlight_flagship", ship.transform, 13f);
+                    if (escort != null) yield return CloseShot("night_navlight_escort", escort.transform, 10f);
+                    var mb = CombatDevTools.SpawnRing("ene_missileboat", 1, 26f, 120f);
+                    if (mb.Count > 0) { mb[0].DevFrozen = true; yield return new WaitForSeconds(0.3f); yield return CloseShot("night_navlight_missileboat", mb[0].transform, 11f); }
 
                     // 소노부이: 반경 안 잠수함 확정 접촉 · 갑판당 3개
                     var deckKey = new object();

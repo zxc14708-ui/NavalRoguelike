@@ -86,6 +86,7 @@ namespace Game.Dev
                 runner.ThreatOnly = System.Array.IndexOf(args, "-threatOnly") >= 0;
                 runner.GrowthOnly = System.Array.IndexOf(args, "-growthOnly") >= 0;
                 runner.EnvOnly = System.Array.IndexOf(args, "-envOnly") >= 0;
+                runner.LowPolyOnly = System.Array.IndexOf(args, "-lowPolyOnly") >= 0;   // 로우폴리 환경 M1(2026-12-05)
                 runner.VariantOnly = System.Array.IndexOf(args, "-variantOnly") >= 0;
                 runner.SupportOnly = System.Array.IndexOf(args, "-supportOnly") >= 0;
                 runner.IslandStuckOnly = System.Array.IndexOf(args, "-islandStuckOnly") >= 0;

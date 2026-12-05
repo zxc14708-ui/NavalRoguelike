@@ -95,6 +95,7 @@ namespace Game.World
             if (!_chunks.TryGetValue(key, out var list)) _chunks[key] = list = new List<IslandInfo>();
             var info = IslandBuilder.Build(center, radius, rocky, new System.Random(seed), transform);
             list.Add(info);
+            Themed(info);
             Physics.SyncTransforms();
             return info;
         }
@@ -106,6 +107,7 @@ namespace Game.World
             if (!_chunks.TryGetValue(key, out var list)) _chunks[key] = list = new List<IslandInfo>();
             var info = IslandBuilder.BuildKit(center, kind, new System.Random(seed), transform, scale, variant);
             if (info != null) list.Add(info);
+            Themed(info);
             Physics.SyncTransforms();
             return info;
         }
@@ -115,6 +117,7 @@ namespace Game.World
         {
             var info = PlaceAt(center, radius, rocky, seed);
             IslandBuilder.DressNature(info);
+            Themed(info);
             return info;
         }
 
@@ -271,6 +274,7 @@ namespace Game.World
                 list.Add(info);
                 if (sea?.Kind == SeaKind.Archipelago && !rocky && mainIsland == null) mainIsland = info;
             }
+            foreach (var info in list) { ThemeDressing.Dress(info); Themed(info); }
             return list;
         }
 
@@ -320,6 +324,7 @@ namespace Game.World
             if (!_chunks.TryGetValue(key, out var list)) _chunks[key] = list = new List<IslandInfo>();
             var info = IslandBuilder.BuildPlatform(center, large, armed, new System.Random(seed), transform);
             if (info != null) list.Add(info);
+            Themed(info);
             Physics.SyncTransforms();
             return info;
         }
@@ -330,6 +335,7 @@ namespace Game.World
             if (!_chunks.TryGetValue(key, out var list)) _chunks[key] = list = new List<IslandInfo>();
             var info = IslandBuilder.BuildSandbar(center, radius, new System.Random(seed), transform);
             list.Add(info);
+            Themed(info);
             return info;
         }
 
@@ -344,6 +350,7 @@ namespace Game.World
             var info = IslandBuilder.BuildArt(center, art, 1f, rng, transform);
             if (dress) IslandBuilder.DressCoast(info, rng);
             list.Add(info);
+            Themed(info);
             Physics.SyncTransforms();
             return info;
         }
@@ -382,6 +389,12 @@ namespace Game.World
         }
 
         private static float Horizontal(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+
+        /// <summary>로우폴리 해역 테마(2026-12-05): 섬 · 소품 재질을 지금 해역 팔레트로(테마가 꺼진 해역이면 그대로).</summary>
+        private static void Themed(IslandInfo info)
+        {
+            if (info?.Root != null) LowPolyMaterials.Apply(info.Root);
+        }
 
         private static void Remove(IslandInfo info)
         {

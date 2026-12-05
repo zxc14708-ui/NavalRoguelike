@@ -104,6 +104,12 @@ Shader "Naval/Ocean"
         float4 _NavalShoreRect;   // xy = 무늬 최소 xz, zw = 1/크기
         float _NavalShoreFx;
 
+        // 수중 투영(2026-12-05, SeabedProjection): 물속 장식 층을 위에서 찍은 색(rgb) · 덮임(a)
+        TEXTURE2D(_NavalSeabedTex);
+        SAMPLER(sampler_NavalSeabedTex);
+        float4 _NavalSeabedRect;  // xy = 최소 xz, zw = 1/크기
+        float _NavalSeabedOn;
+
         // 정수 해시: 먼 좌표에서도 무늬가 뭉개지지 않는다
         float Hash21(float2 p)
         {
@@ -138,6 +144,8 @@ Shader "Naval/Ocean"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            // 실루엣(V4): 바다가 맨 앞이면 로우폴리 환경 비트(128)를 지운다 — 물속 선체가 실루엣으로 나오지 않게
+            Stencil { Ref 0 WriteMask 128 Comp Always Pass Replace }
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -299,6 +307,17 @@ Shader "Naval/Ocean"
                     float c2 = ValueNoise(cuv * 1.31 - float2(t * 0.14, -t * 0.17));
                     float caustic = pow(saturate(1.0 - abs(c1 - c2) * 7.0), 5.0);
                     water += caustic * shallow * shallow * shallow * _Caustics * 0.22 * (0.4 + 0.6 * cloud) * light.shadowAttenuation;
+                }
+
+                // --- 수중 투영(2026-12-05): 산호 · 모래 물결이 물빛 아래로 비친다(물결로 조금 일렁임)
+                if (_NavalSeabedOn > 0.5)
+                {
+                    float2 buv = (xz - _NavalSeabedRect.xy) * _NavalSeabedRect.zw + n.xz * 0.0025;
+                    if (all(buv > 0.0) && all(buv < 1.0))
+                    {
+                        half4 bed = SAMPLE_TEXTURE2D(_NavalSeabedTex, sampler_NavalSeabedTex, buv);
+                        water = lerp(water, bed.rgb * water * 1.9 * (0.82 + 0.18 * nl), saturate(bed.a) * 0.42);   // 물빛을 곱해 흐리게(모래톱 · 땅으로 읽히지 않게)
+                    }
                 }
 
                 // --- 하늘 반사(프레넬): 수평선 쪽은 밝고 위로 갈수록 짙은 하늘 + 비친 구름

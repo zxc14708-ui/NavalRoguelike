@@ -21,7 +21,7 @@
 | `Docs/` | `LIVE_STARTING_SHIPS.md` · `STARTING_SHIP_DESIGN.md` | 시작 함선 설계 · 남은 결정(S01 · S02) |
 | `Docs/` | `BLOCK_SPEC_SHIP_CLASS_PLAN_2026-12-03.md` | 블록 Lv3 특화 · 함급 배율 · 무장 제한 기획(12-03 추천안 결정 · 구현 · 정식 모델 8종 연결) — Codex 요청 `CODEX_MODEL_REQUESTS_BLOCK_SPEC_2026-12-03.md` |
 | `Docs/` | `CODEX_MODEL_REQUESTS_STRAIT_OP_2026-12-01.md` · `SIGNATURE_SKILL_LOADOUT_PLAN_2026-12-01.md` | 2스테이지 관측소 모델 요청 · 함종별 스킬 선택 출항 기획(결정 대기) |
-| `Docs/` | `LOWPOLY_ENV_PLAN_2026-12-03.md` · `CODEX_MODEL_REQUESTS_LOWPOLY_ENV_2026-12-03.md` | 로우폴리 환경 · 해역 테마 · 밀도 기획(계획만 · C안 결정) · Codex 요청(납품 대기) |
+| `Docs/` | `LOWPOLY_ENV_PLAN_2026-12-03.md` · `CODEX_MODEL_REQUESTS_LOWPOLY_ENV_2026-12-03.md` | 로우폴리 환경 · 해역 테마 · 밀도 기획(C안) · Codex 요청 A~H(납품 완료 · 연결 중 — M1 군도 연결됨, 9장) |
 | `Docs/` | `GITHUB_REFERENCES.md` | 외부 코드 참고 목록 |
 | `Docs/WWII/` | `WWII_TRANSITION_PLAN.md` · `WWII_PATCH_A_DESIGN.md` · `patch-a-content-map.json` | WWII 모드 계획 · 설계 |
 | `Docs/archive/` | `TASKFORCE_HANDOFF.md` · `GAME_AUDIT_2026-10-11.md` · `BRIDGE_MODEL_REWORK.md` | 끝난 인수인계 · 점검 기록(점검 번호 O03 등은 여기) |

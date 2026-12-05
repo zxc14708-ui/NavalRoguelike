@@ -248,6 +248,13 @@ namespace Game.Dev
                 Finish();
                 yield break;
             }
+            if (LowPolyOnly)
+            {
+                yield return LowPolyCheck();
+                SaveLog("lowpoly");
+                Finish();
+                yield break;
+            }
             if (FormationOnly)
             {
                 yield return FormationCheck();

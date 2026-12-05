@@ -221,10 +221,10 @@ namespace Game.View
     {
         public static readonly Color Port = new(1f, 0.12f, 0.08f), Starboard = new(0.15f, 1f, 0.3f), Mast = new(1f, 0.95f, 0.85f);
         /// <summary>
-        /// 등 머리 크기 기준(m). 2026-11-22 사용자: 배에 비해 너무 크다(0.45 → 25% 수준) — 0.13(머리 약 7cm × 8cm, 막대 포함 높이 약 20cm).
-        /// 밤에는 빛나는 색과 실제 점광원으로 읽힌다. 돛대등 0.9배, 선미등 SternRatio.
+        /// 등 머리 크기 기준(m). 2026-11-22 사용자: 배에 비해 너무 크다(0.45 → 25% 수준) — 0.13.
+        /// 2026-12-05 사용자: 20% 키움 → 0.156(머리 약 8cm × 9cm, 막대 포함 높이 약 24cm). 돛대등 0.9배, 선미등 SternRatio.
         /// </summary>
-        public const float BulbSize = 0.13f;
+        public const float BulbSize = 0.156f;
 
         /// <summary>
         /// 선미등 크기(현측등 대비). 2026-11-16 사용자 요청으로 7.5%(그때 현측등 0.45 → 선미등 머리 약 1.7cm)였는데,
@@ -308,13 +308,137 @@ namespace Game.View
             Vector3 A(Vector3 shipLocal) => anchor != null ? toAnchor.MultiplyPoint3x4(shipLocal) : shipLocal;
 
             float inset = size * 0.25f;   // 막대가 뱃전 위에 서게(바깥 허공 말고)
-            float sideZ = midZ + (max.z - min.z) * 0.1f;
-            set.Add(A(new Vector3(min.x + inset, deckY + lift, sideZ)), Port, size, torch, 5f * reach, anchor);
-            set.Add(A(new Vector3(max.x - inset, deckY + lift, sideZ)), Starboard, size, torch, 5f * reach, anchor);
+
+            // 2026-12-05 사용자: 등이 도깨비불처럼 공중에 떠 보인다 — 현측등(함수 쪽 좌 · 우)은 함교 지붕 위 좌우 끝에,
+            // 선미등은 마스트 기둥 뒷면에 붙인다. 부품 이름(Bridge · Wheelhouse · DeckHouse · Cabin · Roof / Mast · RadarPivot)으로 찾고,
+            // 이름이 없는 한 덩어리 모델은 레이더 · 마스트 받침 높이를 지붕으로 본다. 둘 다 없으면 예전 자리(선체 상자).
+            FindUpperworks(ship.transform, mfs, inv, out var roof, out var column);
+            // 실제 표면 높이(위에서 그린 높이 지도) — 등 막대 밑이 늘 무언가 위에 선다. 적 배는 같은 프리팹끼리 결과를 나눠 쓴다
+            var probe = ShipHeightProbe.Capture(ship, min, max, ship.GetComponent<Game.Enemies.EnemyController>() != null);
+            LastProbe = probe != null;
+            float sideZ = midZ + (max.z - min.z) * 0.1f, sideY = deckY, sideL = min.x + inset, sideR = max.x - inset;
+            float centerX = (min.x + max.x) * 0.5f, roofY = float.NaN;
+            bool columnFromProbe = false;
+            if (roof.HasValue)
+            {
+                var r = roof.Value;
+                sideZ = r.center.z; centerX = r.center.x; roofY = r.max.y; sideL = r.min.x + inset; sideR = r.max.x - inset;
+                if (probe != null)
+                {
+                    // 함교 상자 안 가장 높은 넓은 평면 = 지붕(재질별로 합친 함교는 상자 꼭대기가 레이더 꼭대기라 그대로 못 쓴다)
+                    float minY = r.min.y + (r.max.y - r.min.y) * 0.3f;
+                    if (probe.Plateau(r.min.x, r.max.x, r.min.z, r.max.z, minY, out var lv, out var pcx, out var pcz)) { roofY = lv; centerX = pcx; sideZ = pcz; }
+                    // 이름 붙은 마스트가 없으면 지붕 위로 솟은 가장 높은 것(레이더 · 돛대 기둥)
+                    if (!column.HasValue && probe.Column(r.min.x, r.max.x, r.min.z, r.max.z, roofY, size * 3f, out var top))
+                    {
+                        float back = probe.BackFace(top.x, top.z, roofY + size * 0.5f);
+                        var cb = new Bounds();
+                        cb.SetMinMax(new Vector3(top.x - probe.Cell, roofY, back), new Vector3(top.x + probe.Cell, top.y, top.z));
+                        column = cb;
+                        columnFromProbe = true;
+                        topPoint = top;
+                    }
+                }
+            }
+            else if (column.HasValue)
+            {
+                var c = column.Value;
+                sideZ = c.center.z; centerX = c.center.x;
+                float half = Mathf.Max(c.extents.x + size * 0.5f, (max.x - min.x) * 0.5f * 0.35f);
+                sideL = c.center.x - half; sideR = c.center.x + half;
+                roofY = c.min.y;
+                // 기둥(레이더 머리 · 돛대) 바로 옆 표면이 지붕
+                if (probe != null)
+                {
+                    float beside = c.extents.x + 0.15f;
+                    float hy = Mathf.Max(probe.At(c.center.x - beside, sideZ), probe.At(c.center.x + beside, sideZ));
+                    if (hy > ShipHeightProbe.Empty * 0.5f) roofY = hy;
+                }
+            }
+            if (!float.IsNaN(roofY))
+            {
+                sideY = roofY;
+                if (probe != null)
+                {
+                    // 지붕 높이(−12cm까지)가 이어지는 데까지 좌우로 — 그 끝에서 머리 반 폭 안쪽
+                    float floorY = roofY - 0.12f, edgeIn = size * 0.35f;
+                    float l = probe.Edge(centerX, sideZ, floorY, -1), rr = probe.Edge(centerX, sideZ, floorY, +1);
+                    if (rr - l > edgeIn * 4f) { sideL = l + edgeIn; sideR = rr - edgeIn; }
+                }
+            }
+            sideL = Mathf.Max(sideL, min.x + inset); sideR = Mathf.Min(sideR, max.x - inset);
+            float yL = sideY, yR = sideY;
+            if (probe != null)
+            {
+                float hl = probe.At(sideL, sideZ, size * 0.2f), hr = probe.At(sideR, sideZ, size * 0.2f);
+                if (hl > ShipHeightProbe.Empty * 0.5f) yL = hl;
+                if (hr > ShipHeightProbe.Empty * 0.5f) yR = hr;
+            }
+            set.Add(A(new Vector3(sideL, yL + lift, sideZ)), Port, size, torch, 5f * reach, anchor);
+            set.Add(A(new Vector3(sideR, yR + lift, sideZ)), Starboard, size, torch, 5f * reach, anchor);
             set.Add(A(new Vector3(topPoint.x, topPoint.y + lift * 0.9f, topPoint.z)), Mast, size * 0.9f, torch, 6f * reach, anchor);
-            set.Add(A(new Vector3((min.x + max.x) * 0.5f, deckY + lift * SternRatio, min.z + inset)), Mast, size * SternRatio, torch, 2.5f, anchor);
+            float stern = size * SternRatio;
+            LastRoofFound = !float.IsNaN(roofY); LastColumnFound = column.HasValue;
+            LastPlacement = $"지붕 {(roof.HasValue ? roof.Value.ToString("0.00") : "없음")} 높이 {roofY:0.00} · 기둥 {(column.HasValue ? column.Value.ToString("0.00") : "없음")}{(columnFromProbe ? "(높이 지도)" : "")} · 좌 ({sideL:0.00},{yL:0.00},{sideZ:0.00}) 우 ({sideR:0.00},{yR:0.00}) · 꼭대기 {topPoint:0.00}";
+            if (column.HasValue)
+            {
+                // 마스트 뒷면에 머리 앞면이 닿게(머리 깊이 0.5 × 크기). 막대 밑 = 그 바로 뒤 실제 표면(한 칸 더 뒤를 재야 기둥 자체를 안 잰다)
+                var c = column.Value;
+                float sz = c.min.z - stern * 0.25f, footY = !float.IsNaN(roofY) ? roofY : c.min.y;
+                if (probe != null) { float hy = probe.At(c.center.x, sz - stern * 0.25f - probe.Cell); if (hy > ShipHeightProbe.Empty * 0.5f) footY = hy; }
+                else if (roof.HasValue) footY = Mathf.Max(footY, roof.Value.max.y);
+                set.Add(A(new Vector3(c.center.x, footY + lift * SternRatio, sz)), Mast, stern, torch, 2.5f, anchor);
+            }
+            else set.Add(A(new Vector3((min.x + max.x) * 0.5f, deckY + lift * SternRatio, min.z + inset)), Mast, stern, torch, 2.5f, anchor);
             return set;
         }
+
+        /// <summary>검증용: 마지막으로 단 배가 높이 지도를 썼는가.</summary>
+        public static bool LastProbe { get; private set; }
+        /// <summary>검증용: 마지막으로 단 배의 지붕 · 기둥 상자와 현측등 자리(배 자기 좌표).</summary>
+        public static string LastPlacement { get; private set; } = "";
+        public static bool LastRoofFound { get; private set; }
+        public static bool LastColumnFound { get; private set; }
+
+        private static bool Has(string n, string part) => n.IndexOf(part, System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+        /// <summary>함교 부품 이름인가. Cabin은 Cabinet(CIWS 손잡이 등)을 뺀다 — 2026-12-05 기함 현측등이 CIWS 손잡이 위로 갔다.</summary>
+        private static bool BridgeName(string n) => Has(n, "Bridge") || Has(n, "Wheelhouse") || Has(n, "DeckHouse") || Has(n, "Superstructure")
+                                                  || (Has(n, "Cabin") && !Has(n, "Cabinet"));
+
+        /// <summary>
+        /// 함교 지붕 상자 · 마스트 기둥 상자(배 자기 좌표). 지붕 = 이름에 Roof가 든 함교 부품(없으면 함교 부품 합 — 창 · 난간 · 레이더 · 마스트 제외).
+        /// 기둥 = 이름에 Mast가 든 부품 중 가장 높이가 긴 것(버팀 · 활대 · 안테나 제외), 없으면 RadarPivot · Radar 부품.
+        /// </summary>
+        private static void FindUpperworks(Transform root, MeshFilter[] mfs, Matrix4x4 inv, out Bounds? roof, out Bounds? column)
+        {
+            Bounds? roofOnly = null, bridge = null, mast = null, radar = null;
+            float mastH = -1f, radarH = -1f;
+            foreach (var mf in mfs)
+            {
+                if (mf == null || mf.sharedMesh == null || mf.name == "Night lamp" || !mf.TryGetComponent<MeshRenderer>(out _)) continue;
+                string n = mf.name;
+                var mb = mf.sharedMesh.bounds;
+                var m = inv * mf.transform.localToWorldMatrix;
+                var b = new Bounds(m.MultiplyPoint3x4(mb.center), Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                    b.Encapsulate(m.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))));
+                bool bridgePart = BridgeName(n);
+                // 재질별로 합친 함교(플레이어 MOD_Bridge_* 안 Merged_MAT_*)는 부모 이름으로
+                for (var t = mf.transform.parent; !bridgePart && t != null && t != root; t = t.parent) bridgePart = BridgeName(t.name);
+                bool fitting = Has(n, "Radar") || Has(n, "Mast") || Has(n, "Antenna") || Has(n, "Dome") || Has(n, "Array") || Has(n, "Light")
+                            || Has(n, "Rail") || Has(n, "Window") || Has(n, "Pane") || Has(n, "Door") || Has(n, "Wing") || Has(n, "Band");
+                if (bridgePart && Has(n, "Roof")) roofOnly = Grow(roofOnly, b);
+                else if (bridgePart && !fitting) bridge = Grow(bridge, b);
+                if (Has(n, "Mast") && !Has(n, "Brace") && !Has(n, "Yard") && !Has(n, "Whip") && !Has(n, "Scanner") && !Has(n, "Foot"))
+                { if (b.size.y > mastH) { mastH = b.size.y; mast = b; } }
+                else if ((Has(n, "RadarPivot") || Has(n, "Radar")) && !bridgePart && b.size.y > radarH) { radarH = b.size.y; radar = b; }
+            }
+            roof = roofOnly ?? bridge;
+            column = mast ?? radar;
+        }
+
+        private static Bounds? Grow(Bounds? a, Bounds b) { if (!a.HasValue) return b; var x = a.Value; x.Encapsulate(b); return x; }
 
         /// <summary>선체가 바뀐 배(기함 — 시작 함정 선택 · 정비)의 항해등을 지우고 새 선체에 맞게 다시 단다.</summary>
         public static NightLampSet Rebuild(GameObject ship, float scale = 1f)

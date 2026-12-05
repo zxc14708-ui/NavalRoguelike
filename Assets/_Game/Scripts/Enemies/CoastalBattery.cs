@@ -41,7 +41,7 @@ namespace Game.Enemies
         /// <summary>관측소 신호가 끊겼는가(스폰마다 초기화).</summary>
         public bool Blinded { get; private set; }
         public float EffectiveCooldown => Definition != null ? Definition.AttackCooldown * (Blinded ? BlindCooldown : 1f) : 0f;
-        public float EffectiveRange => Definition != null ? Definition.PreferredRange * (Blinded ? BlindRange : 1f) : 0f;
+        public float EffectiveRange => Definition != null ? Definition.PreferredRange * (Blinded ? BlindRange : 1f) * BaseRoleStructure.BatteryRangeMultiplier(transform.position) : 0f;   // 기지 레이더 관측 +20%(2026-12-05)
         public void SetBlinded(bool blinded) => Blinded = blinded;
 
         protected override bool LeavesWreck => false;

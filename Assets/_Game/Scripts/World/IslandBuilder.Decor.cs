@@ -160,7 +160,7 @@ namespace Game.World
         // ------------------------------------------------------------ 도구
 
         /// <summary>섬 root 기준 (x, z)에서 위로부터 이 섬의 땅을 찾는다(root 로컬 높이·법선).</summary>
-        private static bool Ground(Transform root, Vector3 local, out float y, out Vector3 normal)
+        internal static bool Ground(Transform root, Vector3 local, out float y, out Vector3 normal)
         {
             y = 0f; normal = Vector3.up;
             Vector3 from = root.TransformPoint(new Vector3(local.x, 30f, local.z));

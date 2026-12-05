@@ -1,6 +1,6 @@
 # 로우폴리 환경 · 해역 테마 · 밀도와 가시성 — 구현 계획 (2026-12-03)
 
-작성: Claude. **상태: 계획 확정 · 구현 대기(코드 변경 없음, 결정 D1~D7 확정 2026-12-04 — D7 = 해역별 적 도색 4-6)** — 다른 챗이 프로젝트 파일을 고치는 중이라 그 작업이 들어간 뒤 시작한다(7장 충돌 점검).
+작성: Claude. **상태: 계획 확정 · Codex 모델 A~H 납품 · 검수 완료(2026-12-05) · 게임 연결 대기(코드 변경 없음, 결정 D1~D7 확정 2026-12-04 — D7 = 해역별 적 도색 4-6)** — 다른 챗이 프로젝트 파일을 고치는 중이라 그 작업이 들어간 뒤 시작한다(7장 충돌 점검). **연결 작업 안내는 9장.**
 - 스타일: 사용자 결정 **C안 = 면 단위 명암 + 팔레트**. 시안 `ArtSource/LowPolyEnvMockup_v0/`(01 스타일 비교 · 02 해역 테마 · 03 상호작용 · 04 움직임 · 05 · 06 해역별 적 도색).
 - 분담: 모델은 Codex(`Docs/CODEX_MODEL_REQUESTS_LOWPOLY_ENV_2026-12-03.md`), 셰이더 · 배치 · 기능 · 검증은 Claude.
 - 이번 요청의 추가 목표: **맵 밀도를 높이되 플레이 중 가시성 문제가 생기지 않게**, **해역마다 테마가 분명히 드러나게**.
@@ -161,9 +161,14 @@
 
 **마스트 깃발**
 - 자리: 가장 높은 마스트 꼭대기 **위**에 짧은 깃대를 더 세우고 그 끝에 단다(`FlagPoint` = 마스트 꼭대기). 아래로 늘어뜨리면 마스트가 낮은 소형정은 깃발이 함교 속에 묻힌다(시안에서 확인). 마스트가 없는 소형정은 선미에 짧은 깃대(1.2m).
+- 높이: 깃발 **아래 끝**을 깃발이 차지하는 자리(깃대 앞 0.5m ~ 깃발 끝, 좌우 ±0.9m) 안 모든 형상의 최고점 + 0.12m에 둔다. 회전 레이더는 도는 반경까지 넣는다. 깃대는 그 높이까지 늘린다(0.9~2.5m). Codex H 1차 납품은 마스트 꼭대기에서 아래로 늘어뜨려 15척 모두 함교 · 마스트에 4~42% 묻혔고, 이 규칙으로 다시 놓으면 0%가 된다(2026-12-04 검사, `ArtSource/LowPolyEnvMockup_v0/flag_overlap_check.png` · `check_flag_overlap.py`). 게임 코드도 `sockets.json`의 `flag.bottom`을 쓰되, 값이 없으면 같은 규칙으로 직접 잰다.
 - 크기: 폭 = 배 길이의 13%(0.9~2.6m), 높이 = 폭의 0.62. 1080p 전투 화면에서 초계함급 48~50×22~32px(모양까지 읽힘), 소형정 16~19×10~12px(색 · 붉은 띠는 읽힘) — 시안 07 · 08 측정.
 - 무늬: 바탕 = 해역 상부 무늬색(어두운 쪽), 가운데 크림 문장, 깃대 쪽 세로띠 = 적 붉은색(`#CC2119`). 붉은 띠 덕분에 회색 계열인 수로 · 개방해역 세력도 깃발만 보고 적인 줄 안다.
 - 움직임: 정점 색 R(깃대 0 → 끝 1)로 셰이더 바람에 펄럭임(CPU 비용 없음). 방향은 배 진행의 반대(선미 쪽)로 고정 — 실제 바람 방향 계산은 하지 않는다.
+  - 공식(정점 셰이더, 깃발 로컬 축): 위상 φ = 2π(1.6·시간 − 1.3·R + 배마다 다른 값), 옆으로 = 0.16·폭·R·sin φ, 위아래 = 0.04·폭·R·sin(2φ+1) − 0.05·폭·R². 깃대 쪽은 R=0이라 움직이지 않는다. 시안 `ArtSource/LowPolyEnvMockup_v0/09_flag_wave.gif`(2026-12-05, `build_flag_wave.py`).
+  - 저폴리 칸(가로 6칸)이 접힌 면처럼 보여 스타일과 맞는다. 배 속도에 따라 진폭을 키우는 것은 선택(렌더러 속성 하나).
+  - **셰이더 규칙(2026-12-05 확정)**: 흔들림 값을 정점마다 바로 sin으로 계산하지 말고, **고정된 세로 칸 경계 7곳**(깃대에서 0 · 0.2 · 0.3625 · 0.525 · 0.6875 · 0.84375 · 1, R 기준)에서 계산해 그 사이를 직선으로 잇는다(칸 찾기 비교 6번). 바탕 정점은 모두 경계 위라 값이 같고, 칸 안쪽에 있는 문장 정점은 바탕 판과 같은 평면에 남아 묻히지 않는다. FBX의 정점 색 R은 선형 값(깃대에서 거리 ÷ 1.6) 그대로 유니티에 들어간다(Blender로 다시 읽으면 sRGB로 바뀌어 보이니 검사할 때 주의). 납품본 렌더 `10_flag_wave_delivered.gif`.
+  - **조건**: 깃발 문장이 바탕 위 0.005m에 떠 있는 따로 된 면이면, 바탕이 세로 칸 경계에서 접힐 때 문장 삼각형이 접는 선을 가로질러 바탕 속에 묻힌다(시안에서 확인). 문장 면을 세로 칸 경계선에서 잘라 두면 해결된다(시안 GIF는 이렇게 잘라 렌더함, 깃발 약 240삼각형) — Codex 요청 H 참고.
 
 **가시성 · 성능 규칙**
 - 선체와 물의 밝기 차이 ≥ 25%(시안: 군도 83% · 수로 62% · 개방 69% · 내해 81% — 모두 통과).
@@ -190,7 +195,7 @@
 | **P3 밀도 · 테마** | 3×3 장식 고리 · 인스턴싱 · 해역별 상징 요소 · 주변 움직임 | 예(B · D · E · F) — 오기 전엔 지금 소품으로 | 새: `ThemeDressing.cs` `DecorInstancer.cs` / 고침: `IslandField` `SeaLife` | `-visibilityOnly` `-perfOnly` |
 | **P4 움직임** | 움직임 관리자 · 바람 · 기지 경보 | 일부(Pivot 있는 모델) | 새: `AmbientMotion.cs` / 고침: `EnvironmentArt` `BaseSearchlight` | `-envOnly` 연속 캡처 |
 | **P5 상호작용** | 기지 역할 · 부술 수 있는 소품 · 이벤트 | 예(C) — 오기 전엔 임시 상자 | 새: `BaseRoleStructure.cs` `DestructibleProp.cs` / 고침: `Projectile` `Missile` `Explosions` `CoastalBatteryField` `EnemySpawner` `TargetingSystem` `FieldEventDirector` | `-baseIslandsOnly` + 새 검사 |
-| **P6 Codex 연결** | 납품마다 바꿔 끼우고 기록 | — | `Resources/Environment/...`(새 파일), `ARCHITECTURE.md` | 해당 검사 |
+| **P6 Codex 연결** | 납품마다 바꿔 끼우고 기록 — **A~H 납품 완료(2026-12-05), 연결 안내 9장** | — | `Resources/Environment/LowPoly/...`(새 폴더), `ARCHITECTURE.md` | 해당 검사 |
 | **P7 적 해역 도색**(4-6) | 1단계 색 · 깃발 · 상부 문장 → 2단계 무늬(P1 뒤) | 예(요청서 H — 깃발 · 문장 메시 · `sockets.json`) | 새: `RegionLivery.cs` `EnemyInsignia.cs` / 고침: `EnemyPaint` `EnemyController`(호출 한 줄) `HybridBattleshipBoss`(한 줄) `UI/CodexPreview`(한 줄) | 새 `-liveryOnly` · `-perfOnly` |
 
 **첫 마일스톤(M1, 사용자 플레이 확인)**: 군도 한 해역만 P1 + P2 + P3(지금 소품) + P5의 연료 · 레이더 2종(임시 모델). 느낌 · 가시성 · 성능을 본 뒤 나머지 해역으로.
@@ -236,3 +241,52 @@ P1 ~ P4는 위 전투 파일과 겹치지 않는다(월드 · 뷰 · 셰이더 �
 | D5 | 붉은 항로 부표 → 흰색(붉은색은 적 전용) | **확정** — 흰색으로 바꾼다 |
 | D6 | 밤 팔레트 따로 둘지 | **확정** — 따로 두지 않고 빛으로 |
 | D7 | 해역별 적 도색(2026-12-04 시안 05 · 06) | **확정** — 색 컨셉은 시안대로, 문장은 갑판이 아니라 **상부 구조물 옆벽 + 마스트 깃발**(4-6, 시안 07 · 08) |
+
+---
+
+## 9. 연결 작업 요청 — Codex 납품본을 게임에 넣기 (2026-12-05, Claude)
+
+**Codex 요청 A~H 전부 납품 · 검수 완료**(검수 기록: `Docs/CODEX_MODEL_REQUESTS_LOWPOLY_ENV_2026-12-03.md` 끝 "검수 결과" 절들). 이제 남은 것은 게임 코드 쪽 연결이다. 이 장은 그 작업을 맡는 쪽(코드 작업 채팅)이 바로 시작할 수 있게 모델별 연결 대상 · 규칙 · 주의점을 모은 것이다. 시작 전 7장대로 `git status`로 겹치는 파일을 확인한다.
+
+### 9-1. 납품 위치와 가져오기 규칙
+
+| 묶음 | 위치 | 내용 |
+|---|---|---|
+| 환경 62종(B~G) | `ArtSource/LowPolyEnv_v1/` | FBX · blend · `build*.py` · `verify.py` · **`manifest.json`**(모델마다 `name` `file` `theme` `heightClass` `tris` `bounds` `materials` `points` `snaps` `pivots` `collision` `notes`) · 미리보기 PNG |
+| 적 해역 표식(H) | `ArtSource/EnemyRegionLivery_v1/` | `FLAG_Enemy_<해역>` ×4 · `EMB_Side_<해역>` ×4 · `FLAG_Pole_Short` · **`sockets.json`**(적 15척) |
+
+- **게임 폴더**: 새 폴더 `Assets/_Game/Resources/Environment/LowPoly/<테마 글자>/`로 복사한다(B · C · D · E · F · G, H는 `.../LowPoly/Livery/`). 기존 `Environment/Military` · `Nature` · `Islands`의 FBX와 `.meta`는 덮어쓰지 않는다 — 바꿔 끼우기는 코드에서(`LowPolyMaterials` · 배치 함수).
+- **가져오기 설정**: 기존 환경 FBX와 같게(Scale Factor 1, Convert Units 끔). 법선은 Import(플랫으로 내보냄 — 셰이더도 화면 미분으로 면 법선을 다시 구한다). 정점 색은 **선형 값**이다(R = 바람 세기). 인스턴싱 · `StaticBatchingUtility`로 합칠 모델만 Read/Write.
+- **축**: manifest 좌표는 유니티 축(m). 방향이 있는 모델은 **바다 = 모델 +Z**(Blender +Y), 육지에 붙는 점 = 빈 노드 `ShoreConnection`. `IslandBuilder.PlaceAnchored`로 해안에 맞춰 돌린다. 대상: `NAT_StiltVillage` · `MIL_SubPen`(+`_Ruin`) · `IND_MooredTanker` · `ENV_BankRoad/Rail` · `HBR_Layout_*`.
+- **`collision`**: `solid` = 판정 있음(볼록 메시 또는 렌더러 범위 상자 — 지형은 Terrain 레이어 13), `none` = 판정 없음(장식), 상자 목록(G만) = 그 상자만 판정(유니티 축, 모델 기준).
+- **메시 구성**: 정적 모델은 메시 1개(재질별 서브메시). 예외 — 섬 지형(`heightClass: Terrain`)은 `<이름>_Visual` + `Shelf`(물속 선반 — 판정 없음, 수중 투영 층), `_Debris`는 조각 6개(`Debris_01~06`), `Pivot_*` 아래 움직이는 부품은 따로.
+- **빈 노드 이름**: 요청서 0-4 표 그대로(`Pivot_*` 축은 manifest `pivots[].axis`, `Snap_*`, `SmokePoint` · `FirePoint` · `LampPoint` · `SignalPoint` · `TargetPoint`, `ShoreConnection`).
+- **재질**: 텍스처 없음, 재질 이름 = 팔레트 칸(요청서 0-3 표). 새 칸 `ENV_Roof` `ENV_Plaster` `ENV_Canvas` `ENV_Coral` `ENV_Seabed` `ENV_Kelp` `ENV_Asphalt` `ENV_PipeSteel` `ENV_Flare` `LIV_Field` `LIV_Emblem` `LIV_Trim`을 `LowPolyMaterials` 표에 넣는다. 발광은 `ENV_Lamp`(밤) · `ENV_Flare`(늘). 예약 색(`Emergency Red` = 적 시설, `Warning Yellow` = 위험 · 상호작용)은 해역이 바뀌어도 고정.
+
+### 9-2. 묶음별 연결 대상
+
+| 묶음 | 모델 | 연결할 곳 · 단계 | 규칙 · 주의 |
+|---|---|---|---|
+| **B 군도** | `NAT_Palm_LP`(L2) · `NAT_CoralPatch_A/B/C` · `NAT_SandRipple` · `ENV_FishTrap`(L0) · `NAT_Mangrove` · `ENV_FishingSkiff_LP`(L1) · `NAT_StiltVillage`(L2, `LampPoint` 3) · `NAT_AtollIsle_S/M`(지형) | `ThemeDressing`(L0 · L1, 3×3 구역) · `IslandBuilder.Decor/Kit`(L2) · 섬 모양 후보에 환초 섬 S/M 추가 — P1 · P3 | 물속 L0(산호 · 모래 물결)는 바다가 불투명이라 **수중 투영(`SeabedProjection`)이 있어야 보인다**. 야자 · 그물만 R 바람. 어선은 `AmbientMotion` 순회(V6 전투 중 정숙) |
+| **C 기지 역할** | `MIL_RoleRadar/Missile/Heli/Supply/Fuel` · `MIL_SubPen` · `MIL_FuelTank_LP` 각각 본체 + `_Ruin` + `_Debris` · 장식 `MIL_Sandbags` · `MIL_AlarmPole` · `MIL_CamoNet` | `BaseRoleStructure`(P5 — 표적 등록 · 체력 · 파괴 시 `_Ruin`으로 바꾸고 `_Debris` 흩기) · 장식은 `IslandBuilder.Kit` | `Pivot_Radar`(Y축 회전) · `Pivot_HatchL/R`(X축, 기지 경보 때 열림 — P4). `_Ruin`에는 붉은 표시가 없다(부서지면 표적 아님이 바로 읽힘). `TargetPoint` = 조준점, `SignalPoint` = 경광등, `FirePoint` · `SmokePoint` = 파괴 뒤 불 · 연기(연료는 `FirePoint` 3개). `MIL_CamoNet`은 R 바람. **M1은 레이더 · 연료만** |
+| **D 수로** | `NAT_CliffFace_A/B/C` · `NAT_PineCluster_S/M`(L2) · `NAT_FjordSpit`(지형) · `MIL_OldFort` + `_Ruin`(L2) · `ENV_ChannelMarker_Port/_Starboard`(L1, `LampPoint`) · `ENV_BankRoad/Rail`(L0) | `IslandBuilder.Bank` · `ThemeDressing` — P1 · P3 | 절벽 면은 **한 면짜리 판**(앞면 = 모델 +Z = 물 쪽): 카메라가 앞면을 보는 기슭(북쪽 · 동서 기슭)에만, 위 테두리는 기슭 지형 속에 묻는다. 카메라 쪽(남쪽) 기슭은 물가 12m 안 6m 상한(D4). 항로 표지는 40m마다 양안 번갈아(좌현 녹 · 우현 흰색). 도로 · 철로는 `Snap_Next`(+5m)에 다음 조각의 `ShoreConnection`(−5m)을 이어 붙인다 |
+| **E 내해** | `IND_ReclaimPad_S/M`(지형) · `IND_RefineryShore`(L3, `FirePoint` = 플레어) · `IND_SeabedPipe`(L0, `Snap_Next`) · `IND_MooredTanker`(L2, solid) · `IND_SandbarBuoy`(L1, `LampPoint`) · `IND_Sandbar_LP` · `IND_OilBoom`(L0) | 4스테이지 배치(`Stage4` 쪽) · `ThemeDressing` — P3 | 모래톱 경고 부표는 모래톱마다 2~3개(`Warning Yellow` = 속력 감소 경고). 오일 펜스는 녹 주황(경고색 아님) — 판정 없음, 출렁임은 `AmbientMotion`. 플레어 불꽃 = `ENV_Flare` 발광 + 점광 |
+| **F 개방해역** | `NAT_AtollRing_L`(지형, 지름 91m) · `NAT_Sandbank_Open`(L0) · `ENV_DebrisField`(L0) · `ENV_DriftingBuoy_Weather`(L1, `LampPoint`) | 3스테이지 빈 구역 일부를 바꿈(환초 8% · 사주 10%) — P3 | 환초는 **석호까지 막힌다**(안쪽으로 못 들어감 — 판정은 바깥 고리 반경 45.2m 원 전체). 야자 3그루는 모두 고리 남쪽 절반(V2 지킴). 표류물 · 부표는 흔들림만 |
+| **G 적 군항 배치** | `HBR_Layout_Cargo`(크레인 `Pivot_Boom` · `Pivot_Boom_02`, X축) · `HBR_Layout_SubBase` · `HBR_Layout_Fuel`(`Snap_Tanker`) | `HarborBuilder` — 판 시드로 셋 중 하나 — P3 · P4 | ① 배치 FBX는 바다가 +Z라 군항 좌표(+z = 육지)에 세울 때 **180° 돌린다**(원점 = 안벽 가장자리 가운데). ② 잠수함 기지 · 연료항에서는 **기존 화물 돌제 · 화물선을 세우지 않는다**(그 자리를 새 도크 · 잔교가 쓴다). 군함 돌제 · `BossBerth` · `EscortBerths` · `BatterySpots`는 세 배치 모두 그대로(Codex `verify.py`가 4m 여유로 검사함). ③ 화물항은 기존 `CargoPort` 시설의 육지 쪽과 겹칠 수 있다 — 둘 중 하나만. ④ `Snap_Tanker`에 `IND_MooredTanker` 루트를 자리 · 회전 그대로 놓는다(`ShoreConnection`이 잔교 쪽). ⑤ 잠수함 기지 도크는 높이 1.5m 정적 메시라 부술 수 없다(`MIL_SubPen`은 안벽 12m 안 L1 규칙 때문에 안 씀). ⑥ 판정은 manifest 상자만. 확인 `-harborBossOnly` |
+| **H 적 해역 표식** | `FLAG_Enemy_<해역>` · `EMB_Side_<해역>` · `FLAG_Pole_Short` · `sockets.json` | P7 — `RegionLivery` · `EnemyInsignia`(4-6) | `sockets.json` 값은 유니티 축(m): `length` · `freeboard` · `flag.pos`(깃대 밑동) · `flag.mast` · `flag.bottom`(깃발 아래 끝 높이) · `emblem`(`pos` · `normal` · `size`, **`null`이면 문장 없이 깃발만**). 깃발 폭 = 배 길이 13%(0.9~2.6m), 높이 = 폭 × 0.625, 아래 끝 = `bottom`, 선미 쪽으로 펼침. 깃대는 `bottom` + 깃발 높이까지 세로로 늘리고 **배 루트 아래**에 단다(회전 레이더 노드 아래 금지). 펄럭임은 4-6 셰이더 규칙(칸 경계 7곳에서만 계산 → 사이는 직선 보간). 깃발 · 문장은 배 자식이라 배가 숨으면 같이 숨고, 실루엣(V4)에서는 뺀다 |
+
+### 9-3. 순서(M1부터)
+1. **M1(군도)**: P1 렌더 기반 + `LowPolyMaterials`(9-1 재질 칸) → B 묶음 가져오기 · 수중 투영 → P2 높이 예산 · 디더 · 실루엣 → C의 레이더 · 연료 2종(`BaseRoleStructure`). 사용자 플레이 확인.
+2. 나머지 해역: D(수로) → E(내해) → F(개방해역) 순으로 같은 방식.
+3. G 군항 배치(P3 · P4 — 크레인 붐 움직임 포함).
+4. H 적 도색 · 깃발(P7 1단계는 P1 전에도 가능 — 셰이더와 무관한 색 · 깃발 · 문장).
+
+### 9-4. 확인
+- 묶음마다: 관련 검사만(`-envOnly` · `-baseIslandsOnly` · `-harborBossOnly` · `-seaOnly`, 새 `-visibilityOnly` · `-liveryOnly`) + `-perfOnly`(6장 목표). 전체 회귀는 사용자 요청 때만.
+- 미리보기 · 검사 도구(Claude 쪽, 다시 쓸 수 있음): `ArtSource/LowPolyEnvMockup_v0/` — 깃발 겹침 `check_flag_overlap.py`, 깃발 펄럭임 `build_flag_wave.py` · `10_flag_wave_delivered.gif`, 군항 고정 자리 겹침 `harbor_layout_clearance_v2.png`.
+- 연결이 끝난 묶음은 `ARCHITECTURE.md`에 기록하고, `AGENTS.md` 문서 표의 이 계획 · 요청서 줄을 "납품 대기" → "납품 완료 · 연결 중"으로 고친다.
+
+### 9-5. 진행 기록
+| 날짜 | 단계 | 내용 | 확인 |
+|---|---|---|---|
+| 2026-12-05 | **M1 군도 — 연결 완료, 사용자 플레이 확인 대기** | 모델 복사(B~G 62종 · H 표식, `.meta` 유지) · P1(`Naval/LowPoly` · `SeaTheme` · `LowPolyMaterials`, 군도만 켬) · B(`ThemeDressing` 장식, `SeabedProjection` 수중 투영) · P2(`PlacementRules` V2, `OcclusionReveal` V3, `UnitSilhouette` V4 — 렌더러 자산 대신 코드로 패스를 넣음) · C 레이더 · 연료(`BaseRoleStructure` · `BaseRoleField`). 레이더의 "적 탐지 +20%"는 적 배에 탐지 수치가 없어 250m 안 해안포대 · 해안 미사일 포대 사거리 +20%로 읽었다(플레이 뒤 조정). 환초 섬 S/M(`NAT_AtollIsle_S/M`)은 아직 섬 모양 후보에 넣지 않음 | 새 `-lowPolyOnly`(6장의 `-visibilityOnly` 항목 1 · 2 일부를 겸함) · `-envOnly` · `-baseIslandsOnly` · `-perfOnly` |
