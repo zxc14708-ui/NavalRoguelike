@@ -47,17 +47,21 @@ for region in regions:
     reset()
     for n,pos in [('EnemyModernCorvette',(0,0,0)),('EnemyFastBoat',(-7,-7,0))]:
         root=load_ship(n,pos,region);s=sockets[n]
-        scale=max(.65,min(1.5,s['length']/15))
-        obj=attachable(region,True);fit(obj,local(s['flag']['pos']),scale,root)
-        if s['freeboard']>=.8:
+        scale=max(.9,min(2.6,.13*s['length']))/1.6
+        base=local(s['flag']['pos']);top=base.copy();top.z=s['flag']['bottom']+scale
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=.045,depth=top.z-base.z,location=(base+top)/2)
+        pole=bpy.context.object;pole.parent=root;pole.data.materials.append(mat('Gunmetal','454F5C'))
+        obj=attachable(region,True);fit(obj,top,scale,root)
+        if s['emblem']:
             for sign in [1,-1]:
                 p=local(s['emblem']['pos']);normal=local(s['emblem']['normal']);p.x*=sign;normal.x*=sign
-                fit(attachable(region,False),p,min(1.6,max(.6,s['freeboard']*.85)),root,normal)
+                fit(attachable(region,False),p,s['emblem']['size'],root,normal)
     shot(region+'_battle',(0,0,0),(.615,0,.788),72)
     shot(region+'_close',(0,0,1),(.95,-.13,.3),17)
 for n in ships:
     reset();root=load_ship(n,(0,0,0));s=sockets[n]
-    for key,color in [('flag','FFE644'),('emblem','00E7FF')]:dot(local(s[key]['pos']),s['length']*.026,color,root)
+    for key,color in [('flag','FFE644'),('emblem','00E7FF')]:
+        if s[key]:dot(local(s[key]['pos']),s['length']*.026,color,root)
     shot(n+'_sockets',(0,0,.07*s['length']),(1,-.09,.33),s['length']*.88,640)
 reset()
 for i,region in enumerate(regions):
@@ -66,4 +70,5 @@ for i,region in enumerate(regions):
     for slot in obj.material_slots:slot.material=white
     obj.location.y=(i-1.5)*1.45
 shot('silhouettes',(0,0,0),(1,0,0),4.35)
+
 

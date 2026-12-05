@@ -23,3 +23,7 @@ Write-Sheet 'C_roles.png' @($records | Where-Object { $_.theme -eq 'C' -and $_.n
 Write-Sheet 'A_samples.png' @($records | Select-Object -First 5) 3
 Write-Sheet 'B_archipelago.png' @($records | Where-Object theme -eq 'B') 3
 
+Write-Sheet 'D_strait.png' @($records | Where-Object theme -eq 'D') 3
+Write-Sheet 'E_inland.png' @($records | Where-Object theme -eq 'E') 3
+Write-Sheet 'F_open.png' @($records | Where-Object theme -eq 'F') 2
+Write-Sheet 'G_harbor.png' @($records | Where-Object theme -eq 'G') 3

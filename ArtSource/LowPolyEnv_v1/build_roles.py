@@ -70,6 +70,7 @@ def role(i,state):
         drum('Mound','ENV_Moss',0,0,.36,4,2.7,1.6,8)
         block((0,0,1.94),(4.7,3.8,.36),red)
         block((0,0,2.15),(3.8,3.3,.12),dark)
+        block((0,0,2.14),(4.5,.45,.15),red)
         for side in [-1,1]:
             pos=(0,side*1.6,2.24)
             lid=block((0,pos[1],pos[2]+.82),(3.9,.26,1.65))
@@ -105,10 +106,18 @@ def role(i,state):
         block((-3.5,0,1.32),(.58,9,.14),red)
     if not ruined:
         marker('TargetPoint',(3.5 if i==5 else 0,0,1.45))
-        marker('SignalPoint',(3.5 if i==5 else 2,1,3.5 if i!=2 else 2.2))
-    for j,(x,y) in enumerate([(-2.8,1),(0,-.8),(2.8,1)] if i==4 else [(3.5 if i==5 else 0,0)]):
-        marker('FirePoint' if j==0 else f'FirePoint_{j+1:02}',(x,y,1 if ruined else 3.5 if i==4 else 1.5))
-    marker('SmokePoint',(3.5 if i==5 else 0,0,1.4))
+        signal=[(2,1,3.16),(2.12,0,2.25),(3.4,1,2.25),
+                (2.2,2,3.82),(0,-.8,3.68),(3.5,1,3.43)][i]
+        marker('SignalPoint',signal)
+    intact=[(1,1.5,3.18),(1,0,2.27),(3.4,.5,2.27),(2.2,2,3.86),(0,-.8,3.72),(3.5,1,3.45)]
+    wreck=[(1,.2,2.66),(0,-1.4,1.92),(3.3,.5,1.25),(0,1,1.2),(0,-.8,1.79),(3.3,1,1.73)]
+    point=(wreck if ruined else intact)[i]
+    marker('SmokePoint',point)
+    if i==4:
+        for j,(x,y) in enumerate([(-2.8,1),(0,-.8),(2.8,1)]):
+            marker('FirePoint' if j==0 else f'FirePoint_{j+1:02}',(x,y,point[2]))
+    else:
+        marker('FirePoint',(point[0]+.12,point[1],point[2]))
 
 def prop(i):
     if i==0:
@@ -152,8 +161,9 @@ def export(name,i,state,cls):
     preview(name,cls,box)
     return record
 
-records=json.loads((OUT/'manifest.json').read_text())
-new=[export(n+s,i,s,'L1' if s=='_Debris' else ('L3','L2','L1','L2','L2','L2')[i]) for i,n in enumerate(roles) for s in ('','_Ruin','_Debris')]
-new.extend(export(n,i,'','L2' if i==1 else 'L1') for i,n in enumerate(props))
-(OUT/'manifest.json').write_text(json.dumps([r for r in records if r['name'] not in {v['name'] for v in new}]+new,indent=2))
+if __name__ == '__main__':
+    records=json.loads((OUT/'manifest.json').read_text())
+    new=[export(n+s,i,s,'L1' if s=='_Debris' else ('L3','L2','L1','L2','L2','L2')[i]) for i,n in enumerate(roles) for s in ('','_Ruin','_Debris')]
+    new.extend(export(n,i,'','L2' if i==1 else 'L1') for i,n in enumerate(props))
+    (OUT/'manifest.json').write_text(json.dumps([r for r in records if r['name'] not in {v['name'] for v in new}]+new,indent=2))
 

@@ -317,6 +317,276 @@
     "notes": "Dimensions in Unity axes, metres."
   },
   {
+    "name": "NAT_CliffFace_A",
+    "file": "NAT_CliffFace_A.fbx",
+    "tris": 48,
+    "theme": "D",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 8.0,
+      "y": 4.438,
+      "z": 2.473
+    },
+    "materials": [
+      "ENV_RockStrata",
+      "MAT_IslandCliff"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "NAT_CliffFace_B",
+    "file": "NAT_CliffFace_B.fbx",
+    "tris": 48,
+    "theme": "D",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 10.0,
+      "y": 5.16,
+      "z": 2.449
+    },
+    "materials": [
+      "ENV_RockStrata",
+      "MAT_IslandCliff"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "NAT_CliffFace_C",
+    "file": "NAT_CliffFace_C.fbx",
+    "tris": 48,
+    "theme": "D",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 12.0,
+      "y": 5.858,
+      "z": 2.466
+    },
+    "materials": [
+      "ENV_RockStrata",
+      "MAT_IslandCliff"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "NAT_PineCluster_S",
+    "file": "NAT_PineCluster_S.fbx",
+    "tris": 180,
+    "theme": "D",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 7.235,
+      "y": 5.839,
+      "z": 3.322
+    },
+    "materials": [
+      "ENV_Bark",
+      "ENV_PineHighlight",
+      "MAT_IslandTree"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "NAT_PineCluster_M",
+    "file": "NAT_PineCluster_M.fbx",
+    "tris": 360,
+    "theme": "D",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 7.235,
+      "y": 5.839,
+      "z": 5.737
+    },
+    "materials": [
+      "ENV_Bark",
+      "ENV_PineHighlight",
+      "MAT_IslandTree"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "NAT_FjordSpit",
+    "file": "NAT_FjordSpit.fbx",
+    "tris": 156,
+    "theme": "D",
+    "heightClass": "Terrain",
+    "bounds": {
+      "x": 6.189,
+      "y": 3.509,
+      "z": 18.0
+    },
+    "materials": [
+      "MAT_IslandCliff"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "solid",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "MIL_OldFort",
+    "file": "MIL_OldFort.fbx",
+    "tris": 168,
+    "theme": "D",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 8.0,
+      "y": 4.595,
+      "z": 8.0
+    },
+    "materials": [
+      "ENV_Concrete",
+      "ENV_RockStrata",
+      "MAT_IslandCliff"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "MIL_OldFort_Ruin",
+    "file": "MIL_OldFort_Ruin.fbx",
+    "tris": 144,
+    "theme": "D",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 8.0,
+      "y": 1.825,
+      "z": 8.0
+    },
+    "materials": [
+      "ENV_Concrete",
+      "ENV_RockStrata",
+      "MAT_IslandCliff"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "ENV_ChannelMarker_Port",
+    "file": "ENV_ChannelMarker_Port.fbx",
+    "tris": 112,
+    "theme": "D",
+    "heightClass": "L1",
+    "bounds": {
+      "x": 0.88,
+      "y": 2.66,
+      "z": 0.88
+    },
+    "materials": [
+      "ENV_Concrete",
+      "ENV_Lamp",
+      "MAT_IslandTree"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [
+      "LampPoint"
+    ],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "ENV_ChannelMarker_Starboard",
+    "file": "ENV_ChannelMarker_Starboard.fbx",
+    "tris": 112,
+    "theme": "D",
+    "heightClass": "L1",
+    "bounds": {
+      "x": 0.88,
+      "y": 2.66,
+      "z": 0.88
+    },
+    "materials": [
+      "ENV_Concrete",
+      "ENV_Lamp",
+      "MAT_IslandWhite"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [
+      "LampPoint"
+    ],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "ENV_BankRoad",
+    "file": "ENV_BankRoad.fbx",
+    "tris": 48,
+    "theme": "D",
+    "heightClass": "L0",
+    "bounds": {
+      "x": 4.0,
+      "y": 0.07,
+      "z": 10.0
+    },
+    "materials": [
+      "ENV_Asphalt",
+      "MAT_IslandWhite"
+    ],
+    "pivots": [],
+    "snaps": [
+      "Snap_Next"
+    ],
+    "points": [
+      "ShoreConnection"
+    ],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "ENV_BankRail",
+    "file": "ENV_BankRail.fbx",
+    "tris": 156,
+    "theme": "D",
+    "heightClass": "L0",
+    "bounds": {
+      "x": 2.3,
+      "y": 0.225,
+      "z": 10.0
+    },
+    "materials": [
+      "ENV_RockStrata",
+      "ENV_Wood",
+      "Gunmetal"
+    ],
+    "pivots": [],
+    "snaps": [
+      "Snap_Next"
+    ],
+    "points": [
+      "ShoreConnection"
+    ],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
     "name": "MIL_RoleRadar",
     "file": "MIL_RoleRadar.fbx",
     "tris": 76,
@@ -343,8 +613,8 @@
     "points": [
       "TargetPoint",
       "SignalPoint",
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -368,8 +638,8 @@
     "pivots": [],
     "snaps": [],
     "points": [
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -398,7 +668,7 @@
   {
     "name": "MIL_RoleMissile",
     "file": "MIL_RoleMissile.fbx",
-    "tris": 88,
+    "tris": 100,
     "heightClass": "L2",
     "theme": "C",
     "bounds": {
@@ -427,8 +697,8 @@
     "points": [
       "TargetPoint",
       "SignalPoint",
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -453,8 +723,8 @@
     "pivots": [],
     "snaps": [],
     "points": [
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -504,8 +774,8 @@
     "points": [
       "TargetPoint",
       "SignalPoint",
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -529,8 +799,8 @@
     "pivots": [],
     "snaps": [],
     "points": [
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -579,8 +849,8 @@
     "points": [
       "TargetPoint",
       "SignalPoint",
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -604,8 +874,8 @@
     "pivots": [],
     "snaps": [],
     "points": [
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": ""
@@ -654,10 +924,10 @@
     "points": [
       "TargetPoint",
       "SignalPoint",
+      "SmokePoint",
       "FirePoint",
       "FirePoint_02",
-      "FirePoint_03",
-      "SmokePoint"
+      "FirePoint_03"
     ],
     "collision": "solid",
     "notes": ""
@@ -681,10 +951,10 @@
     "pivots": [],
     "snaps": [],
     "points": [
+      "SmokePoint",
       "FirePoint",
       "FirePoint_02",
-      "FirePoint_03",
-      "SmokePoint"
+      "FirePoint_03"
     ],
     "collision": "solid",
     "notes": ""
@@ -732,8 +1002,8 @@
       "ShoreConnection",
       "TargetPoint",
       "SignalPoint",
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": "Open dock, sea to Blender +Y."
@@ -757,8 +1027,8 @@
     "snaps": [],
     "points": [
       "ShoreConnection",
-      "FirePoint",
-      "SmokePoint"
+      "SmokePoint",
+      "FirePoint"
     ],
     "collision": "solid",
     "notes": "Open dock, sea to Blender +Y."
@@ -847,5 +1117,1433 @@
     "points": [],
     "collision": "none",
     "notes": ""
+  },
+  {
+    "name": "IND_ReclaimPad_S",
+    "file": "IND_ReclaimPad_S.fbx",
+    "tris": 348,
+    "theme": "E",
+    "heightClass": "Terrain",
+    "bounds": {
+      "x": 20.0,
+      "y": 2.15,
+      "z": 14.0
+    },
+    "materials": [
+      "ENV_Concrete",
+      "MAT_IslandSand"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "solid",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "IND_ReclaimPad_M",
+    "file": "IND_ReclaimPad_M.fbx",
+    "tris": 860,
+    "theme": "E",
+    "heightClass": "Terrain",
+    "bounds": {
+      "x": 34.0,
+      "y": 2.15,
+      "z": 22.0
+    },
+    "materials": [
+      "ENV_Concrete",
+      "MAT_IslandSand"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "solid",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "IND_RefineryShore",
+    "file": "IND_RefineryShore.fbx",
+    "tris": 746,
+    "theme": "E",
+    "heightClass": "L3",
+    "bounds": {
+      "x": 17.7,
+      "y": 12.0,
+      "z": 15.75
+    },
+    "materials": [
+      "ENV_Asphalt",
+      "ENV_Concrete",
+      "ENV_Flare",
+      "ENV_PipeSteel",
+      "Gunmetal",
+      "MAT_IslandRust",
+      "MAT_IslandWhite"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [
+      "FirePoint"
+    ],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "IND_SeabedPipe",
+    "file": "IND_SeabedPipe.fbx",
+    "tris": 140,
+    "theme": "E",
+    "heightClass": "L0",
+    "bounds": {
+      "x": 1.02,
+      "y": 1.08,
+      "z": 12.0
+    },
+    "materials": [
+      "ENV_PipeSteel",
+      "Gunmetal",
+      "MAT_IslandRust"
+    ],
+    "pivots": [],
+    "snaps": [
+      "Snap_Next"
+    ],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "IND_MooredTanker",
+    "file": "IND_MooredTanker.fbx",
+    "tris": 362,
+    "theme": "E",
+    "heightClass": "L2",
+    "bounds": {
+      "x": 60.0,
+      "y": 6.36,
+      "z": 11.4
+    },
+    "materials": [
+      "ENV_Asphalt",
+      "ENV_PipeSteel",
+      "Gunmetal",
+      "MAT_IslandRust",
+      "MAT_IslandWhite",
+      "Radar Glass"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [
+      "ShoreConnection"
+    ],
+    "collision": "solid",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "IND_SandbarBuoy",
+    "file": "IND_SandbarBuoy.fbx",
+    "tris": 128,
+    "theme": "E",
+    "heightClass": "L1",
+    "bounds": {
+      "x": 1.331,
+      "y": 1.95,
+      "z": 1.4
+    },
+    "materials": [
+      "ENV_Lamp",
+      "Gunmetal",
+      "Warning Yellow"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [
+      "LampPoint"
+    ],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "IND_Sandbar_LP",
+    "file": "IND_Sandbar_LP.fbx",
+    "tris": 90,
+    "theme": "E",
+    "heightClass": "L0",
+    "bounds": {
+      "x": 13.032,
+      "y": 0.18,
+      "z": 10.771
+    },
+    "materials": [
+      "ENV_Seabed",
+      "MAT_IslandSand"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "IND_OilBoom",
+    "file": "IND_OilBoom.fbx",
+    "tris": 140,
+    "theme": "E",
+    "heightClass": "L0",
+    "bounds": {
+      "x": 1.606,
+      "y": 0.26,
+      "z": 20.0
+    },
+    "materials": [
+      "Gunmetal",
+      "MAT_IslandRust"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "NAT_AtollRing_L",
+    "file": "NAT_AtollRing_L.fbx",
+    "tris": 2928,
+    "theme": "F",
+    "heightClass": "Terrain",
+    "bounds": {
+      "x": 91.181,
+      "y": 4.872,
+      "z": 90.8
+    },
+    "materials": [
+      "ENV_Bark",
+      "ENV_Moss",
+      "ENV_Seabed",
+      "MAT_IslandSand",
+      "MAT_IslandTree"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "solid",
+    "notes": "Solid lagoon footprint. Shelf is underwater art only."
+  },
+  {
+    "name": "NAT_Sandbank_Open",
+    "file": "NAT_Sandbank_Open.fbx",
+    "tris": 54,
+    "theme": "F",
+    "heightClass": "L0",
+    "bounds": {
+      "x": 20.0,
+      "y": 0.19,
+      "z": 5.836
+    },
+    "materials": [
+      "ENV_Seabed"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "ENV_DebrisField",
+    "file": "ENV_DebrisField.fbx",
+    "tris": 120,
+    "theme": "F",
+    "heightClass": "L0",
+    "bounds": {
+      "x": 9.471,
+      "y": 0.3,
+      "z": 6.122
+    },
+    "materials": [
+      "ENV_Canvas",
+      "ENV_Wood",
+      "MAT_IslandRust",
+      "MAT_IslandWhite"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "ENV_DriftingBuoy_Weather",
+    "file": "ENV_DriftingBuoy_Weather.fbx",
+    "tris": 188,
+    "theme": "F",
+    "heightClass": "L1",
+    "bounds": {
+      "x": 1.37,
+      "y": 2.24,
+      "z": 1.44
+    },
+    "materials": [
+      "ENV_Lamp",
+      "ENV_PipeSteel",
+      "ENV_Roof",
+      "MAT_IslandWhite"
+    ],
+    "pivots": [],
+    "snaps": [],
+    "points": [
+      "LampPoint"
+    ],
+    "collision": "none",
+    "notes": "Dimensions in Unity axes, metres."
+  },
+  {
+    "name": "HBR_Layout_Cargo",
+    "file": "HBR_Layout_Cargo.fbx",
+    "theme": "G",
+    "heightClass": "Layout",
+    "tris": 1456,
+    "bounds": {
+      "x": 200.0,
+      "y": 8.25,
+      "z": 33.595
+    },
+    "materials": [
+      "ENV_Asphalt",
+      "ENV_PipeSteel",
+      "ENV_Roof",
+      "Emergency Red",
+      "Gunmetal",
+      "MAT_IslandRust",
+      "MAT_IslandWhite"
+    ],
+    "points": [
+      "ShoreConnection"
+    ],
+    "snaps": [],
+    "pivots": [
+      {
+        "name": "Pivot_Boom",
+        "axis": "X"
+      },
+      {
+        "name": "Pivot_Boom_02",
+        "axis": "X"
+      }
+    ],
+    "collision": [
+      {
+        "name": "CraneLeg",
+        "center": [
+          -56,
+          3.7,
+          -26
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "CraneLeg",
+        "center": [
+          -56,
+          3.7,
+          -20
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "CraneLeg",
+        "center": [
+          -48,
+          3.7,
+          -26
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "CraneLeg",
+        "center": [
+          -48,
+          3.7,
+          -20
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "CraneLeg",
+        "center": [
+          47,
+          3.7,
+          -26
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "CraneLeg",
+        "center": [
+          47,
+          3.7,
+          -20
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "CraneLeg",
+        "center": [
+          55,
+          3.7,
+          -26
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "CraneLeg",
+        "center": [
+          55,
+          3.7,
+          -20
+        ],
+        "size": [
+          0.9,
+          7.4,
+          0.9
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -88,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          -88,
+          3.6,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -88,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -80,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -80,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -72,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -72,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          -72,
+          3.6,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -64,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          -64,
+          3.6,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -64,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -40,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          -40,
+          3.6,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -40,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -32,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -32,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -24,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -24,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          -24,
+          3.6,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -16,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          -16,
+          3.6,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -16,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -8,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          -8,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          0,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          0,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          0,
+          3.6,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          8,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          8,
+          3.6,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          8,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          16,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          16,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          24,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          24,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          24,
+          3.6,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          32,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          32,
+          3.6,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          32,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          40,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          40,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          64,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          64,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          72,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          72,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          72,
+          3.6,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          80,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "StackedContainer",
+        "center": [
+          80,
+          3.6,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          80,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          88,
+          1.2,
+          -29.0
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      },
+      {
+        "name": "Container",
+        "center": [
+          88,
+          1.2,
+          -32.6
+        ],
+        "size": [
+          6.1,
+          2.4,
+          2.55
+        ]
+      }
+    ],
+    "notes": "Unity-axis box centers and sizes in metres. Quay edge at origin. Blender +Y faces water. Snap_Tanker locates the tanker root."
+  },
+  {
+    "name": "HBR_Layout_SubBase",
+    "file": "HBR_Layout_SubBase.fbx",
+    "theme": "G",
+    "heightClass": "Layout",
+    "tris": 1244,
+    "bounds": {
+      "x": 200.0,
+      "y": 5.205,
+      "z": 50.16
+    },
+    "materials": [
+      "ENV_Asphalt",
+      "ENV_Concrete",
+      "ENV_PipeSteel",
+      "Emergency Red",
+      "Gunmetal",
+      "MAT_IslandWhite"
+    ],
+    "points": [
+      "ShoreConnection"
+    ],
+    "snaps": [],
+    "pivots": [],
+    "collision": [
+      {
+        "name": "DockWall",
+        "center": [
+          -65,
+          0.55,
+          6
+        ],
+        "size": [
+          1.8,
+          1.8,
+          13
+        ]
+      },
+      {
+        "name": "DockWall",
+        "center": [
+          -55,
+          0.55,
+          6
+        ],
+        "size": [
+          1.8,
+          1.8,
+          13
+        ]
+      },
+      {
+        "name": "BackWall",
+        "center": [
+          -60,
+          0.55,
+          -0.7
+        ],
+        "size": [
+          11.8,
+          1.8,
+          1.5
+        ]
+      },
+      {
+        "name": "DockWall",
+        "center": [
+          53,
+          0.55,
+          6
+        ],
+        "size": [
+          1.8,
+          1.8,
+          13
+        ]
+      },
+      {
+        "name": "DockWall",
+        "center": [
+          63,
+          0.55,
+          6
+        ],
+        "size": [
+          1.8,
+          1.8,
+          13
+        ]
+      },
+      {
+        "name": "BackWall",
+        "center": [
+          58,
+          0.55,
+          -0.7
+        ],
+        "size": [
+          11.8,
+          1.8,
+          1.5
+        ]
+      },
+      {
+        "name": "Stores",
+        "center": [
+          -69,
+          2.25,
+          -25
+        ],
+        "size": [
+          16,
+          4.5,
+          10
+        ]
+      },
+      {
+        "name": "Stores",
+        "center": [
+          0,
+          2.25,
+          -25
+        ],
+        "size": [
+          16,
+          4.5,
+          10
+        ]
+      },
+      {
+        "name": "Stores",
+        "center": [
+          69,
+          2.25,
+          -25
+        ],
+        "size": [
+          16,
+          4.5,
+          10
+        ]
+      }
+    ],
+    "notes": "Unity-axis box centers and sizes in metres. Quay edge at origin. Blender +Y faces water. Snap_Tanker locates the tanker root."
+  },
+  {
+    "name": "HBR_Layout_Fuel",
+    "file": "HBR_Layout_Fuel.fbx",
+    "theme": "G",
+    "heightClass": "Layout",
+    "tris": 1976,
+    "bounds": {
+      "x": 200.0,
+      "y": 5.44,
+      "z": 57.1
+    },
+    "materials": [
+      "ENV_Asphalt",
+      "ENV_Concrete",
+      "ENV_PipeSteel",
+      "Emergency Red",
+      "Gunmetal",
+      "MAT_IslandWhite"
+    ],
+    "points": [
+      "ShoreConnection"
+    ],
+    "snaps": [
+      "Snap_Tanker"
+    ],
+    "pivots": [],
+    "collision": [
+      {
+        "name": "Tank",
+        "center": [
+          -76,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "Tank",
+        "center": [
+          -61,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "Tank",
+        "center": [
+          -46,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "Tank",
+        "center": [
+          -31,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "Tank",
+        "center": [
+          31,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "Tank",
+        "center": [
+          46,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "Tank",
+        "center": [
+          61,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "Tank",
+        "center": [
+          76,
+          2.3,
+          -22
+        ],
+        "size": [
+          8,
+          4.6,
+          8
+        ]
+      },
+      {
+        "name": "PipePillar",
+        "center": [
+          -81,
+          1.7,
+          -16
+        ],
+        "size": [
+          0.8,
+          3.4,
+          0.8
+        ]
+      },
+      {
+        "name": "PipePillar",
+        "center": [
+          -39,
+          1.7,
+          -16
+        ],
+        "size": [
+          0.8,
+          3.4,
+          0.8
+        ]
+      },
+      {
+        "name": "PipePillar",
+        "center": [
+          0,
+          1.7,
+          -16
+        ],
+        "size": [
+          0.8,
+          3.4,
+          0.8
+        ]
+      },
+      {
+        "name": "PipePillar",
+        "center": [
+          39,
+          1.7,
+          -16
+        ],
+        "size": [
+          0.8,
+          3.4,
+          0.8
+        ]
+      },
+      {
+        "name": "PipePillar",
+        "center": [
+          81,
+          1.7,
+          -16
+        ],
+        "size": [
+          0.8,
+          3.4,
+          0.8
+        ]
+      },
+      {
+        "name": "LandingPier",
+        "center": [
+          58,
+          0.45,
+          15
+        ],
+        "size": [
+          7,
+          1.24,
+          30
+        ]
+      }
+    ],
+    "notes": "Unity-axis box centers and sizes in metres. Quay edge at origin. Blender +Y faces water. Snap_Tanker locates the tanker root."
   }
 ]

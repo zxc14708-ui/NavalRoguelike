@@ -254,7 +254,7 @@ def missile(root, tier):
     p = palette("Missile")
     radar = empty("RadarPivot", (0, -.33, pivot_height), root)
     radar.rotation_euler.x = math.pi / 2
-    array = bpy.data.objects["Original navigation array"]
+    array, = [obj for obj in root.children if obj.name.startswith("Original navigation array")]
     bpy.context.view_layer.update()
     world = array.matrix_world.copy()
     array.parent = radar

@@ -5,6 +5,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from surfaces import pole_base,clearance,wall
 OUT=Path(__file__).resolve().parent
 MODELS=OUT.parents[1]/'Assets/_Game/Art/Models'
 ships='EnemyFastBoat EnemySuicideBoat EnemyUnmannedAttackCraft EnemyTorpedoBoat EnemyMissileBoat EnemyArtilleryBoat EnemyArmoredAssaultBoat EnemyRepairBoat EnemyMineLayer EnemyPccCorvette EnemyEwCorvette EnemyModernCorvette EnemyAirDefenseFrigate PatrolBoat_CoastalBoss EnemyHybridBoss'.split()
@@ -37,7 +40,7 @@ def mark(region):
     return parts
 
 def attachable(region,flag):
-    name=('FLAG_Enemy_' if flag else 'EMB_Hull_')+region
+    name=('FLAG_Enemy_' if flag else 'EMB_Side_')+region
     verts=[];faces=[]; slots=[]
     def polygon(points,slot,side=1):
         offset=len(verts); verts.extend(points)
@@ -55,7 +58,22 @@ def attachable(region,flag):
     for side in ([1,-1] if flag else [1]):
         for shape in mark(region):
             if flag:
-                polygon([(.005*side,-.93+u*.275,-.5+v*.275) for u,v in shape],2,side)
+                points=[(.93-u*.275,-.5+v*.275) for u,v in shape]
+                for left,right in zip(edges,edges[1:]):
+                    # Clip each triangle independently to preserve concave emblems.
+                    for tri in tessellate_polygon([[Vector((u,v,0)) for u,v in points]]):
+                        fragment=[points[i] for i in tri]
+                        for edge,sign in [(left,1),(right,-1)]:
+                            clipped=[]
+                            for a,b in zip(fragment,fragment[1:]+fragment[:1]):
+                                da=(a[0]-edge)*sign
+                                db=(b[0]-edge)*sign
+                                if da>=0:clipped.append(a)
+                                if da*db<0:
+                                    clipped.append((edge,a[1]+(b[1]-a[1])*da/(da-db)))
+                            fragment=clipped
+                        if len(fragment)>=3:
+                            polygon([(.005*side,-u,v) for u,v in fragment],2,side)
             else:
                 # Trim at the outside perimeter. Interior seams of the ring share trim faces.
                 polygon([(0,u*.42,v*.42) for u,v in shape],2)
@@ -82,7 +100,7 @@ def export(name,obj,flag=False):
     bpy.context.view_layer.update()
     pts=[obj.matrix_world@v.co for v in obj.data.vertices]
     tri=sum(len(p.vertices)-2 for p in obj.data.polygons)
-    assert tri<=(150 if flag else 40 if 'Pole' in name else 80),(name,tri)
+    assert tri<=(260 if flag else 40 if 'Pole' in name else 80),(name,tri)
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/(name+'.blend')))
     bpy.ops.export_scene.fbx(filepath=str(OUT/(name+'.fbx')),axis_forward='-Z',axis_up='Y',apply_scale_options='FBX_SCALE_NONE',bake_anim=False,colors_type='LINEAR',use_triangles=True)
     return dict(name=name,file=name+'.fbx',theme=name.rsplit('_',1)[-1],tris=tri,bounds={a:round(max(p[i] for p in pts)-min(p[i] for p in pts),4) for a,i in [('x',0),('y',2),('z',1)]},heightClass='L1',materials=[m.name for m in obj.data.materials],pivots=[],snaps=[],points=['FlagPoint'] if 'Pole' in name else [],collision='none',notes='Metres in Unity axes.',windR=flag)
@@ -112,18 +130,13 @@ def placement(n,objects):
     if normal.x<0:normal=-normal
     side+=normal*.02
     mast=next((o for o in meshes if 'MastTrunk' in o.name or 'TaperedColumn' in o.name),None)
-    if mast:
-        top=max((mast.matrix_world@v.co for v in mast.data.vertices),key=lambda p:p.z)
-        flag=Vector((0,top.y,top.z-.12))
-    else:
-        radar=next((o for o in objects if o.name=='RadarPivot'),None)
-        if radar:
-            foot=radar.matrix_world.translation
-            flag=Vector((foot.x,foot.y,foot.z-.16))
-        else:
-            flag=tree.ray_cast((0,mid-.34*length,100),(0,0,-1))[0]
-            if flag is None:raise ValueError(n+' missing aft deck')
-    return dict(length=round(length,4),freeboard=round(deck.z,4),flag=dict(pos=xyz(flag),mast=bool(mast or radar) if not mast else True),emblem=dict(pos=xyz(side),normal=xyz(normal)),notes='Unity model-space metres')
+    radar=next((o for o in objects if o.name=='RadarPivot'),None)
+    stern=tree.ray_cast((0,mid-.34*length,100),(0,0,-1))[0]
+    flag=pole_base(objects,mast,radar,stern)
+    width=max(.9,min(2.6,.13*length))
+    return dict(length=round(length,4),freeboard=round(deck.z,4),
+                flag=dict(pos=xyz(flag),mast=bool(mast or radar),bottom=clearance(meshes,flag,width)),
+                emblem=wall(meshes,deck.z,length,mid),notes='Metres in Unity axes.')
 
 if __name__=='__main__':
     records=[]
@@ -142,4 +155,6 @@ if __name__=='__main__':
     for n in ships:
         reset();sockets[n]=placement(n,import_ship(n))
     (OUT/'sockets.json').write_text(json.dumps(sockets,indent=2))
+
+
 
