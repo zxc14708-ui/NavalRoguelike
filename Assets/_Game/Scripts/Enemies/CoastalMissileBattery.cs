@@ -89,14 +89,14 @@ namespace Game.Enemies
                 for (int i = 0; i < _hatches.Length; i++)
                     if (_hatches[i] != null) _hatches[i].localRotation = _hatchRest[i] * Quaternion.Euler(HatchOpenDegrees * _hatchOpen, 0f, 0f);
 
-            if (_raising || AttackTimer > 0f || PlayerConcealed || PlayerBehindIsland) return;
+            if (_raising || AttackTimer > 0f || PlayerConcealed || PlayerBehindIsland || BaseRoleStructure.BatterySilenced(transform.position)) return;   // 기지 미사일 역할을 부수면 정지(2026-12-07)
             Vector3 d = Player.position - transform.position; d.y = 0f;
             float dist = d.magnitude;
             if (dist < minFireRange || dist > Definition.PreferredRange * BaseRoleStructure.BatteryRangeMultiplier(transform.position)) return;   // 기지 레이더 관측 +20%(2026-12-05)
             if (Definition.MissilePrefab == null) { AttackTimer = Definition.AttackCooldown; return; }
             if (!weapon.IsAimedAt(flat)) return;
 
-            AttackTimer = Definition.AttackCooldown;
+            AttackTimer = Definition.AttackCooldown * BaseRoleStructure.BatteryCooldownMultiplier(transform.position);   // 기지 미사일 역할 −20%(2026-12-07)
             StartCoroutine(FireSalvo());
         }
 

@@ -97,7 +97,7 @@ namespace Game.Enemies
             while (_accumulator >= 1f && _alive.Count < _round.MaxAlive)
             {
                 _accumulator -= 1f;
-                Spawn(RoundSet.PickWeighted(_round, UnderAliveCap, d => Game.World.SeaRegion.EnemyWeight(d.Id)));   // 해역별 구성(점검 K04)
+                Spawn(RoundSet.PickWeighted(_round, UnderAliveCap, d => Game.World.SeaRegion.EnemyWeight(d.Id) * BaseRoleStructure.SpawnWeight(d.Id)));   // 해역별 구성(점검 K04) · 잠수함 기지(2026-12-07)
             }
         }
 

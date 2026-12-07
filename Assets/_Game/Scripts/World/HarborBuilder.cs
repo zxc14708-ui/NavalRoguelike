@@ -12,7 +12,7 @@ namespace Game.World
     ///   - 판정: 부지 · 돌제마다 상자(Terrain 레이어) — 좌초 · 적 회피 · 사선 가림이 기슭과 같게. 섬 목록에는 기슭처럼(Bank) 열린 선으로 등록
     /// 군항 로컬 좌표: +z = 안벽에서 육지 쪽, −z = 만 쪽, x = 군항을 바라볼 때 오른쪽.
     /// </summary>
-    public static class HarborBuilder
+    public static partial class HarborBuilder
     {
         public const float FacilityScale = 0.3f;
         public const float DeckY = 1.3f;
@@ -160,6 +160,9 @@ namespace Game.World
                 tank.GetComponent<MeshRenderer>().sharedMaterial = light;
             }
 
+            // ---- 로우폴리 적 군항 배치(G 묶음, 2026-12-07): 판 시드로 화물항 · 잠수함 기지 · 연료항 중 하나 — HarborBuilder.Layouts
+            bool cargoKept = ApplyLayout(root.transform, seed);
+
             foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Islands.Layer;
 
             // ---- 섬 목록 등록: 안벽 선(돌제를 돌아가는 열린 선) — 해안 물빛 · 레이더 · 섬 간격 판정
@@ -167,7 +170,7 @@ namespace Game.World
             void R(float x, float z) { var w = root.transform.TransformPoint(new Vector3(x, 0f, z)); rim.Add(new Vector2(w.x, w.z)); }
             R(-hw - 7f, 0f);
             float cx0 = CargoPierX - FacilityScale * 30f, cx1 = CargoPierX + FacilityScale * 30f;
-            R(cx0, 0f); R(cx0, -FacilityScale * 150f); R(cx1, -FacilityScale * 150f); R(cx1, 0f);
+            if (cargoKept) { R(cx0, 0f); R(cx0, -FacilityScale * 150f); R(cx1, -FacilityScale * 150f); R(cx1, 0f); }
             float nx0 = NavalPierX - NavalPierWidth * 0.5f, nx1 = NavalPierX + NavalPierWidth * 0.5f;
             R(nx0, 0f); R(nx0, -NavalPierLength); R(nx1, -NavalPierLength); R(nx1, 0f);
             R(hw + 7f, 0f);

@@ -118,7 +118,8 @@ namespace Game.View
             {
                 var found = new List<(Renderer, int)>();
                 foreach (var r in t.GetComponentsInChildren<Renderer>())
-                    if (r is MeshRenderer || r is SkinnedMeshRenderer) found.Add((r, r.sharedMaterials.Length));
+                    if ((r is MeshRenderer || r is SkinnedMeshRenderer) && r.GetComponentInParent<RegionLivery>() == null)   // 해역 깃발 · 문장은 실루엣에서 뺀다
+                        found.Add((r, r.sharedMaterials.Length));
                 c = (now, found.ToArray());
                 s_cache[t] = c;
             }

@@ -65,6 +65,12 @@ namespace Game.Enemies
         /// <summary>실제로 움직이는 속도(수평). 멈춰 둔 검증용 적(DevFrozen)은 0 — 예측 사격이 앞지르지 않게.</summary>
         public Vector3 MoveVelocity => DevFrozen || !IsAlive ? Vector3.zero : transform.forward * _speed;
         public float CurrentHp => _hp;
+        /// <summary>체력 회복(최대치까지, 살아 있을 때만 — 기지 보급 역할 2026-12-07).</summary>
+        public void Heal(float amount)
+        {
+            if (amount <= 0f || _hp <= 0f || definition == null) return;
+            _hp = Mathf.Min(definition.MaxHp, _hp + amount);
+        }
 
         /// <summary>남은 체력 비율(0~1). 보스의 단계 전환에 쓴다.</summary>
         protected float HpFraction => definition != null && definition.MaxHp > 0f ? Mathf.Clamp01(_hp / definition.MaxHp) : 0f;
@@ -127,6 +133,8 @@ namespace Game.Enemies
             Game.View.EliteMarker.Apply(this);
             // 적 도색: 위에서 보이는 갑판만 적갈색(시인성 — 바다·아군과 구별)
             Game.View.EnemyPaint.Apply(this);
+            // 해역 표식(2026-12-07): 해역 깃발 · 옆벽 문장(적 수상함 15종 — 소켓 표에 있는 모델만)
+            Game.View.RegionLivery.Apply(this);
             // 밤 항해등(2026-11-19): 수상함만(반잠수정 · 잠수함 · 항공기 · 기뢰 · 해안 포대는 없음)
             if (Kind == TargetKind.Surface && this is not ILowObservable && this is not SeaMine && this is not ObservationPost && this is not BaseRoleStructure && !GetType().Name.Contains("Battery"))
                 Game.View.NavLights.Ensure(gameObject);

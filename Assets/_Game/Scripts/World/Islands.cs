@@ -38,6 +38,8 @@ namespace Game.World
         public Vector3 OilSlickPoint;
         /// <summary>모래톱(내해): 판정 없음 — 기함이 지나가면 느려진다(Islands.InSandbar).</summary>
         public bool Sandbar;
+        /// <summary>바다 장식 묶음(2026-12-07 개방해역 · 내해): 섬이 아님 — 등록하지 않고 구역과 함께 치우기만 한다.</summary>
+        public bool SeaDecor;
     }
 
     /// <summary>

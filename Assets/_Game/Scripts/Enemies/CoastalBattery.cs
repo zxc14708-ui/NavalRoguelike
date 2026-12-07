@@ -63,7 +63,7 @@ namespace Game.Enemies
             weapon.Tick(dt);
             weapon.AimAt(predicted + Vector3.up * 4f, turretTurnRate, dt);
 
-            if (AttackTimer > 0f || PlayerConcealed || PlayerBehindIsland) return;
+            if (AttackTimer > 0f || PlayerConcealed || PlayerBehindIsland || BaseRoleStructure.BatterySilenced(transform.position)) return;   // 기지 미사일 역할을 부수면 정지(2026-12-07)
             Vector3 d = Player.position - transform.position; d.y = 0f;
             float dist = d.magnitude;
             if (dist < minFireRange || dist > EffectiveRange) return;

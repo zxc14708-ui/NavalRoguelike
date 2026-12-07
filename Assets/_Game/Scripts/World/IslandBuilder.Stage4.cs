@@ -85,12 +85,17 @@ namespace Game.World
             root.AddComponent<KeepSharedMeshes>();
             int n = 3 + rng.Next(2);
             float a0 = (float)rng.NextDouble() * Mathf.PI * 2f;
+            // 내해 로우폴리 테마(2026-12-07, E 묶음): 모래 표면(IND_Sandbar_LP) + 경고 부표(IND_SandbarBuoy). 난수는 예전과 같은 만큼 쓴다
+            bool themed = SeaTheme.Current?.Kind == SeaKind.InlandSea && !ArtDisabled;
+            var spots = new Vector3[n]; var yaws = new float[n]; var blinks = new float[n];
             for (int i = 0; i < n; i++)
             {
                 float a = a0 + i * Mathf.PI * 2f / n;
                 var p = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (radius + 1.5f);
                 // 등부표(2026-11-19 낮과 밤): 노란 등부표(Codex DayNight_v1 — 원점 = 수면선) — 밤에 노랗게 깜박인다. 모델이 없으면 예전 표지
                 float yaw = (float)rng.NextDouble() * 360f, blink = (float)rng.NextDouble();
+                spots[i] = p; yaws[i] = yaw; blinks[i] = blink;
+                if (themed) continue;
                 var buoy = Game.View.DayNightProps.Place(root.transform, Game.View.DayNightProps.LightYellow, new Vector3(p.x, SeaY, p.z), yaw);
                 if (buoy == null)
                 {
@@ -99,6 +104,7 @@ namespace Game.World
                 }
                 if (buoy != null) Game.View.DayNightProps.Lamp(buoy, new Color(1f, 0.8f, 0.15f), 0.45f, 3f, 0.3f, blink);
             }
+            if (themed) DressSandbarInland(root.transform, radius, spots, yaws, blinks);
             // 불규칙한 윤곽(해안 물빛이 얕은 물로 칠한다)
             const int k = 20;
             var rim = new Vector2[k];

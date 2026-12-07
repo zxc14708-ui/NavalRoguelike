@@ -15,7 +15,8 @@ namespace Game.World
     /// </summary>
     public static partial class IslandBuilder
     {
-        public enum Kit { BaseS, BaseM, BaseL, SandIslet, RockIslet }
+        /// <summary>AtollS · AtollM(2026-12-07): 로우폴리 군도 환초 섬(NAT_AtollIsle — 지형 _Visual + 물속 선반 Shelf). 군도만.</summary>
+        public enum Kit { BaseS, BaseM, BaseL, SandIslet, RockIslet, AtollS, AtollM, AtollRing, ReclaimS, ReclaimM }
 
         public const int KitRimSamples = 48;
 
@@ -57,10 +58,24 @@ namespace Game.World
             Kit.BaseM => "Environment/Military/MIL_Island_M",
             Kit.BaseL => "Environment/Military/MIL_Island_L",
             Kit.SandIslet => "Environment/Nature/NAT_IsletBase",
+            Kit.AtollS => "Environment/LowPoly/B/NAT_AtollIsle_S",
+            Kit.AtollM => "Environment/LowPoly/B/NAT_AtollIsle_M",
+            Kit.AtollRing => "Environment/LowPoly/F/NAT_AtollRing_L",
+            Kit.ReclaimS => "Environment/LowPoly/E/IND_ReclaimPad_S",
+            Kit.ReclaimM => "Environment/LowPoly/E/IND_ReclaimPad_M",
             _ => "Environment/Nature/NAT_RockIslet",
         };
 
         public static bool IsBase(Kit k) => k is Kit.BaseS or Kit.BaseM or Kit.BaseL;
+
+        /// <summary>
+        /// 로우폴리 지형 키트(2026-12-07 — 환초 섬 · 고리 환초 · 매립지): Codex 요청서 0장대로 모델 원점 = 수면(y 0). 예전 키트(MIL_Island · NAT_IsletBase ·
+        /// NAT_RockIslet)는 모델 안에 수면 −0.9가 들어 있어 원점을 게임 원점에 둔다. 수면 원점 키트는 SeaY만큼 내려 세우고 잴 때도 같은 만큼 내린다.
+        /// </summary>
+        public static bool WaterlineOrigin(Kit k) => k is Kit.AtollS or Kit.AtollM or Kit.AtollRing or Kit.ReclaimS or Kit.ReclaimM;
+
+        /// <summary>키트 지형 꼭대기(평평한 부지) 높이 — 축척 1, 모델 원점 기준. 모델이 없으면 0.</summary>
+        public static float KitTopY(Kit k) => Shape(k)?.PlateauY ?? 0f;
 
         /// <summary>그 섬 종류가 쓸 수 있는가(모델이 있는가).</summary>
         public static bool KitAvailable(Kit k) => !ArtDisabled && Shape(k) != null;
@@ -83,11 +98,13 @@ namespace Game.World
             s = new KitShape { Prefab = prefab, Rim = new float[KitRimSamples], Plateau = new float[KitRimSamples] };
             var pts = new List<Vector3>();
             float top = float.MinValue;
+            var lift = new Vector3(0f, WaterlineOrigin(k) ? SeaY : 0f, 0f);
             foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 var mesh = mf.sharedMesh;
                 if (mesh == null) continue;
-                var m = mf.transform.localToWorldMatrix;   // 프리팹 루트 기준(인스턴스를 부모 원점에 두면 같은 변환)
+                if (IsShelf(mf.transform)) continue;        // 물속 선반은 해안선 · 높이에서 뺀다
+                var m = Matrix4x4.Translate(lift) * mf.transform.localToWorldMatrix;   // 프리팹 루트 기준(인스턴스를 부모 원점에 두면 같은 변환)
                 if (mesh.isReadable)
                     foreach (var v in mesh.vertices) { var p = m.MultiplyPoint3x4(v); pts.Add(p); top = Mathf.Max(top, p.y); }
                 else
@@ -191,8 +208,25 @@ namespace Game.World
             }
         }
 
+        /// <summary>로우폴리 지형 모델의 물속 선반(이름에 "Shelf") — 판정 없음, 물속 층(수중 투영이 찍는다).</summary>
+        internal static bool IsShelf(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name.Contains("Shelf")) return true;
+            return false;
+        }
+
+        internal static void ShelvesToSeabed(Transform root)
+        {
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!IsShelf(r.transform)) continue;
+                r.gameObject.layer = ThemeDressing.SeabedLayer;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         /// <summary>키트 섬 하나를 세운다. 군사기지 섬이면 시설을 조립하고 미사일 포대 자리를 IslandInfo.BatterySpots로 넘긴다.</summary>
-        public static IslandInfo BuildKit(Vector3 center, Kit kind, System.Random rng, Transform parent, float scale = 1f, int variant = -1)
+        public static IslandInfo BuildKit(Vector3 center, Kit kind, System.Random rng, Transform parent, float scale = 1f, int variant = -1, float? yaw = null)
         {
             if (variant < 0) variant = VariantFor(kind, center);
             var s = Shape(kind, variant);
@@ -200,17 +234,18 @@ namespace Game.World
             LoadMaterials();
             var root = new GameObject($"Island ({s.Prefab.name})");
             root.transform.SetParent(parent, false);
-            root.transform.SetPositionAndRotation(new Vector3(center.x, 0f, center.z), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+            float spin = (float)rng.NextDouble() * 360f;   // 난수는 yaw를 주어도 같은 만큼 쓴다
+            root.transform.SetPositionAndRotation(new Vector3(center.x, 0f, center.z), Quaternion.Euler(0f, yaw ?? spin, 0f));
 
             var terrain = Object.Instantiate(s.Prefab, root.transform, false);
             terrain.name = "Kit terrain";
             terrain.transform.localScale = s.Prefab.transform.localScale * scale;
-            terrain.transform.localPosition = new Vector3(0f, SeaY * (1f - scale), 0f);   // 수면선(−0.9)은 축척과 상관없이
+            terrain.transform.localPosition = new Vector3(0f, WaterlineOrigin(kind) ? SeaY : SeaY * (1f - scale), 0f);   // 수면선(−0.9)은 축척과 상관없이
             terrain.AddComponent<KeepSharedMeshes>();
             RemapIslandMaterials(terrain);
             foreach (var mf in terrain.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (mf.sharedMesh == null) continue;
+                if (mf.sharedMesh == null || IsShelf(mf.transform)) continue;   // 물속 선반은 판정 없음
                 var mc = mf.gameObject.AddComponent<MeshCollider>();
                 mc.sharedMesh = mf.sharedMesh;
                 mc.convex = true;
@@ -225,7 +260,11 @@ namespace Game.World
                 Rocky = kind == Kit.RockIslet, Root = root, Art = s.Prefab.name,
                 ShoreAt = a => Sample(s.Rim, a) * scale * 0.92f,
             };
-            if (IsBase(kind)) ComposeBase(root.transform, s, kind, rng, info);
+            if (IsBase(kind))
+            {
+                ComposeBase(root.transform, s, kind, rng, info);
+                if (ThemeDressing.Active) DressBaseLowPoly(root.transform, s, kind, info, center);   // C 묶음 장식(2026-12-07)
+            }
             else if (kind == Kit.SandIslet) DressIslet(root.transform, s, rng);
             else if (kind == Kit.RockIslet && rng.NextDouble() < 0.6)
                 PlaceKitModel(root.transform, "Environment/Nature/NAT_RockShrub", new Vector3(0f, s.Height - 0.6f, 0f), (float)rng.NextDouble() * 360f);
@@ -240,6 +279,7 @@ namespace Game.World
             }
             info.Rim = rim;
             SetLayer(root, Islands.Layer);
+            ShelvesToSeabed(root.transform);
             if (kind == Kit.SandIslet)
             {
                 Physics.SyncTransforms();

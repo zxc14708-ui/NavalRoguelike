@@ -56,7 +56,41 @@ namespace Game.World
         /// <summary>
         /// 이 자리에 Codex 섬을 쓸지 정한다(쓰지 않으면 null). 난수는 늘 같은 수만큼 쓴다(배치 재현).
         /// </summary>
-        public static EnvironmentArt PickArt(bool rocky, System.Random rng, out float scale)
+        /// <summary>
+        /// 해역별 Codex 섬 목록(2026-12-07): 모델 이름 앞부분 → 비중(0 = 그 해역에 안 나옴). 표에 없는 해역(훈련 · 검사)은 모두 1.
+        /// 전에는 모든 해역이 같은 목록에서 뽑아 군도에 소나무 섬이, 1 · 3 · 4스테이지에 같은 섬이 나왔다.
+        ///   군도: 열대 — 환초 · 난파선 만 · 등대섬 · 어항 섬 위주, 군 시설은 줄이고 소나무 섬 없음.
+        ///   개방해역: 숨을 곳 없는 먼바다 — 바위섬 · 외딴 등대 · 환초 · 난파선 만만. 항구 · 군 초소 없음.
+        ///   내해: 공업 지대 — 바위섬 · 초소 · 레이더 · 항구 · 등대. 열대 환초 · 소나무 섬 없음.
+        ///   수로: Codex 섬을 쓰지 않는다(물길 바위섬 · 바위 곶 · 소나무 섬 — IslandField).
+        /// </summary>
+        private static readonly Dictionary<SeaKind, (string prefix, float weight)[]> RegionArt = new()
+        {
+            [SeaKind.Archipelago] = new[] { ("ENV_Atoll", 1.5f), ("ENV_WreckCove", 1.3f), ("ENV_LighthouseIsland", 1.2f), ("ENV_HarborIsland", 1f),
+                                            ("ENV_CoastalOutpost", 0.7f), ("ENV_RadarOutpost", 0.7f), ("ENV_RockIslet", 1f), ("ENV_PineIsland", 0f) },
+            [SeaKind.Open] = new[] { ("ENV_RockIslet", 1f), ("ENV_LighthouseIsland", 0.8f), ("ENV_Atoll", 0.6f), ("ENV_WreckCove", 0.6f),
+                                     ("ENV_HarborIsland", 0f), ("ENV_CoastalOutpost", 0f), ("ENV_RadarOutpost", 0f), ("ENV_PineIsland", 0f) },
+            [SeaKind.InlandSea] = new[] { ("ENV_RockIslet", 1f), ("ENV_CoastalOutpost", 1f), ("ENV_RadarOutpost", 1f), ("ENV_HarborIsland", 1f),
+                                          ("ENV_LighthouseIsland", 0.7f), ("ENV_WreckCove", 0.5f), ("ENV_Atoll", 0f), ("ENV_PineIsland", 0f) },
+        };
+
+        /// <summary>그 해역에서 이 Codex 섬의 비중(sea가 null이면 1).</summary>
+        public static float RegionArtWeight(string artName, SeaKind? sea)
+        {
+            if (sea == null || !RegionArt.TryGetValue(sea.Value, out var table)) return 1f;
+            foreach (var (prefix, w) in table) if (artName.StartsWith(prefix, System.StringComparison.Ordinal)) return w;
+            return 1f;
+        }
+
+        /// <summary>그 해역에서 이 자연 키트 섬을 쓰는가(모래섬 키트 = 야자수 · 텐트 — 내해에는 안 맞는다).</summary>
+        public static bool KitAllowedIn(Kit k, SeaKind? sea) => !(k == Kit.SandIslet && sea == SeaKind.InlandSea)
+                                                             && !((k == Kit.AtollS || k == Kit.AtollM) && sea != null && sea != SeaKind.Archipelago)
+                                                             && !(k == Kit.AtollRing && sea != null && sea != SeaKind.Open)
+                                                             && !((k == Kit.ReclaimS || k == Kit.ReclaimM) && sea != null && sea != SeaKind.InlandSea);
+
+        public static EnvironmentArt PickArt(bool rocky, System.Random rng, out float scale) => PickArt(rocky, rng, out scale, null);
+
+        public static EnvironmentArt PickArt(bool rocky, System.Random rng, out float scale, SeaKind? sea)
         {
             // 구역 난수는 비슷한 시드에서 시작해 앞쪽 값끼리 닮는다 — 섞어서 쓴다(그대로 쓰면 한 종류로 몰림)
             double roll = Mix01(rng.Next()), pick = Mix01(rng.Next()), size = Mix01(rng.Next());
@@ -69,15 +103,19 @@ namespace Game.World
             // 레이더 기지는 같은 섬의 시드 변형이 여러 개 — 묶어서 한 종류만큼만 나오게
             int radar = 0;
             foreach (var a in list) if (a.name.StartsWith("ENV_RadarOutpost")) radar++;
-            float Weight(EnvironmentArt a) => a.name.StartsWith("ENV_RadarOutpost") ? 1f / radar : 1f;
+            float Weight(EnvironmentArt a) => (a.name.StartsWith("ENV_RadarOutpost") ? 1f / radar : 1f) * RegionArtWeight(a.name, sea);
             float total = 0f;
             foreach (var a in list) total += Weight(a);
+            if (total <= 0f) return null;   // 이 해역에 맞는 Codex 섬이 없다 → 절차형
             float x = (float)pick * total;
-            EnvironmentArt chosen = list[list.Count - 1];
+            EnvironmentArt chosen = null;
             foreach (var a in list)
             {
-                x -= Weight(a);
-                if (x < 0f) { chosen = a; break; }
+                float w = Weight(a);
+                if (w <= 0f) continue;
+                chosen = a;
+                x -= w;
+                if (x < 0f) break;
             }
             scale = Mathf.Lerp(0.9f, 1.1f, (float)size);
             return chosen;

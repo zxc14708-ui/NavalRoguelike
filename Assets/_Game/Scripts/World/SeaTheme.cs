@@ -7,7 +7,7 @@ namespace Game.World
     /// 해역 테마(2026-12-05, `Docs/LOWPOLY_ENV_PLAN_2026-12-03.md` 2장 · 4-1): 팔레트 칸 색 · 지형 띠 · 물 3색.
     /// 프로젝트 방식대로 코드 표(에셋 손작업 없음). 색은 시안 sRGB 그대로(Material.SetColor가 선형으로 바꾼다).
     /// 팔레트 칸 = FBX 재질 이름(`Docs/CODEX_MODEL_REQUESTS_LOWPOLY_ENV_2026-12-03.md` 0-3). 칸이 테마에 없으면 군도 값.
-    /// 단계(9-3): 군도(M1) · 좁은 수로(D, 2026-12-06)를 켠다 — <see cref="Enabled"/>. 다른 해역은 예전 재질 그대로.
+    /// 단계(9-3): 군도(M1) · 좁은 수로(D, 2026-12-06) · 개방해역(F) · 내해(E, 2026-12-07)를 켠다 — <see cref="Enabled"/>.
     /// 해역 밖(훈련 · 검사)은 군도 테마.
     /// </summary>
     public sealed class SeaTheme
@@ -22,8 +22,8 @@ namespace Game.World
 
         public Color Slot(string slot) => Slots.TryGetValue(slot, out var c) ? c : Base.TryGetValue(slot, out c) ? c : new Color(0.6f, 0.6f, 0.6f);
 
-        /// <summary>단계별로 켜는 해역(M1 = 군도, D = 좁은 수로).</summary>
-        public static readonly HashSet<SeaKind> Enabled = new() { SeaKind.Archipelago, SeaKind.Strait };
+        /// <summary>단계별로 켜는 해역(M1 = 군도, D = 좁은 수로, 2026-12-07 F = 개방해역 · E = 내해 — 이제 전부).</summary>
+        public static readonly HashSet<SeaKind> Enabled = new() { SeaKind.Archipelago, SeaKind.Strait, SeaKind.Open, SeaKind.InlandSea };
 
         /// <summary>검증용: 켜면 테마를 쓰지 않는다(예전 재질).</summary>
         public static bool Disabled;
@@ -90,6 +90,7 @@ namespace Game.World
                 ["MAT_IslandTree"] = C(0.16f, 0.36f, 0.24f), ["ENV_Moss"] = C(0.22f, 0.44f, 0.28f), ["ENV_PineHighlight"] = C(0.22f, 0.44f, 0.28f),
                 ["MAT_IslandCliff"] = C(0.50f, 0.50f, 0.48f), ["ENV_RockStrata"] = C(0.56f, 0.55f, 0.52f), ["MAT_IslandRock"] = C(0.45f, 0.46f, 0.47f),
                 ["ENV_WetRock"] = C(0.24f, 0.27f, 0.27f), ["MAT_IslandSand"] = C(0.66f, 0.62f, 0.52f), ["MAT_IslandGrass"] = C(0.36f, 0.52f, 0.30f),
+                ["LIV_Field"] = Hex("#383B38"), ["LIV_Trim"] = Hex("#292B2B"),   // 적 해역 깃발(H, 계획 4-6)
             },
         };
 
@@ -98,6 +99,7 @@ namespace Game.World
             Kind = SeaKind.Open,
             Wet = C(0.86f, 0.80f, 0.66f), Sand = C(0.99f, 0.95f, 0.82f), Grass = C(0.56f, 0.74f, 0.36f), Grass2 = C(0.45f, 0.66f, 0.32f), Cliff = C(0.80f, 0.74f, 0.62f),
             WaterDeep = C(0.05f, 0.28f, 0.55f), WaterMid = C(0.10f, 0.48f, 0.70f), WaterShallow = C(0.42f, 0.88f, 0.84f),
+            Slots = { ["LIV_Field"] = Hex("#576375"), ["LIV_Trim"] = Hex("#475466") },
         };
 
         private static readonly SeaTheme s_inland = new()
@@ -105,6 +107,7 @@ namespace Game.World
             Kind = SeaKind.InlandSea,
             Wet = C(0.34f, 0.32f, 0.30f), Sand = C(0.55f, 0.52f, 0.46f), Grass = C(0.42f, 0.45f, 0.30f), Grass2 = C(0.36f, 0.38f, 0.28f), Cliff = C(0.44f, 0.42f, 0.40f),
             WaterDeep = C(0.10f, 0.22f, 0.25f), WaterMid = C(0.15f, 0.30f, 0.31f), WaterShallow = C(0.26f, 0.40f, 0.38f),
+            Slots = { ["LIV_Field"] = Hex("#6B6B66"), ["LIV_Trim"] = Hex("#804A2B") },
         };
     }
 }

@@ -79,7 +79,7 @@ namespace Game.World
                 mat.SetColor("_GrassColor", theme.Grass);
                 mat.SetColor("_Grass2Color", theme.Grass2);
                 mat.SetColor("_CliffColor", theme.Cliff);
-                mat.SetFloat("_FaceJitter", 0.04f);
+                mat.SetFloat("_FaceJitter", 0f);   // 지형은 면 흔들림 없음(촘촘한 메시에서 도트처럼 보였다 — 셰이더도 지형 모드에서 끈다)
                 mat.SetFloat("_Revealable", 0f);
             }
             else

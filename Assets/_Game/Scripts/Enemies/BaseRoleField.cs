@@ -8,7 +8,7 @@ namespace Game.Enemies
     /// <summary>
     /// 기지 역할 상징물 배치(2026-12-05, `Docs/LOWPOLY_ENV_PLAN_2026-12-03.md` 4-5 · 9장 M1). CoastalBatteryField와 같은 방식:
     /// 자리를 정해 두고 함선이 다가가면(160m 안) 세우고, 260m 넘게 멀어지면 치운다. 부순 자리는 그 스테이지 동안 다시 서지 않는다.
-    ///   - M1: 군도 테마가 켜진 해역의 적 기지 섬(유전 플랫폼 제외)만. 섬마다 레이더 또는 연료 하나(섬 자리 해시), 대형 기지(3)는 둘 다.
+    ///   - 군도 테마가 켜진 해역의 적 기지 섬(유전 플랫폼 제외)만. 섬마다 역할 6종 중 하나(섬 자리 해시), 대형 기지(3)는 서로 다른 둘(2026-12-07 — 전에는 레이더 · 연료만).
     ///   - 자리: 남쪽 반원 물가(카메라 쪽 — 높이 예산 V2: 북쪽에 섬이 1.5h 넘게 있어야 함), 해안포대 자리에서 9m 넘게,
     ///           받침 뒤 끝이 해안에 닿게(원점 = 해안 + 바깥 4.4m). 물 위가 비어 있어야(섬 땅에 안 박힘).
     /// 해역이 바뀌면 처음부터(증원 간격 배수도 1로).
@@ -109,17 +109,21 @@ namespace Game.Enemies
             foreach (var key in _remove) { _placed.Remove(key); _destroyed.Add(key); }
         }
 
+        public static readonly BaseRole[] Roles = { BaseRole.Radar, BaseRole.Fuel, BaseRole.Missile, BaseRole.Heli, BaseRole.Supply, BaseRole.SubPen };
+
         /// <summary>그 섬의 역할 상징물 자리(결정적 — 섬 자리 해시).</summary>
         public static void CollectSpots(IslandInfo island, List<Spot> into)
         {
             if (island == null || !island.MilitaryBase || island.Platform || island.Root == null) return;
             int cx = Mathf.RoundToInt(island.Center.x), cz = Mathf.RoundToInt(island.Center.z);
-            var first = Hash01(cx, cz, 53) < 0.5 ? BaseRole.Radar : BaseRole.Fuel;
+            // 2026-12-07: 역할 6종(레이더 · 연료 · 미사일 · 헬기 · 보급 · 잠수함 기지) 중 섬 자리 해시로. 대형 기지는 서로 다른 둘
+            int firstIdx = Mathf.Min(Roles.Length - 1, (int)(Hash01(cx, cz, 53) * Roles.Length));
+            int secondIdx = (firstIdx + 1 + Mathf.Min(Roles.Length - 2, (int)(Hash01(cx, cz, 59) * (Roles.Length - 1)))) % Roles.Length;
             int count = island.BaseSize >= 3 ? 2 : 1;
             float used = float.NaN;
             for (int n = 0; n < count; n++)
             {
-                var role = n == 0 ? first : (first == BaseRole.Radar ? BaseRole.Fuel : BaseRole.Radar);
+                var role = Roles[n == 0 ? firstIdx : secondIdx];
                 // 남쪽(−Z)에서 시작해 좌우로 25°씩 번갈아 — 둘째는 첫째와 50° 넘게 떨어진 곳
                 float start = -90f + ((float)Hash01(cx, cz, 71 + n) - 0.5f) * 40f;
                 for (int k = 0; k < 7; k++)

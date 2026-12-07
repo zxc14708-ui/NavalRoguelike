@@ -6,7 +6,10 @@ Shader "Naval/LowPoly"
     //   - 정점 색 R = 바람 세기(밑동 0 → 끝 1). 전역 _NavalWind(xy = 바람 방향 · 세기, z = 시간 배율).
     //   - _NAVAL_TERRAIN: 높이 · 경사로 딱 끊기는 지형 띠(젖은 모래 / 모래 / 풀 / 풀2 / 절벽) + 노이즈로 경계 흔들기.
     //   - 발광: _EmissionColor × (_EmissionNight 이면 전역 _NavalNight, 아니면 1) — 등불은 밤에만, 플레어는 늘.
-    //   - 가림 투명화(_Revealable = 1): 전역 _NavalReveal[8](xyz 위치, w 반경)을 카메라에서 본 광선 둘레에서 카메라 쪽 조각을 망점으로 지운다.
+    //   - 가림 투명화(_Revealable = 1): 전역 _NavalReveal[8](xyz 위치, w 반경)을 카메라에서 본 광선 둘레에서 카메라 쪽 조각을 지운다.
+    //     (2026-12-07) 4×4 망점은 화면에 도트 무늬로 보여 단면 컷으로 바꿨다 — 반경 안은 깨끗이 지우고 잘린 가장자리만 어둡게 테를 두른다.
+    //   - (2026-12-07) 지형 모드는 정점 법선(부드러운 명암)을 쓰고 면 흔들림을 끈다 — 촘촘한 지형 메시(환초 · 모래톱 등)에서
+    //     작은 면마다 명암 · 밝기가 달라 모자이크(도트)처럼 보였다. 띠 경계 · 절벽 판정도 같은 법선으로 매끈하게.
     Properties
     {
         _BaseColor ("Color", Color) = (0.7, 0.7, 0.7, 1)
@@ -123,17 +126,10 @@ Shader "Naval/LowPoly"
                 return lerp(lerp(a, b, t.x), lerp(d, e, t.x), t.y);
             }
 
-            // 4×4 Bayer 망점(0~1)
-            float Bayer(float2 pixel)
+            // 반환: 잘린 가장자리 테 세기(0 = 테 없음 ~ 1 = 잘린 선 바로 옆)
+            half Reveal(float3 positionWS)
             {
-                uint2 p = uint2(pixel) & 3;
-                const float m[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
-                return (m[p.y * 4 + p.x] + 0.5) / 16.0;
-            }
-
-            void Reveal(float3 positionWS, float4 positionCS)
-            {
-                if (_Revealable < 0.5 || _NavalRevealCount <= 0) return;
+                if (_Revealable < 0.5 || _NavalRevealCount <= 0) return 0;
                 float3 cam = GetCameraPositionWS();
                 float3 toFrag = positionWS - cam;
                 float keep = 1;
@@ -149,17 +145,24 @@ Shader "Naval/LowPoly"
                     float edge = 1.5;
                     keep = min(keep, saturate((side - r.w) / edge));
                 }
-                if (keep < 1) clip(keep - Bayer(positionCS.xy));
+                if (keep >= 1) return 0;
+                clip(keep - 0.5);                         // 가장자리 띠 가운데에서 딱 자른다(망점 없음)
+                return saturate(1 - (keep - 0.5) / 0.22); // 잘린 선에서 약 0.33m 안쪽까지 어두운 테
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
-                Reveal(input.positionWS, input.positionCS);
+                half rim = Reveal(input.positionWS);
 
+            #if defined(_NAVAL_TERRAIN)
+                // 지형: 정점 법선(부드러운 명암) — 촘촘한 메시에서 면마다 명암이 튀어 도트처럼 보이지 않게
+                float3 n = normalize(input.normalWS);
+            #else
                 // 화면 미분 면 법선(정점 법선 쪽으로 방향만 맞춘다)
                 float3 dx = ddx(input.positionWS), dy = ddy(input.positionWS);
                 float3 n = normalize(cross(dy, dx));
                 if (dot(n, input.normalWS) < 0) n = -n;
+            #endif
 
                 half3 albedo = _BaseColor.rgb;
             #if defined(_NAVAL_TERRAIN)
@@ -172,9 +175,12 @@ Shader "Naval/LowPoly"
                 albedo = band;
             #endif
 
+            #if !defined(_NAVAL_TERRAIN)
                 float3 objectPos = GetObjectToWorldMatrix()._m03_m13_m23;
                 float jitter = (Hash31(floor(n * 31.0) + floor(objectPos * 0.37) * 1.7) - 0.5) * 2.0 * _FaceJitter;
                 albedo *= 1.0 + jitter;
+            #endif
+                albedo *= 1.0 - 0.45 * rim;   // 가림 투명화 단면 테
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 lit = sun.color * saturate(dot(n, sun.direction)) * sun.shadowAttenuation;

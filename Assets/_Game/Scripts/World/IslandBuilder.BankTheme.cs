@@ -258,7 +258,7 @@ namespace Game.World
             var terrain = Object.Instantiate(prefab, root.transform, false);
             terrain.name = "Kit terrain";
             terrain.transform.localScale = prefab.transform.localScale * scale;
-            terrain.transform.localPosition = new Vector3(0f, SeaY * (1f - scale), 0f);   // 수면선(−0.9)은 축척과 상관없이
+            terrain.transform.localPosition = new Vector3(0f, SeaY, 0f);   // 로우폴리 모델 원점 = 수면(Codex 요청서 0장 — 2026-12-07 바로잡음: 전에는 0.9m 떠 있었다)
             terrain.AddComponent<KeepSharedMeshes>();
             foreach (var c in terrain.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
             var hull = new System.Collections.Generic.List<Vector2>();

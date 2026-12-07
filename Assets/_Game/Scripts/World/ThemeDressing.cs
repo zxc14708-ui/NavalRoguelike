@@ -36,13 +36,13 @@ namespace Game.World
 
         public static void Dress(IslandInfo info)
         {
-            if (!Active || info?.Root == null || info.Bank || info.Platform) return;
+            if (!Active || info?.Root == null || info.Bank || info.Platform || info.SeaDecor) return;
             var root = info.Root.transform;
             var rng = new System.Random(unchecked(Mathf.RoundToInt(info.Center.x * 3.1f) * 83492791 ^ Mathf.RoundToInt(info.Center.z * 5.7f) * 2654435 ^ 0x1B5));
             Physics.SyncTransforms();
             bool green = !info.Rocky && !info.MilitaryBase;
             // 무늬 섬(Codex 모델 섬)은 자체 나무가 있다 — 모래섬 키트(NAT_IsletBase)와 절차형 섬만 야자수
-            bool palmIsland = green && (info.Art == null || info.Art.StartsWith("NAT_IsletBase"));
+            bool palmIsland = green && (info.Art == null || info.Art.StartsWith("NAT_IsletBase") || info.Art.StartsWith("NAT_AtollIsle"));
 
             if (palmIsland)
             {

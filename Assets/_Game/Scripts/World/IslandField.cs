@@ -228,7 +228,7 @@ namespace Game.World
                 if (strait) radius = 4f + (float)rng.NextDouble() * 3f;   // 물길 안에는 작은 바위섬만
                 // Codex 섬(모델)이면 그 해안 반경으로 자리를 잡는다
                 float artScale = 1f;
-                EnvironmentArt art = strait ? null : IslandBuilder.PickArt(rocky, rng, out artScale);
+                EnvironmentArt art = strait ? null : IslandBuilder.PickArt(rocky, rng, out artScale, sea?.Kind);
                 if (art != null) radius = art.shoreRadius * artScale;
                 // Codex 자연 섬(절차형 대신): 바위섬 25% → NAT_RockIslet, 무인도 18% → 모래섬 NAT_IsletBase(야자수 · 텐트 · 난파 보트)
                 IslandBuilder.Kit? kit = null;
@@ -236,9 +236,22 @@ namespace Game.World
                 double kitRoll = kitRng.NextDouble(), kitSize = kitRng.NextDouble();
                 if (art == null && !strait)
                 {
+                    var seaKind = sea?.Kind;
                     if (rocky && kitRoll < 0.25 && IslandBuilder.KitAvailable(IslandBuilder.Kit.RockIslet)) { kit = IslandBuilder.Kit.RockIslet; kitScale = Mathf.Lerp(0.8f, 1.35f, (float)kitSize); }
-                    else if (!rocky && kitRoll < 0.18 && IslandBuilder.KitAvailable(IslandBuilder.Kit.SandIslet)) { kit = IslandBuilder.Kit.SandIslet; kitScale = Mathf.Lerp(0.85f, 1.15f, (float)kitSize); }
+                    else if (!rocky && kitRoll < 0.18 && IslandBuilder.KitAllowedIn(IslandBuilder.Kit.SandIslet, seaKind) && IslandBuilder.KitAvailable(IslandBuilder.Kit.SandIslet)) { kit = IslandBuilder.Kit.SandIslet; kitScale = Mathf.Lerp(0.85f, 1.15f, (float)kitSize); }
+                    // 로우폴리 군도 환초 섬(2026-12-07, B 묶음 NAT_AtollIsle): 무인도 자리 16% — 군도 테마일 때만(재질이 로우폴리 팔레트 칸)
+                    else if (!rocky && kitRoll >= 0.18 && kitRoll < 0.18 + AtollChance && seaKind == SeaKind.Archipelago && ThemeDressing.Active)
+                    {
+                        var atoll = kitSize < 0.55 ? IslandBuilder.Kit.AtollS : IslandBuilder.Kit.AtollM;
+                        if (IslandBuilder.KitAvailable(atoll)) { kit = atoll; kitScale = Mathf.Lerp(0.9f, 1.1f, (float)kitSize); }
+                    }
                     if (kit.HasValue) radius = IslandBuilder.KitRadius(kit.Value) * kitScale;
+                }
+                // 수로 소나무 섬(2026-12-07): 군도 목록에서 뺀 ENV_PineIsland를 수로 물길 가운데 띠에 — 바위 곶이 아닌 자리 중 키트 난수 구간(새 난수 없음)
+                if (strait && art == null && kitRoll >= SpitChance && kitRoll < SpitChance + StraitPineChance && SeaTheme.Current?.Kind == SeaKind.Strait && !IslandBuilder.ArtDisabled)
+                {
+                    art = IslandBuilder.FindArt("ENV_PineIsland");
+                    if (art != null) { artScale = Mathf.Lerp(0.72f, 0.86f, (float)kitSize); radius = art.shoreRadius * artScale; }
                 }
                 // 로우폴리 수로 테마(2026-12-06, D 묶음): 물길 바위섬 45%를 길쭉한 바위 곶(NAT_FjordSpit, 물길 방향)으로 — 난수는 키트 난수(수로에선 안 쓰던 값)
                 bool spit = strait && kitRoll < SpitChance && SeaTheme.Current?.Kind == SeaKind.Strait && !IslandBuilder.ArtDisabled;
@@ -279,12 +292,17 @@ namespace Game.World
                 list.Add(info);
                 if (sea?.Kind == SeaKind.Archipelago && !rocky && mainIsland == null) mainIsland = info;
             }
+            // 로우폴리 개방해역 · 내해(2026-12-07, F · E 묶음 — IslandField.Regions)
+            if (sea != null && sea.Kind == SeaKind.Open) GenerateOpenSea(key, hash, list, sea);
+            if (sea != null && sea.Kind == SeaKind.InlandSea) GenerateInlandExtras(key, hash, list, sea);
             foreach (var info in list) { ThemeDressing.Dress(info); Themed(info); }
             return list;
         }
 
         /// <summary>수로 테마에서 물길 바위섬이 바위 곶이 될 확률.</summary>
         public const double SpitChance = 0.45;
+        /// <summary>수로 테마에서 물길 섬이 소나무 섬(ENV_PineIsland, 축척 0.72~0.86)이 될 확률 · 군도 무인도 자리가 환초 섬이 될 확률.</summary>
+        public const double StraitPineChance = 0.15, AtollChance = 0.16;
 
         /// <summary>내해 구역마다: 유전 플랫폼 30%(대 40% · 무장 대 55% · 소 40%), 모래톱 30%(반경 10~18m).</summary>
         public const double PlatformChance = 0.3, SandbarChance = 0.3;
